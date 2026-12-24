@@ -16,13 +16,15 @@ Then visit `http://localhost:8080`.
 
 ## Host on GitHub Pages
 
-1. Create a GitHub repo and push this folder.
+The live site is `https://buttcoiners.github.io/`.
+
+1. Push this folder to `buttcoiners/buttcoiners.github.io`.
 2. In the repo: **Settings → Pages**.
 3. Source: **Deploy from a branch**.
-4. Branch: `main` (or `master`), folder: `/ (root)`.
-5. Save. The site will be at `https://<user>.github.io/<repo>/`.
+4. Branch: `main`, folder: `/ (root)`.
+5. Save.
 
-All links are relative, so the arcade works from a project Pages URL.
+All links are relative, so the arcade also works from a project Pages URL.
 
 ## Add another mini game
 
