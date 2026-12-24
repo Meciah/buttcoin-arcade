@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Leaderboard — Buttcoin Arcade</title>
-  <meta name="description" content="Community Flappy Butt leaderboard for the Buttcoin Arcade.">
+  <meta name="description" content="Flappy Butt high scores. Who stayed airborne. Who got rekt.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png?v=8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=8">
+  <link rel="stylesheet" href="css/site.css?v=14">
 </head>
 <body class="board-page">
   <header class="nav">
@@ -30,12 +30,12 @@
 
   <main class="board-shell">
     <section class="board-intro">
-      <span class="kicker mono">Cabinet scores</span>
+      <span class="kicker mono">Hall of fame / shame</span>
       <h1>LEADER<br><span class="red">BOARD</span></h1>
-      <p>Flappy Butt runs post here after you crash. Top peach coins stay on the community board. Your own runs also save in this browser.</p>
-      <p class="mono" data-board-status data-board-live>Connecting leaderboard…</p>
+      <p>Crash, post, repeat. One best run per Buttcoiner. Your local disasters stay on this device.</p>
+      <p class="mono" data-board-status data-board-live>Checking the tape…</p>
       <label class="board-name">
-        <span class="mono">Board name</span>
+        <span class="mono">Your name</span>
         <input data-board-name maxlength="16" autocomplete="nickname" placeholder="BUTTCOINER">
       </label>
       <div class="board-stats">
@@ -54,12 +54,12 @@
     <section class="board-panel">
       <div class="score-panel">
         <h3>COMMUNITY TOP 20</h3>
-        <p>One best run per player. Names go through the same filter as chat.</p>
+        <p>One best run each. Names get the same filter as chat. No hiding behind a slur.</p>
         <ol class="score-list board-list" data-board="community"></ol>
       </div>
       <div class="score-panel">
         <h3>YOUR LOCAL RUNS</h3>
-        <p>These stay on this device even if the live board is offline.</p>
+        <p>Private shame. Stays on this machine even if the live board rugs.</p>
         <ol class="score-list board-list" data-board="local"></ol>
       </div>
     </section>
@@ -67,12 +67,12 @@
 
   <footer class="footer">
     <div class="footer-brand">BUTTCOIN <em>ARCADE</em></div>
-    <p>Public community board for a GitHub-hosted arcade. Scores can be spoofed, so treat ranks as arcade fun. Not financial advice.</p>
+    <p>Public board. Scores can be spoofed, same as half of crypto. Not financial advice. Not any kind of advice.</p>
   </footer>
 
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="js/site.js?v=10"></script>
-  <script src="js/filter.js"></script>
-  <script src="js/leaderboard.js?v=1"></script>
+  <script src="js/filter.js?v=3"></script>
+  <script src="js/leaderboard.js?v=3"></script>
 </body>
 </html>

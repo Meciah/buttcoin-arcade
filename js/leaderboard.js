@@ -179,7 +179,7 @@
   function renderList(el, rows, { empty, showMedal = true } = {}) {
     if (!el) return;
     if (!rows.length) {
-      el.innerHTML = `<li class="score-empty">${escapeHtml(empty || "No scores yet. Insert a coin.")}</li>`;
+      el.innerHTML = `<li class="score-empty">${escapeHtml(empty || "Nobody has flown yet.")}</li>`;
       return;
     }
     el.innerHTML = rows
@@ -199,10 +199,10 @@
       rank: rankFor(getId()),
     };
     document.querySelectorAll("[data-board='community']").forEach((el) => {
-      renderList(el, data.community, { empty: "No community scores yet. Play a run to take the top slot." });
+      renderList(el, data.community, { empty: "Nobody has flown yet. Be the first disaster." });
     });
     document.querySelectorAll("[data-board='local']").forEach((el) => {
-      renderList(el, data.local, { empty: "No local runs yet. Insert a coin.", showMedal: true });
+      renderList(el, data.local, { empty: "No local runs. The peach is waiting.", showMedal: true });
     });
     document.querySelectorAll("[data-board-best]").forEach((el) => {
       el.textContent = String(data.best || 0);
@@ -272,13 +272,13 @@
   function connect() {
     if (connecting || live) return;
     if (!window.mqtt) {
-      setStatus("Live board unavailable. Showing saved scores.");
+      setStatus("Board's offline. Local scores only.");
       emit();
       return;
     }
     connecting = true;
     const url = BROKERS[brokerIndex % BROKERS.length];
-    setStatus("Connecting leaderboard…");
+    setStatus("Checking the tape…");
     client = window.mqtt.connect(url, {
       clientId: `${getId()}-board-${Math.random().toString(16).slice(2, 6)}`,
       clean: true,
@@ -289,7 +289,7 @@
     client.on("connect", () => {
       connecting = false;
       live = true;
-      setStatus("Live community leaderboard");
+      setStatus("Live board. Try not to refresh your ego.");
       client.subscribe(TOPIC_WILD);
       const best = personalBest();
       if (best) publishBest(best);

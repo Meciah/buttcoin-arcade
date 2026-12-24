@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Flappy Butt — Buttcoin Arcade</title>
-  <meta name="description" content="Play Flappy Butt, a community mini game for $BUTTCOIN.">
+  <meta name="description" content="Fly the Buttcoin logo. Dodge rugs, traps, red candles, and anonymous devs. Not any kind of advice.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png?v=8">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/site.css?v=9">
+  <link rel="stylesheet" href="css/site.css?v=14">
 </head>
 <body class="game-page">
   <header class="nav">
@@ -30,16 +30,15 @@
   <main class="game-shell">
     <div class="game-top">
       <div>
-        <div class="mono">Cabinet 01</div>
+        <div class="mono">Peer-to-peer butt</div>
         <h1>FLAPPY BUTT</h1>
       </div>
       <div class="game-actions">
         <label class="game-name">
-          <span class="mono">Board name</span>
+          <span class="mono">Your name</span>
           <input data-board-name maxlength="16" autocomplete="nickname" placeholder="BUTTCOINER">
         </label>
         <button class="btn btn-orange" id="muteBtn" type="button">Sound on</button>
-        <button class="btn" id="pauseBtn" type="button">Pause</button>
       </div>
     </div>
     <div class="game-stage-wrap">
@@ -48,16 +47,15 @@
     <p class="game-result" id="gameResult" data-board-live></p>
     <ul class="game-controls" aria-label="Game controls">
       <li><kbd>Space</kbd><kbd>↑</kbd><kbd>W</kbd><span>Flap</span></li>
-      <li><kbd>P</kbd><kbd>Esc</kbd><span>Pause</span></li>
       <li><kbd>Tap</kbd><span>Flap</span></li>
     </ul>
-    <p class="game-help">Keyboard and touch both work · Scores post to the leaderboard</p>
+    <p class="game-help">Tap, click, or mash Space. Best run goes on the board. Cope is free.</p>
   </main>
 
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script src="js/site.js?v=10"></script>
-  <script src="js/filter.js"></script>
-  <script src="js/leaderboard.js?v=1"></script>
-  <script src="js/flappy.js?v=13"></script>
+  <script src="js/filter.js?v=3"></script>
+  <script src="js/leaderboard.js?v=3"></script>
+  <script src="js/flappy.js?v=21"></script>
 </body>
 </html>

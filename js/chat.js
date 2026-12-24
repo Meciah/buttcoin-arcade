@@ -91,11 +91,11 @@
 
   function connect() {
     if (!window.mqtt) {
-      setStatus("Chat library failed to load. Local messages still work.");
+      setStatus("Chat failed to load. You can still talk to yourself.");
       return;
     }
     const url = BROKERS[brokerIndex % BROKERS.length];
-    setStatus("Connecting to lobby…");
+    setStatus("Dialing the pit…");
     client = window.mqtt.connect(url, {
       clientId: `${clientId}-${Math.random().toString(16).slice(2, 6)}`,
       clean: true,
@@ -105,11 +105,11 @@
 
     client.on("connect", () => {
       live = true;
-      setStatus("Live lobby connected");
+      setStatus("Pit is open");
       onlineEl.textContent = "Live";
       client.subscribe(TOPIC);
       publish({ type: "join", id: clientId, name: cleanName(nameInput.value), at: Date.now() });
-      addMessage({ system: true, text: "Connected. Keep it friendly." });
+      addMessage({ system: true, text: "Connected. Don't be the reason we have a filter." });
     });
 
     client.on("message", (_topic, payload) => handlePayload(payload.toString()));
@@ -123,7 +123,7 @@
     client.on("error", () => {
       live = false;
       brokerIndex += 1;
-      setStatus("Broker hiccup. Trying another route…");
+      setStatus("Broker hiccup. Classic.");
     });
   }
 
@@ -136,7 +136,7 @@
 
     const nameCheck = window.ButtFilter.check(name, { max: 16 });
     if (!nameCheck.ok) {
-      showError("Pick a cleaner display name.");
+      showError("Pick a better name. That one got blocked.");
       return;
     }
 
@@ -149,7 +149,7 @@
 
     const now = Date.now();
     if (now - lastSent < 1200) {
-      showError("Slow down a second.");
+      showError("Slow down. This isn't a mint.");
       return;
     }
     lastSent = now;
@@ -164,7 +164,7 @@
     };
     addMessage({ name, text: result.value, self: true, at: now });
     if (!publish(payload)) {
-      addMessage({ system: true, text: "Lobby is offline, so this message stayed on your screen only." });
+      addMessage({ system: true, text: "Lobby's offline. That message stayed with you. Awkward." });
     }
     input.value = "";
     input.focus();
@@ -175,6 +175,6 @@
     localStorage.setItem(NAME_KEY, nameInput.value);
   });
 
-  addMessage({ system: true, text: "Welcome to the Buttcoin Arcade lobby." });
+  addMessage({ system: true, text: "Welcome to the pit. Try to be funny." });
   connect();
 })();

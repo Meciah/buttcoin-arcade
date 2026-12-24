@@ -35,7 +35,7 @@ All links are relative, so the arcade also works from a project Pages URL.
 ## Controls for Flappy Butt
 
 - Tap the game screen, click, or press Space / Arrow Up / W to flap
-- Use the Pause button, or P / Escape on a keyboard
+- P / Escape still pauses on a keyboard
 - The game page lists these controls under the cabinet
 - Best score is saved in the browser and posted to the community leaderboard
 - The arcade, chat, leaderboard, and Flappy Butt are laid out for phones and touch screens

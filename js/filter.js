@@ -77,10 +77,10 @@
 
   function check(text, { max = 180 } = {}) {
     const value = String(text || "").trim();
-    if (!value) return { ok: false, reason: "Type a message first." };
+    if (!value) return { ok: false, reason: "Type something first." };
     if (value.length > max) return { ok: false, reason: `Keep it under ${max} characters.` };
     if (hasBlocked(value)) {
-      return { ok: false, reason: "That message was blocked by the community filter." };
+      return { ok: false, reason: "Blocked. The filter has standards." };
     }
     return { ok: true, value };
   }
