@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Community Chat — Buttcoin Arcade</title>
+  <meta name="description" content="Live community chat for the Buttcoin Arcade, with slur and hate-speech filters.">
+  <link rel="icon" type="image/png" href="assets/img/favicon.png?v=8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css?v=8">
+</head>
+<body class="chat-page">
+  <header class="nav">
+    <a href="index.html" class="nav-brand" aria-label="Buttcoin Arcade home">
+      <img src="assets/img/logo-circle.png?v=8" alt="" width="40" height="40">
+      <span>BUTTCOIN <em>ARCADE</em></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="index.html">Arcade</a>
+      <a href="flappy.html">Flappy Butt</a>
+      <a href="leaderboard.html">Leaderboard</a>
+      <a href="chat.html">Chat</a>
+      <a href="https://www.buttcoinworld.com/" target="_blank" rel="noopener">Official site</a>
+    </nav>
+    <a href="flappy.html" class="btn btn-red nav-play">Play</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main class="chat-shell">
+    <section class="chat-intro">
+      <span class="kicker mono">Live lobby</span>
+      <h1>COMMUNITY<br><span class="red">CHAT</span></h1>
+      <p>Talk shop, flex a Flappy Butt score, and keep it playable for everyone. Racial slurs, hate speech, and similar abuse are blocked before they send.</p>
+      <p class="mono chat-status" id="chatStatus">Connecting…</p>
+    </section>
+
+    <section class="chat-panel" aria-label="Community chat">
+      <div class="chat-toolbar">
+        <label>
+          <span class="mono">Name</span>
+          <input id="chatName" maxlength="16" autocomplete="nickname" placeholder="BUTTCOINER">
+        </label>
+        <span class="mono" id="chatOnline">Lobby</span>
+      </div>
+      <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" maxlength="180" autocomplete="off" placeholder="Say something decent…">
+        <button class="btn btn-red" type="submit">Send</button>
+      </form>
+      <p class="chat-note mono">Public lobby for a GitHub-hosted site. Do not share wallets, seed phrases, or private info. Filter runs on send and on receive.</p>
+      <p class="chat-error" id="chatError" hidden></p>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="js/site.js?v=10"></script>
+  <script src="js/filter.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
