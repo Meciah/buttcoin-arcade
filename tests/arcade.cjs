@@ -30,7 +30,7 @@ function test(id, checks) {
   vm.createContext(sandbox);
   if (id === "flappy") {
     node.height = 640;
-    sandbox.localStorage.getItem = () => "1";
+    sandbox.localStorage.getItem = (key) => key.endsWith("-mute") ? "1" : null;
     // Exercise the closure in the test VM without publishing hooks in the game.
     const source = fs.readFileSync("js/flappy.js", "utf8");
     vm.runInContext(
@@ -65,18 +65,19 @@ assert.ok(Math.max(...heights)-Math.min(...heights)<.001)
 resetRun()
 state.mode='ready'
 flap();update(1/60)
-assert.ok(state.obstacles[0].x-BIRD_X>500)
+assert.ok(state.obstacles[0].x-BIRD_X>350)
+assert.equal(state.obstacles[1].x-state.obstacles[0].x,SPACING)
 state.nextGate=2000
-for(let i=0;i<3;i++){
- state.obstacles=[{x:BIRD_X-35,w:70,gapY:state.birdY-GAP/2}]
+for(let i=1;i<=3;i++){
+ const gate={x:BIRD_X-31,w:62,gapY:state.birdY-GAP/2}
+ state.obstacles=[gate]
  update(0)
+ assert.equal(state.mode,'play')
+ gate.x=BIRD_X-63
+ update(0);update(0)
+ assert.equal(state.score,i)
 }
-assert.equal(shield,true)
-state.obstacles=[{x:BIRD_X,w:70,gapY:state.birdY+30}]
-update(0);update(0)
-assert.equal(shield,false)
-assert.equal(state.mode,'play')
-state.obstacles=[{x:BIRD_X,w:70,gapY:state.birdY+30}]
+state.obstacles=[{x:BIRD_X,w:62,gapY:state.birdY+30}]
 update(0)
 assert.equal(state.mode,'dead')
 `,

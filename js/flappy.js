@@ -37,8 +37,9 @@
 
   const GRAVITY = 1450;
   const FLAP = -430;
-  const GAP = 172;
-  const SPEED = 168;
+  const GAP = 140;
+  const SPACING = 202;
+  const SPEED = 132;
   const FLOOR = 78;
   let BIRD_X = 112;
   fitCabinet((next) => {
@@ -47,12 +48,12 @@
     W = next;
     BIRD_X = anchor;
   });
-  let scroll = 0,
-    rings = 0,
-    shield = false;
+  let scroll = 0;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const BIRD_R = 28;
+  // The coin is solid. Its animated wings can graze an obstacle.
+  const BIRD_R = 12;
+  const SPRITE_SIZE = 54;
 
   function loadImage(src) {
     const img = new Image();
@@ -129,10 +130,8 @@
     state.birdRot = 0;
     state.obstacles = [];
     state.score = 0;
-    state.nextGate = 332 + SPEED * 1.58;
+    state.nextGate = SPEED * 2.8;
     state.spawned = 0;
-    rings = 0;
-    shield = false;
     state.paused = false;
   }
 
@@ -167,7 +166,7 @@
       x,
       gapY,
       type,
-      w: type === "rug" ? 86 : type === "anon" ? 78 : 70,
+      w: 62,
       passed: false,
     });
   }
@@ -213,14 +212,12 @@
     state.birdRot = Math.max(-0.45, Math.min(1.05, state.birdV / 540));
 
     // Measure the next gate from the bird so rotation can't stack obstacles.
-    const pace = Math.max(1.2, 1.58 - state.score * 0.012);
-    const velocity = SPEED * (1 + Math.min(state.score, 40) * 0.008);
-    const drift = velocity * dt;
+    const drift = SPEED * dt;
     for (const obs of state.obstacles) obs.x -= drift;
     state.nextGate -= drift;
     while (BIRD_X + state.nextGate <= W + 24) {
       spawnObstacle(BIRD_X + state.nextGate);
-      state.nextGate += velocity * pace;
+      state.nextGate += SPACING;
     }
     state.obstacles = state.obstacles.filter((obs) => obs.x > -obs.w - 20);
 
@@ -230,25 +227,9 @@
         state.score += 1;
         beep(740, 0.07, "triangle", 0.035);
       }
-      if (!obs.checked && obs.x + obs.w / 2 <= BIRD_X) {
-        obs.checked = true;
-        if (Math.abs(state.birdY - obs.gapY - GAP / 2) < 28) {
-          rings++;
-          if (rings === 3) {
-            shield = true;
-            rings = 0;
-            beep(1040, 0.15, "triangle", 0.04);
-          }
-        } else rings = 0;
-      }
-      if (!obs.saved && collides(obs)) {
-        if (!shield) {
-          hit();
-          return;
-        }
-        shield = false;
-        obs.saved = true;
-        beep(260, 0.13, "triangle", 0.04);
+      if (collides(obs)) {
+        hit();
+        return;
       }
     }
 
@@ -351,18 +332,6 @@
     }
   }
   function drawObstacle(obs) {
-    if (!obs.checked) {
-      const x = obs.x + obs.w / 2,
-        y = obs.gapY + GAP / 2;
-      ctx.beginPath();
-      ctx.arc(x, y, 20, 0, Math.PI * 2);
-      ctx.strokeStyle = "#753445";
-      ctx.lineWidth = 8;
-      ctx.stroke();
-      ctx.strokeStyle = "#ffed73";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-    }
     if (obs.type === "candle") drawCandles(obs);
     else if (obs.type === "rug") drawRugs(obs);
     else if (obs.type === "trap") drawTraps(obs);
@@ -372,8 +341,8 @@
   function drawCandles(obs) {
     const x = obs.x;
     const w = obs.w;
-    candle(x + 16, 0, w - 32, obs.gapY, true);
-    candle(x + 16, obs.gapY + GAP, w - 32, H - FLOOR - (obs.gapY + GAP), false);
+    candle(x, 0, w, obs.gapY, true);
+    candle(x, obs.gapY + GAP, w, H - FLOOR - (obs.gapY + GAP), false);
   }
 
   function candle(x, y, w, h, top) {
@@ -421,7 +390,7 @@
     const fringeY = top ? y + h - 10 : y;
     ctx.fillStyle = "#f0d7b0";
     for (let i = 0; i < 7; i++) {
-      ctx.fillRect(x + 8 + i * 11, fringeY, 6, 10);
+      ctx.fillRect(x + 4 + i * 8, fringeY, 6, 10);
     }
   }
 
@@ -461,7 +430,7 @@
     ctx.stroke();
     ctx.fillStyle = "#d7dde4";
     for (let i = 0; i < 5; i++) {
-      const tx = x + 12 + i * 11;
+      const tx = x + 4 + i * 11;
       ctx.beginPath();
       if (top) {
         ctx.moveTo(tx, y + h);
@@ -484,7 +453,7 @@
   function anon(x, y, w, h, top) {
     if (h <= 8) return;
     ctx.fillStyle = "#151018";
-    ctx.fillRect(x + 10, y, w - 20, h);
+    ctx.fillRect(x, y, w, h);
     const headY = top ? y + h - 46 : y + 8;
     ctx.beginPath();
     ctx.ellipse(x + w / 2, headY + 16, 20, 18, 0, 0, Math.PI * 2);
@@ -512,14 +481,7 @@
       ctx.fillRect(x, H - FLOOR + 22, 22, 10);
     }
     ctx.fillStyle = "#f6e8d4";
-    ctx.font = "10px pixel, monospace";
     ctx.font = "20px block";
-    ctx.textAlign = "left";
-    ctx.fillText(
-      shield ? "SHIELD ON" : "RINGS   " + rings + " / 3",
-      16,
-      H - 15,
-    );
     ctx.textAlign = "right";
     ctx.fillText("BEST   " + state.best, W - 16, H - 15);
     ctx.textAlign = "left";
@@ -530,15 +492,7 @@
   function drawBird() {
     const frame = cycle[Math.floor(state.wingTime) % cycle.length];
     ctx.save();
-    ctx.translate(state.mode === "ready" ? W / 2 : BIRD_X, state.birdY);
-    if (shield) {
-      ctx.strokeStyle = "#82ffef";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, 0, 44, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    if (state.mode === "ready") ctx.scale(1.65, 1.65);
+    ctx.translate(BIRD_X, state.birdY);
     ctx.rotate(state.birdRot);
     if (frame.complete && frame.naturalWidth) {
       if (!frames.has(frame)) {
@@ -548,11 +502,17 @@
         brush.drawImage(frame, 0, 0, 320, 320);
         frames.set(frame, tile);
       }
-      ctx.drawImage(frames.get(frame), -62, -62, 124, 124);
+      ctx.drawImage(
+        frames.get(frame),
+        -SPRITE_SIZE / 2,
+        -SPRITE_SIZE / 2,
+        SPRITE_SIZE,
+        SPRITE_SIZE,
+      );
     } else {
       ctx.fillStyle = "#f9a245";
       ctx.beginPath();
-      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
@@ -600,10 +560,7 @@
     if (state.mode === "play" || state.mode === "dead") drawHud();
 
     if (state.mode === "ready") {
-      panel("FLAPPY BUTT", [
-        "Tap or Space to flap",
-        "3 rings in a row earn a shield",
-      ]);
+      panel("FLAPPY BUTT", ["Tap or Space to flap"]);
     } else if (state.mode === "dead") {
       const rank = window.ButtBoard
         ? window.ButtBoard.rankFor(window.ButtBoard.getId())

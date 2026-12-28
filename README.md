@@ -28,7 +28,7 @@ All links are relative, so the arcade works from a project Pages URL.
 
 The homepage links to standalone game pages. The three new cabinets share controls and a fixed-step game loop. Pinball uses the bundled Matter.js 0.20.0 engine. Font and engine licenses are in `assets/vendor`.
 
-Run `node tests/arcade.cjs` to check Flappy Butt ring shields, pinball launches and multipliers, brick chains and power-ups, and Invaders armor and lasers.
+Run `node tests/arcade.cjs` to check Flappy Butt scoring and collisions, pinball launches and multipliers, brick chains and power-ups, and Invaders armor and lasers.
 
 The game toolbar includes pause, restart, sound, fullscreen and instructions. On phones use the question mark for instructions and the Flappy Butt board name. Playfields adapt to the viewport. Pinball preserves its table geometry on rotation.
 
