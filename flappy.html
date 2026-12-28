@@ -8,18 +8,9 @@
     />
     <title>Flappy Butt | Buttcoin Arcade</title>
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css" />
+    <link rel="stylesheet" href="css/arcade.css?v=2" />
   </head>
   <body>
-    <header>
-      <a class="brand" href="index.html"
-        ><img src="assets/img/logo-circle.png" alt="" />BUTTCOIN
-        <b>ARCADE</b></a
-      >
-      <nav>
-        <a href="leaderboard.html">Leaderboard</a><a href="chat.html">Chat</a>
-      </nav>
-    </header>
     <main class="machine" id="flappy">
       <div class="screen">
         <canvas
@@ -29,29 +20,43 @@
           aria-label="Flappy Butt"
         ></canvas>
       </div>
-      <aside>
-        <a href="index.html#games">← Arcade</a>
+      <div class="toolbar">
+        <a
+          href="index.html#games"
+          title="Back to arcade"
+          aria-label="Back to arcade"
+          ><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg
+          ><span>Arcade</span></a
+        >
         <h1>Flappy Butt</h1>
-        <p>Tap the screen or press Space to flap. Press P to pause.</p>
-        <div class="tools">
-          <button id="pauseBtn">Pause</button
-          ><button id="restart">Restart</button
-          ><button id="muteBtn">Sound on</button
-          ><button id="full">Full screen</button>
-        </div>
+        <button id="pauseBtn">Pause</button><button id="restart">Restart</button
+        ><button id="muteBtn">Sound on</button
+        ><button id="full">Full screen</button
+        ><button id="help">How to play</button>
+      </div>
+      <dialog>
+        <h2>Flappy Butt</h2>
+        <p>
+          Tap or press Space to fly. Thread three consecutive gold rings to earn
+          a shield. It protects against one obstacle, but not the ground or
+          ceiling.
+        </p>
+        <p>Press P to pause or resume.</p>
         <label
           >Board name
           <input
             data-board-name
             maxlength="16"
             placeholder="BUTTCOINER" /></label
-        ><span data-board-live id="gameResult"></span>
-      </aside>
+        ><span data-board-live id="gameResult"></span
+        ><a href="leaderboard.html">Leaderboard ↗</a>
+        <form method="dialog"><button>Back to game</button></form>
+      </dialog>
     </main>
     <script src="js/controls.js"></script>
     <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script src="js/filter.js"></script>
     <script src="js/leaderboard.js?v=1"></script>
-    <script src="js/flappy.js?v=14"></script>
+    <script src="js/flappy.js?v=15"></script>
   </body>
 </html>

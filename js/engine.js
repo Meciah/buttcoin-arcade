@@ -28,10 +28,155 @@ function token(x, y, r) {
   disc(x, y, r, gold);
   if (coin.naturalWidth) c.drawImage(coin, x - r, y - r, 2 * r, 2 * r);
 }
+let field = 420;
+
+const still =
+  typeof matchMedia === "function" &&
+  matchMedia("(prefers-reduced-motion:reduce)").matches;
+let particles = [],
+  elapsed = 0;
+function sparks(x, y, color, count = 10) {
+  if (still) return;
+  for (let i = 0; i < count; i++) {
+    const angle = i * 2.4;
+    particles.push({
+      x,
+      y,
+      color,
+      vx: Math.cos(angle) * (60 + i * 6),
+      vy: Math.sin(angle) * (60 + i * 6),
+      life: 0.36,
+    });
+  }
+}
+function paintFX(dt) {
+  for (let p of particles) {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += dt * 210;
+    p.life -= dt;
+    if (p.life > 0) rect(p.x, p.y, 3, 3, p.color);
+  }
+  particles = particles.filter((p) => p.life > 0);
+}
+function gradient(y, h, colors) {
+  let g = c.createLinearGradient(0, y, 0, y + h);
+  colors.forEach((col, i) => g.addColorStop(i / (colors.length - 1), col));
+  return g;
+}
+function halo(x, y, r, color) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, color);
+  g.addColorStop(1, "transparent");
+  disc(x, y, r, g);
+}
+function line(x, y, X, Y, color, w = 1) {
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(X, Y);
+  c.strokeStyle = color;
+  c.lineWidth = w;
+  c.stroke();
+}
+function plate(x, y, w, h, r, fill, stroke) {
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+  c.fillStyle = fill;
+  c.fill();
+  if (stroke) {
+    c.strokeStyle = stroke;
+    c.lineWidth = 1.5;
+    c.stroke();
+  }
+}
+function banner(title, hint, y, color) {
+  const mid = field / 2;
+  plate(mid - 158, y - 34, 316, 81, 13, "#0c0b20ed", color);
+  label(title, mid, y, 28, color);
+  label(hint, mid, y + 29, 20, white);
+}
 function sky() {
-  rect(0, 0, 420, 640, dark);
-  for (let i = 1; i <= 130; i++)
-    rect((i * 137) % 419, (i * i) % 639, 2, 2, "#544574");
+  const space = machine.id === "invaders",
+    table = machine.id === "pinball";
+  rect(
+    0,
+    0,
+    field,
+    640,
+    gradient(
+      0,
+      640,
+      space
+        ? ["#090826", "#241748", "#511c66", "#120c2a"]
+        : table
+          ? ["#2b1131", "#110821", "#331235"]
+          : ["#071528", "#122b45", "#113454", "#080f2b"],
+    ),
+  );
+  if (table) return;
+  if (space) {
+    const x = field * 0.77;
+    halo(x, 330, 193, "#a554bf88");
+    disc(
+      x,
+      330,
+      103,
+      gradient(227, 206, ["#d989cb", "#803f92", "#281747", "#1b163b"]),
+    );
+    disc(
+      x - 6,
+      336,
+      100,
+      gradient(236, 200, ["#743886", "#34184f", "#231640"]),
+    );
+    c.beginPath();
+    c.ellipse(x, 330, 154, 22, -0.38, 0, Math.PI);
+    c.strokeStyle = "#ef96ce55";
+    c.lineWidth = 8;
+    c.stroke();
+  } else {
+    for (let y = 60; y < 450; y += 34) line(0, y, field, y, "#7ad9ff10");
+    for (let x = 0; x < field; x += 34) line(x, 40, x, 445, "#7ad9ff10");
+  }
+  for (let i = 1; i < field * 0.31; i++) {
+    let x = (i * 137.54) % field,
+      y = (i * 83.21 + elapsed * (4 + (i % 8))) % 630;
+    rect(x, y, i % 9 ? 1 : 2, i % 9 ? 1 : 2, i % 6 ? "#fff6" : "#fff");
+  }
+  const horizon = space ? 475 : 444;
+  for (let j = 0; j < 2; j++) {
+    c.beginPath();
+    c.moveTo(0, horizon);
+    for (let x = 0; x < field + 16; x += 16)
+      c.lineTo(
+        x,
+        horizon -
+          10 -
+          (Math.sin(x * 0.021 + j * 5) + 1) * 26 -
+          Math.cos(x * 0.08) * 9,
+      );
+    c.lineTo(field, horizon + 1);
+    c.closePath();
+    c.fillStyle = j ? "#110e29" : space ? "#541f66" : "#1e4c63";
+    c.fill();
+  }
+  rect(
+    0,
+    horizon,
+    field,
+    640 - horizon,
+    gradient(horizon, 196, [
+      space ? "#4a1a63" : "#105570",
+      "#0e0b23",
+      "#0c091e",
+    ]),
+  );
+  const grid = space ? "#cc82ff44" : "#69fff64a";
+  for (let x = -field * 2; x <= field * 3; x += 72)
+    line(field / 2 + (x - field / 2) * 0.13, horizon, x, 640, grid);
+  for (let k = 0; k <= 12; k++)
+    line(0, horizon + 1.4 * k * k, field, horizon + 1.4 * k * k, grid);
+  line(0, horizon, field, horizon, space ? "#eaa6ff" : "#58e3ea", 2);
 }
 const mute = document.querySelector("#muteBtn"),
   pause = document.querySelector("#pauseBtn");
@@ -59,7 +204,7 @@ function tone(freq, duration = 0.09, type = "triangle") {
   o.stop(audio.currentTime + duration);
 }
 function syncSound() {
-  mute.textContent = muted ? "Sound off" : "Sound on";
+  setControl(mute, muted ? "Sound off" : "Sound on");
 }
 syncSound();
 mute.onclick = () => {
@@ -84,12 +229,13 @@ function lose() {
 const held = new Map(),
   down = (k) => [...held.values()].includes(k);
 function restartGame() {
+  particles = [];
   held.clear();
   score = 0;
   lives = 3;
   level = 1;
   mode = "play";
-  pause.textContent = "Pause";
+  setControl(pause, "Pause");
   game.reset();
 }
 document.querySelector("#restart").onclick = restartGame;
@@ -97,7 +243,7 @@ function togglePause() {
   if (mode === "over") return;
   held.clear();
   mode = mode === "play" ? "paused" : "play";
-  pause.textContent = mode === "paused" ? "Resume" : "Pause";
+  setControl(pause, mode === "paused" ? "Resume" : "Pause");
 }
 pause.onclick = togglePause;
 window.addEventListener("blur", () => {
@@ -130,20 +276,24 @@ window.addEventListener("keydown", (e) => {
 window.addEventListener("keyup", (e) => held.delete(e.code));
 function pointer(e) {
   let b = canvas.getBoundingClientRect();
-  return ((e.clientX - b.left) * 420) / b.width;
+  return ((e.clientX - b.left) * field) / b.width;
 }
 for (let el of [canvas, ...document.querySelectorAll("[data-key]")]) {
   el.oncontextmenu = (e) => e.preventDefault();
   el.onpointerdown = (e) => {
     e.preventDefault();
     el.setPointerCapture(e.pointerId);
+    el.classList.add("held");
     let x = el === canvas ? pointer(e) : undefined;
     press(e.pointerId, el.dataset.key || game.touch?.(x) || "action", x);
   };
   el.onlostpointercapture =
     el.onpointercancel =
     el.onpointerup =
-      (e) => held.delete(e.pointerId);
+      (e) => {
+        held.delete(e.pointerId);
+        el.classList.remove("held");
+      };
 }
 canvas.onpointermove = (e) => {
   if (mode === "play" && (e.buttons || e.pointerType === "mouse"))
@@ -151,11 +301,18 @@ canvas.onpointermove = (e) => {
 };
 function boot(cabinet) {
   game = cabinet;
+  if (typeof fitCabinet === "function")
+    fitCabinet((next, old) => {
+      field = next;
+      if (old) game.resize?.(next / old, old);
+    });
   restartGame();
   let last = performance.now(),
     debt = 0;
   function frame(now) {
-    debt += Math.min(0.05, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+    debt += dt;
+    if (!still && mode === "play") elapsed += dt;
     last = now;
     while (debt >= 1 / 120) {
       if (mode === "play") game.tick(1 / 120);
@@ -163,26 +320,28 @@ function boot(cabinet) {
     }
     sky();
     game.draw();
-    rect(0, 0, 420, 40, "#100c1c");
-    label("SCORE " + score, 65, 28, 21, gold);
-    label("BEST " + best, 210, 28, 21);
+    paintFX(mode === "play" ? dt : 0);
+    rect(0, 0, field, 40, "#0a0819");
+    line(0, 40, field, 40, "#ffffff33");
+    const size = field < 410 ? 17 : 21;
+    label("SCORE  " + score, field * 0.165, 27, size, gold);
+    label("BEST  " + best, field / 2, 27, size);
     label(
-      (machine.id === "pinball" ? "BALLS " : "LIVES ") + lives,
-      356,
-      28,
-      21,
+      (machine.id === "pinball" ? "BALLS  " : "LIVES  ") + lives,
+      field * 0.84,
+      27,
+      size,
       aqua,
     );
     if (mode !== "play") {
-      rect(0, 242, 420, 124, "#0e091bf5");
-      label(mode === "over" ? "GAME OVER" : "PAUSED", 210, 294, 42, gold);
-      label(
+      rect(0, 40, field, 600, "#0a061b88");
+      banner(
+        mode === "over" ? "GAME OVER" : "PAUSED",
         mode === "over"
           ? "Tap or press Space to play again"
           : "Press P or Resume",
-        210,
-        334,
-        24,
+        302,
+        gold,
       );
     }
     requestAnimationFrame(frame);

@@ -1,10 +1,12 @@
 const machine = document.querySelector(".machine");
 const fullButton = document.querySelector("#full");
 function syncFull() {
-  fullButton.textContent =
+  setControl(
+    fullButton,
     document.fullscreenElement || machine.classList.contains("wide")
       ? "Exit full"
-      : "Full screen";
+      : "Full screen",
+  );
 }
 fullButton.onclick = async () => {
   if (document.fullscreenElement) await document.exitFullscreen();
@@ -19,5 +21,95 @@ fullButton.onclick = async () => {
 };
 document.addEventListener("fullscreenchange", syncFull);
 document.addEventListener("click", (e) => {
-  if (e.target.matches("button") && e.detail) e.target.blur();
+  if (e.detail) e.target.closest("button")?.blur();
 });
+
+const icons = {
+  pauseBtn: ["M8 5v14M16 5v14", "M6 4l13 8-13 8z"],
+  restart: ["M4 4v6h6 M4 10a8.5 8.5 0 1 1 1 7"],
+  muteBtn: [
+    "M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q6 7 0 14",
+    "M3 9h4l5-5v16l-5-5H3z M16 9l6 6m0-6-6 6",
+  ],
+  full: [
+    "M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6",
+    "M9 3v6H3M15 3v6h6M15 21v-6h6M9 21v-6H3",
+  ],
+  help: [
+    "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3l-1 2M12 17v.2",
+  ],
+};
+function setControl(button, text) {
+  const path =
+    icons[button.id][
+      ["Resume", "Sound off", "Exit full"].includes(text) ? 1 : 0
+    ];
+  button.title = text;
+  button.setAttribute("aria-label", text);
+  button.innerHTML =
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+    path +
+    '"/></svg><span>' +
+    text +
+    "</span>";
+}
+for (const button of document.querySelectorAll(".toolbar button"))
+  setControl(button, button.textContent);
+const guide = machine.querySelector("dialog");
+const pauseControl = machine.querySelector("#pauseBtn");
+let unpause = false;
+machine.querySelector("#help").onclick = () => {
+  if (pauseControl.textContent === "Pause") {
+    pauseControl.click();
+    unpause = pauseControl.textContent === "Resume";
+  }
+  guide.showModal();
+};
+guide.onclose = () => {
+  if (unpause) pauseControl.click();
+  unpause = false;
+  document.activeElement.blur();
+};
+window.addEventListener(
+  "keydown",
+  (e) => {
+    if (guide.open) e.stopImmediatePropagation();
+  },
+  true,
+);
+
+// Keep world coordinates independent of the high-DPI drawing buffer.
+function fitCabinet(resize) {
+  const frame = machine.querySelector(".screen"),
+    surface = frame.querySelector("canvas");
+  const pad = frame.querySelector(".pad");
+  let last = 0;
+  function fit() {
+    const dock =
+      pad && getComputedStyle(pad).position !== "fixed" && pad.offsetHeight;
+    const side =
+      dock &&
+      matchMedia("(orientation:landscape) and (max-height:540px)").matches;
+    const w = frame.clientWidth - (side ? pad.offsetWidth : 0),
+      h = frame.clientHeight - (dock && !side ? pad.offsetHeight : 0);
+    if (w <= 0 || h <= 0) return;
+    const world =
+      machine.id === "pinball"
+        ? 420
+        : Math.round(Math.max(330, Math.min(1280, (640 * w) / h)));
+    const scale = Math.min(w / world, h / 640);
+    const pixels = Math.min(3, scale * devicePixelRatio);
+    surface.style.width = world * scale + "px";
+    surface.style.height = 640 * scale + "px";
+    surface.width = Math.round(world * pixels);
+    surface.height = Math.round(640 * pixels);
+    surface
+      .getContext("2d")
+      .setTransform(surface.width / world, 0, 0, surface.height / 640, 0, 0);
+    if (last !== world) resize(world, last);
+    last = world;
+  }
+  fit();
+  new ResizeObserver(fit).observe(frame);
+  window.addEventListener("resize", fit);
+}

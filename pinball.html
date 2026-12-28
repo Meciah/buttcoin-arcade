@@ -8,19 +8,16 @@
     />
     <title>Butt Pinball | Buttcoin Arcade</title>
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css" />
+    <link rel="stylesheet" href="css/arcade.css?v=2" />
   </head>
   <body>
-    <header>
-      <a class="brand" href="index.html"
-        ><img src="assets/img/logo-circle.png" alt="" />BUTTCOIN
-        <b>ARCADE</b></a
-      >
-      <nav>
-        <a href="leaderboard.html">Leaderboard</a><a href="chat.html">Chat</a>
-      </nav>
-    </header>
     <main class="machine" id="pinball">
+      <div class="wing left">
+        <img src="assets/img/logo-circle.png" alt="" />
+        <h2>Buttcoin<br />Pinball</h2>
+        <span>TABLE 02</span><output id="boost">1×</output
+        ><span>BUMPER VALUE</span>
+      </div>
       <div class="screen">
         <canvas
           id="game"
@@ -29,25 +26,42 @@
           aria-label="Butt Pinball"
         ></canvas>
         <div class="pad">
-          <button data-key="left" aria-label="Left">◀︎</button
+          <button data-key="left" aria-label="Left">←</button
           ><button data-key="action">Launch</button
-          ><button data-key="right" aria-label="Right">▶︎</button>
+          ><button data-key="right" aria-label="Right">→</button>
         </div>
       </div>
-      <aside>
-        <a href="index.html#games">← Arcade</a>
+      <div class="wing right">
+        <span>HIGH SCORE</span><output id="record">0</output>
+        <h2>Light B U T T</h2>
+        <p>Start multiball</p>
+        <h2>Hit all 3</h2>
+        <p>Boost bumpers</p>
+      </div>
+      <div class="toolbar">
+        <a
+          href="index.html#games"
+          title="Back to arcade"
+          aria-label="Back to arcade"
+          ><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg
+          ><span>Arcade</span></a
+        >
         <h1>Butt Pinball</h1>
+        <button id="pauseBtn">Pause</button><button id="restart">Restart</button
+        ><button id="muteBtn">Sound on</button
+        ><button id="full">Full screen</button
+        ><button id="help">How to play</button>
+      </div>
+      <dialog>
+        <h2>Butt Pinball</h2>
         <p>
-          Hold Launch or Space, then release. Use the arrows or tap either side
-          to flip. Light B–U–T–T for multiball. Press P to pause.
+          Hold Launch or Space, then release. Use the arrow keys or tap either
+          side to flip. Complete B–U–T–T for multiball. Hit all three bumpers to
+          boost their value until you drain.
         </p>
-        <div class="tools">
-          <button id="pauseBtn">Pause</button
-          ><button id="restart">Restart</button
-          ><button id="muteBtn">Sound on</button
-          ><button id="full">Full screen</button>
-        </div>
-      </aside>
+        <p>Press P to pause or resume.</p>
+        <form method="dialog"><button>Back to game</button></form>
+      </dialog>
     </main>
     <script src="js/controls.js"></script>
     <script src="assets/vendor/matter.min.js"></script>

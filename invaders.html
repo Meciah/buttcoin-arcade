@@ -8,18 +8,9 @@
     />
     <title>Butt Invaders | Buttcoin Arcade</title>
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css" />
+    <link rel="stylesheet" href="css/arcade.css?v=2" />
   </head>
   <body>
-    <header>
-      <a class="brand" href="index.html"
-        ><img src="assets/img/logo-circle.png" alt="" />BUTTCOIN
-        <b>ARCADE</b></a
-      >
-      <nav>
-        <a href="leaderboard.html">Leaderboard</a><a href="chat.html">Chat</a>
-      </nav>
-    </header>
     <main class="machine" id="invaders">
       <div class="screen">
         <canvas
@@ -29,25 +20,35 @@
           aria-label="Butt Invaders"
         ></canvas>
         <div class="pad">
-          <button data-key="left" aria-label="Left">◀︎</button
+          <button data-key="left" aria-label="Left">←</button
           ><button data-key="action">Fire</button
-          ><button data-key="right" aria-label="Right">▶︎</button>
+          ><button data-key="right" aria-label="Right">→</button>
         </div>
       </div>
-      <aside>
-        <a href="index.html#games">← Arcade</a>
+      <div class="toolbar">
+        <a
+          href="index.html#games"
+          title="Back to arcade"
+          aria-label="Back to arcade"
+          ><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg
+          ><span>Arcade</span></a
+        >
         <h1>Butt Invaders</h1>
+        <button id="pauseBtn">Pause</button><button id="restart">Restart</button
+        ><button id="muteBtn">Sound on</button
+        ><button id="full">Full screen</button
+        ><button id="help">How to play</button>
+      </div>
+      <dialog>
+        <h2>Butt Invaders</h2>
         <p>
-          Move with the arrows or drag. Hold Fire, Space or the screen to shoot.
-          Clear the fleet and protect your coin. Press P to pause.
+          Drag to fly and shoot, or use the arrows and hold Space. Shoot the
+          saucer for twin lasers. Armored enemies need two hits. Defend your
+          shields from both sides.
         </p>
-        <div class="tools">
-          <button id="pauseBtn">Pause</button
-          ><button id="restart">Restart</button
-          ><button id="muteBtn">Sound on</button
-          ><button id="full">Full screen</button>
-        </div>
-      </aside>
+        <p>Press P to pause or resume.</p>
+        <form method="dialog"><button>Back to game</button></form>
+      </dialog>
     </main>
     <script src="js/controls.js"></script>
     <script src="js/engine.js"></script>
