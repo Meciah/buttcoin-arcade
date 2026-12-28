@@ -10,6 +10,97 @@ let multiplier,
   charging,
   bonus,
   clock;
+
+// Sample each raised wireform by arc length so the ball doesn't jump
+// between tightly bent and nearly straight sections of the same track.
+function track(side, segments, color) {
+  const points = [{ x: 88, y: 386, d: 0 }];
+  let distance = 0;
+  for (const [x1, y1, x2, y2, x3, y3] of segments) {
+    const start = points.at(-1);
+    for (let i = 1; i <= 40; i++) {
+      const t = i / 40,
+        u = 1 - t;
+      const x =
+        u ** 3 * start.x +
+        3 * u * u * t * x1 +
+        3 * u * t * t * x2 +
+        t ** 3 * x3;
+      const y =
+        u ** 3 * start.y +
+        3 * u * u * t * y1 +
+        3 * u * t * t * y2 +
+        t ** 3 * y3;
+      const prev = points.at(-1);
+      distance += Math.hypot(x - prev.x, y - prev.y);
+      points.push({ x, y, d: distance });
+    }
+  }
+  if (side > 0) for (const point of points) point.x = 380 - point.x;
+  function at(t) {
+    const d = Math.min(t, 1) * distance;
+    let i = 1;
+    while (i < points.length - 1 && points[i].d < d) i++;
+    const a = points[i - 1],
+      b = points[i],
+      f = (d - a.d) / (b.d - a.d);
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+  }
+  return { side, points, at, color, distance };
+}
+const tracks = [
+  track(
+    -1,
+    [
+      [59, 353, 23, 309, 30, 238],
+      [36, 173, 21, 73, 116, 64],
+      [265, 49, 364, 62, 352, 181],
+      [347, 218, 330, 245, 304, 266],
+    ],
+    "#52e7ff",
+  ),
+  track(
+    1,
+    [
+      [54, 349, 22, 299, 31, 229],
+      [42, 163, 23, 104, 94, 88],
+      [165, 72, 299, 73, 326, 140],
+      [349, 197, 349, 234, 302, 266],
+    ],
+    "#ff89cd",
+  ),
+];
+let orbitMask, notice, noticeTime;
+function announce(str) {
+  notice = str;
+  noticeTime = 1.75;
+}
+function boardRamp(b, route) {
+  b.ride = { route, t: 0, speed: Math.min(940, 650 + b.speed * 18) };
+  // A raised ball passes above the playfield and other balls.
+  Composite.remove(engine.world, b);
+  tone(540, 0.12);
+}
+function rideRamp(b, dt) {
+  const ride = b.ride,
+    { route } = ride;
+  ride.speed += dt * (ride.t < 0.42 ? -420 : 470);
+  ride.t = Math.min(1, ride.t + (ride.speed * dt) / route.distance);
+  Body.setPosition(b, route.at(ride.t));
+  if (ride.t < 1) return;
+  b.ride = null;
+  add(b);
+  Body.setVelocity(b, { x: route.side * 5, y: 4 });
+  orbitMask |= route.side < 0 ? 1 : 2;
+  const jackpot = orbitMask === 3;
+  award(jackpot ? 1500 : 250);
+  announce(
+    jackpot ? "ORBIT  +1500" : route.side < 0 ? "LUNAR  +250" : "SOLAR  +250",
+  );
+  if (jackpot) orbitMask = 0;
+  sparks(b.position.x, b.position.y, route.color, 16);
+  tone(jackpot ? 1180 : 790, 0.22);
+}
 function add(body) {
   Composite.add(engine.world, body);
   return body;
@@ -50,6 +141,8 @@ function reset() {
   engine = Engine.create({ positionIterations: 9 });
   engine.gravity.y = 0.82;
   multiplier = 1;
+  orbitMask = noticeTime = 0;
+  notice = "";
   rails = [];
   balls = [];
   charge = bonus = clock = 0;
@@ -76,8 +169,8 @@ function reset() {
   for (let s of [-1, 1]) {
     const X = (x) => 190 + s * x;
     bar(X(182), 475, X(94), 548, 12, aqua);
-    bar(X(127), 403, X(78), 472, 13, pink);
-    bar(X(177), 275, X(125), 175, 10, aqua, "ramp").isSensor = true;
+
+    bar(X(127), 403, X(78), 472, 13, pink, "sling");
     bar(X(153), 305, X(127), 356, 10, gold);
   }
   flippers = [-1, 1].map((s) => ({
@@ -87,14 +180,18 @@ function reset() {
     angle: 0.4,
   }));
   bumpers = [
-    [132, 216],
-    [252, 216],
-    [192, 300],
-  ].map(([x, y]) => ({
+    [132, 216, 27],
+    [252, 216, 27],
+    [192, 300, 27],
+    [191, 175, 15],
+    [103, 319, 18],
+    [277, 319, 18],
+  ].map(([x, y, r]) => ({
+    r,
     x,
     y,
     flash: 0,
-    body: add(Bodies.circle(x, y, 29, { isStatic: true, restitution: 1 })),
+    body: add(Bodies.circle(x, y, r, { isStatic: true, restitution: 1 })),
   }));
   lamps = [105, 162, 219, 276].map((x) => ({
     x,
@@ -123,23 +220,30 @@ function reset() {
       let pop = bumpers.find((p) => p.body === other);
       if (pop) {
         pop.flash = 0.14;
-        award(50 * multiplier);
+        award((pop.r < 20 ? 75 : 50) * multiplier);
         pop.lit = true;
         sparks(pop.x, pop.y, gold, 14);
         if (bumpers.every((p) => p.lit)) {
           multiplier = Math.min(5, multiplier + 1);
           bumpers.forEach((p) => (p.lit = false));
+          announce("BOOST  " + multiplier + "×");
           tone(890, 0.17);
         }
-        tone(290);
+        tone(pop.r < 20 ? 410 : 290);
         let a = Math.atan2(b.position.y - pop.y, b.position.x - pop.x);
         Body.setVelocity(b, { x: 11 * Math.cos(a), y: 11 * Math.sin(a) });
       }
       let rail = rails.find((r) => r.body === other);
-      if (rail?.kind === "ramp" && b.velocity.y < -1) {
-        award(25);
-        tone(450);
-        Body.setVelocity(b, { x: b.position.x < 190 ? 5 : -5, y: -11 });
+      if (rail?.kind === "sling" && b.speed > 1.5) {
+        const side = other.position.x < 190 ? 1 : -1;
+        if (
+          (b.position.x - other.position.x) * side > 0 ||
+          b.position.y < other.position.y
+        ) {
+          Body.setVelocity(b, { x: side * 6, y: -7 });
+          award(15);
+          sparks(b.position.x, b.position.y, pink, 5);
+        }
       }
       if (rail && b.speed > 5) tone(115, 0.035);
     }
@@ -163,6 +267,7 @@ function flip(dt) {
     });
     // Apply the upward impulse along the swept face of each bat.
     for (let b of balls) {
+      if (b.ride) continue;
       let d = (f.x - b.position.x) * f.s,
         h = b.position.y - 548 - Math.tan(f.angle) * d;
       if (delta < 0 && d >= -6 && d < 83 && h >= -24 && h <= 3) {
@@ -177,6 +282,7 @@ function pullPlunger(key) {
 function tick(dt) {
   clock += dt;
   bonus -= dt;
+  noticeTime -= dt;
   flip(dt);
   if (!balls.length) {
     if (down("action")) {
@@ -191,6 +297,20 @@ function tick(dt) {
   }
   for (let p of bumpers) p.flash -= dt;
   for (let b of balls) {
+    if (b.ride) {
+      rideRamp(b, dt);
+      continue;
+    }
+    // Capture only shots that cross a mouth from below with upward momentum.
+    if (b.velocity.y < -2 && b.positionPrev.y >= 386 && b.position.y < 386) {
+      const route = tracks.find(
+        (r) => Math.abs(b.position.x - r.points[0].x) < 22,
+      );
+      if (route) {
+        boardRamp(b, route);
+        continue;
+      }
+    }
     if (b.speed > 19) Body.setSpeed(b, 19);
     if (b.position.x > 380 && b.position.y > 580 && b.velocity.y > 0)
       Body.setVelocity(b, { x: 0, y: -18 });
@@ -214,6 +334,46 @@ function tick(dt) {
     }
 }
 
+function drawOrbit(route, index) {
+  const { color, points, at } = route;
+  c.save();
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  c.beginPath();
+  for (let p of points) c.lineTo(p.x, p.y);
+  for (const [w, ink] of [
+    [24, "#040817d9"],
+    [21, "#acc5e7"],
+    [18, "#29324d"],
+    [14, color],
+    [11, "#0b152e"],
+  ]) {
+    c.lineWidth = w;
+    c.strokeStyle = ink;
+    c.stroke();
+  }
+  for (let i = 0; i < 24; i++) {
+    const p = at(((i + elapsed * 3) % 24) / 24);
+    disc(p.x, p.y, 2, color);
+  }
+  const x = points[0].x;
+  plate(x - 21, 373, 42, 23, 6, "#080e22", color);
+  label(
+    index ? "SOL" : "LUNA",
+    x,
+    390,
+    16,
+    orbitMask & (1 << index) ? gold : color,
+  );
+  for (let j = 0; j < 3; j++) {
+    const y = 405 + j * 10,
+      X = x - route.side * (12 + j * 7);
+    const col = (Math.floor(elapsed * 5) + j) % 3 === 0 ? white : color;
+    line(X - 5, y + 4, X, y, col, 2.5);
+    line(X + 5, y + 4, X, y, col, 2.5);
+  }
+  c.restore();
+}
 const boostDisplay = document.querySelector("#boost"),
   recordDisplay = document.querySelector("#record");
 function draw() {
@@ -221,7 +381,31 @@ function draw() {
     boostDisplay.textContent = multiplier + "×";
   if (recordDisplay.textContent !== String(best))
     recordDisplay.textContent = best;
-  halo(192, 260, 246, "#b1295777");
+  rect(
+    0,
+    40,
+    420,
+    600,
+    gradient(40, 600, ["#060e26", "#12296a", "#24134b", "#08091f"]),
+  );
+  halo(222, 288, 181, "#843ac288");
+  for (let i = 1; i < 160; i++)
+    disc(
+      11 + ((i * 83.32) % 358),
+      60 + ((i * i * 39) % 520),
+      i % 6 ? 0.75 : 1.4,
+      i % 7 ? "#adc0ff99" : "#fff",
+    );
+  c.save();
+  c.translate(190, 386);
+  c.rotate(-0.28);
+  disc(0, 0, 54, gradient(-54, 108, ["#ffa6b9", "#a53984", "#331559"]));
+  c.beginPath();
+  c.ellipse(0, 0, 95, 13, 0, 0, Math.PI);
+  c.strokeStyle = "#ffd08085";
+  c.lineWidth = 6;
+  c.stroke();
+  c.restore();
   for (let j = 0; j < 36; j++) {
     const angle = (j * Math.PI) / 18;
     line(
@@ -257,9 +441,13 @@ function draw() {
     disc(l.x, 124, 19, l.on ? gold : dark);
     label("BUTT"[i], l.x, 133, 26, l.on ? dark : white);
   }
-  label("★   MULTIBALL   ★", 191, 81, 19, gold);
+
   for (let p of bumpers) {
-    const light = p.lit ? aqua : pink;
+    c.save();
+    c.translate(p.x, p.y);
+    c.scale(p.r / 34, p.r / 34);
+    c.translate(-p.x, -p.y);
+    const light = p.lit ? aqua : p.r < 20 ? gold : pink;
     halo(p.x, p.y, 58, p.flash > 0 ? "#ffffff" : light + "aa");
     disc(p.x, p.y + 4, 38, "#170923");
     disc(
@@ -279,6 +467,7 @@ function draw() {
       );
     }
     token(p.x, p.y, 25);
+    c.restore();
   }
   for (let s of [-1, 1]) {
     for (let j = 0; j < 8; j++)
@@ -311,16 +500,14 @@ function draw() {
     v.forEach((p) => c.lineTo(p.x, p.y));
     c.closePath();
     c.fill();
-    if (kind === "flip" || kind === "ramp" || body.position.y > 300) {
+    if (kind === "flip" || body.position.y > 300) {
       const a = body.angle,
         x = body.position.x,
         y = body.position.y;
       const len =
         kind === "flip"
           ? 29
-          : kind === "ramp"
-            ? 49
-            : Math.max(...v.map((p) => Math.hypot(x - p.x, y - p.y))) - 7;
+          : Math.max(...v.map((p) => Math.hypot(x - p.x, y - p.y))) - 7;
       const dx = len * Math.cos(a),
         dy = len * Math.sin(a);
       c.lineCap = "round";
@@ -340,22 +527,25 @@ function draw() {
     disc(f.x, 548, 5, dark);
     disc(f.x, 548, 2, gold);
   }
-  for (let s of [-1, 1])
-    for (let j = 0; j < 3; j++) {
-      let x = 190 + s * (133 + j * 15),
-        y = 197 + j * 28;
-      line(x - 5, y + 4, x, y - 4, white, 3);
-      line(x + 5, y + 4, x, y - 4, white, 3);
-    }
   c.save();
   c.translate(190, 392);
   c.rotate(-0.1);
-  label(bonus > 0 ? "MULTIBALL!" : "BUTTCOIN", 0, 5, 43, "#b62756");
-  label(bonus > 0 ? "MULTIBALL!" : "BUTTCOIN", 0, 0, 43, white);
-  label("★  PINBALL  ★", 0, 26, 23, gold);
+  label(bonus > 0 ? "MULTIBALL!" : "BUTTCOIN", 0, 5, 35, "#b62756");
+  label(bonus > 0 ? "MULTIBALL!" : "BUTTCOIN", 0, 0, 35, white);
+  label("★  ORBIT  ★", 0, 26, 21, gold);
   c.restore();
-  plate(150, 440, 80, 34, 10, dark, pink);
-  label(multiplier + "×", 190, 465, 24, aqua);
+  tracks.forEach(drawOrbit);
+  plate(122, 440, 136, 34, 9, dark, aqua);
+  label(
+    noticeTime > 0
+      ? notice
+      : multiplier + "×   •   " + bumpers.filter((p) => p.lit).length + "/6",
+    190,
+    464,
+    20,
+    noticeTime > 0 ? gold : aqua,
+  );
+
   for (let i = 0; i < 8; i++)
     rect(386, 626 - i * 5, 18, 3, i < charge * 8 ? pink : white);
   if (!balls.length) {
@@ -371,6 +561,12 @@ function draw() {
     label("◀   LEFT     •     FLIP     •     RIGHT   ▶", 190, 623, 19, aqua);
   for (let b of balls) {
     let { x, y } = b.position;
+    if (b.ride) {
+      for (let n = 1; n < 7; n++) {
+        const tail = b.ride.route.at(Math.max(0, b.ride.t - 0.009 * n));
+        disc(tail.x, tail.y, 8 - n, b.ride.route.color);
+      }
+    }
     halo(x, y, 25, "#fffabcbb");
     disc(x, y, 12, white);
     token(x, y, 10);

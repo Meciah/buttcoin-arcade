@@ -207,8 +207,9 @@
       return;
     }
 
+    // Match the original 60 Hz arc at every display refresh rate.
+    state.birdY += (state.birdV + (GRAVITY * (dt + 1 / 60)) / 2) * dt;
     state.birdV += GRAVITY * dt;
-    state.birdY += state.birdV * dt;
     state.birdRot = Math.max(-0.45, Math.min(1.05, state.birdV / 540));
 
     // Measure the next gate from the bird so rotation can't stack obstacles.
@@ -265,9 +266,22 @@
     return inX && (hitTop || hitBot);
   }
 
-  function drawBackdrop() {
+  // Reuse sky and repeating skyline strips instead of painting individual
+  // buildings and windows on every frame. Only the sky depends on width.
+  const skies = [],
+    streets = [];
+  function layer(w, h) {
+    const tile = document.createElement("canvas");
+    tile.width = w;
+    tile.height = h;
+    return tile;
+  }
+  function paintSky(night) {
+    const tile = layer(W, H - FLOOR);
+    const ctx = tile.getContext("2d");
+
     const g = ctx.createLinearGradient(0, 0, 0, H - FLOOR);
-    const night = Math.floor(state.score / 8) % 2;
+
     (night
       ? ["#090b29", "#292d75", "#7f5199", "#fc8d78"]
       : ["#1c103c", "#682667", "#de585f", "#ffbf59"]
@@ -295,30 +309,45 @@
       if (i > 0 && i % 16 === 0) continue;
       ctx.fillRect(sx - dx, sy + i, dx * 2, 4.5);
     }
-    for (let k = 1; k < 4; k++) {
-      const step = 27 + k * 7,
-        offset = scroll * k * 0.6;
-      for (let j = Math.floor(offset / step); j <= (offset + W) / step; j++) {
-        const x = Math.floor(j * step - offset),
-          h = Math.round(
-            48 +
-              (4 - k) *
-                (34 + 28 * Math.sin(j * 15.23 + k) + 18 * Math.cos(j * 4.72)),
-          );
-        const y = H - FLOOR - h;
-        ctx.fillStyle = ["", "#8d3866", "#502458", "#241634"][k];
-        ctx.fillRect(x, y, step + 1, h);
-        if (j % 3 === 0) {
-          ctx.fillRect(x + 6, y - 8, step - 14, 9);
-          ctx.fillRect(x + 15, y - 30, 2, 28);
-        }
-        for (let a = 0; a < step - 8; a += 10)
-          for (let b = 9; b < h; b += 14)
-            if ((a * b + j * 4 + b) % 7 < 3) {
-              ctx.fillStyle = (b + j) % 4 ? "#ffb9637a" : "#ffdb87";
-              ctx.fillRect(x + 4 + a, y + b, 5, 6);
-            }
+    return tile;
+  }
+  function street(k) {
+    const step = 27 + k * 7;
+    const tile = layer(32 * step, 330);
+    const ctx = tile.getContext("2d");
+    ctx.translate(0, tile.height - (H - FLOOR));
+    for (let j = 0; j < 32; j++) {
+      const x = j * step,
+        h = Math.round(
+          48 +
+            (4 - k) *
+              (34 + 28 * Math.sin(j * 15.23 + k) + 18 * Math.cos(j * 4.72)),
+        );
+      const y = H - FLOOR - h;
+      ctx.fillStyle = ["", "#8d3866", "#502458", "#241634"][k];
+      ctx.fillRect(x, y, step + 1, h);
+      if (j % 3 === 0) {
+        ctx.fillRect(x + 6, y - 8, step - 14, 9);
+        ctx.fillRect(x + 15, y - 30, 2, 28);
       }
+      for (let a = 0; a < step - 8; a += 10)
+        for (let b = 9; b < h; b += 14)
+          if ((a * b + j * 4 + b) % 7 < 3) {
+            ctx.fillStyle = (b + j) % 4 ? "#ffb9637a" : "#ffdb87";
+            ctx.fillRect(x + 4 + a, y + b, 5, 6);
+          }
+    }
+    return tile;
+  }
+  function drawBackdrop() {
+    const night = Math.floor(state.score / 8) % 2;
+    if (skies[night]?.width !== W) skies[night] = paintSky(night);
+    ctx.drawImage(skies[night], 0, 0);
+    for (let k = 1; k < 4; k++) {
+      const tile = (streets[k] ??= street(k));
+      const offset = (scroll * k * 0.6) % tile.width;
+      for (let x = -offset; x < W; x += tile.width)
+        ctx.drawImage(tile, x, H - FLOOR - tile.height);
     }
   }
   function drawObstacle(obs) {
@@ -496,8 +525,9 @@
     ctx.textAlign = "left";
   }
 
+  const cycle = [sprites.down, sprites.mid, sprites.up, sprites.mid];
+  const frames = new WeakMap();
   function drawBird() {
-    const cycle = [sprites.down, sprites.mid, sprites.up, sprites.mid];
     const frame = cycle[Math.floor(state.wingTime) % cycle.length];
     ctx.save();
     ctx.translate(state.mode === "ready" ? W / 2 : BIRD_X, state.birdY);
@@ -511,9 +541,14 @@
     if (state.mode === "ready") ctx.scale(1.65, 1.65);
     ctx.rotate(state.birdRot);
     if (frame.complete && frame.naturalWidth) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(frame, -62, -62, 124, 124);
+      if (!frames.has(frame)) {
+        const tile = layer(320, 320),
+          brush = tile.getContext("2d");
+        brush.imageSmoothingQuality = "high";
+        brush.drawImage(frame, 0, 0, 320, 320);
+        frames.set(frame, tile);
+      }
+      ctx.drawImage(frames.get(frame), -62, -62, 124, 124);
     } else {
       ctx.fillStyle = "#f9a245";
       ctx.beginPath();
@@ -585,9 +620,14 @@
   }
 
   function loop(ts) {
-    const dt = Math.min(0.033, (ts - state.last) / 1000 || 0.016);
+    let remaining = Math.min(0.08, Math.max(0, (ts - state.last) / 1000));
     state.last = ts;
-    update(state.paused && state.mode === "play" ? 0 : dt);
+    // Subdivide slow frames for collisions while drawing only once.
+    while (!state.paused && remaining > 0) {
+      const step = Math.min(remaining, 1 / 60);
+      update(step);
+      remaining -= step;
+    }
     draw();
     requestAnimationFrame(loop);
   }

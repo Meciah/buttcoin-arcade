@@ -53,6 +53,17 @@ function test(id, checks) {
 test(
   "flappy",
   `
+const heights=[]
+for(const hz of [30,60,90,120]){
+ resetRun()
+ state.mode='ready'
+ flap()
+ for(let n=0;n<hz/2;n++)update(1/hz)
+ heights.push(state.birdY)
+}
+assert.ok(Math.max(...heights)-Math.min(...heights)<.001)
+resetRun()
+state.mode='ready'
 flap();update(1/60)
 assert.ok(state.obstacles[0].x-BIRD_X>500)
 state.nextGate=2000
@@ -73,6 +84,36 @@ assert.equal(state.mode,'dead')
 test(
   "pinball",
   `
+// Hit each mouth from below, traverse the elevated track, and rejoin
+// the main physics world on the opposite side. The second ramp pays more.
+restartGame()
+ball(88,390,0,-8)
+const rider=balls[0]
+for(let route of tracks){
+ Body.setPosition(rider,{x:route.points[0].x,y:390})
+ Body.setVelocity(rider,{x:0,y:-8})
+ for(let i=0;i<6;i++)tick(1/120)
+ assert.equal(rider.ride.route,route)
+ assert.ok(!Composite.allBodies(engine.world).includes(rider))
+ for(let i=0;i<220&&rider.ride;i++)tick(1/120)
+ assert.equal(rider.ride,null)
+ assert.ok(Composite.allBodies(engine.world).includes(rider))
+ assert.ok((rider.position.x-190)*route.side<0)
+}
+assert.equal(score,1750)
+assert.equal(orbitMask,0)
+let hits=[0,0]
+for(let sign of [-1,1]){
+for(let d=3;d<79;d+=2){
+ restartGame();ball(190+sign*(94-d),548+d*.38-20,0,3)
+ press(1,sign===-1?'left':'right')
+ for(let i=0;i<130&&balls.length;i++){
+ tick(1/120)
+ if(balls[0]?.ride){hits[tracks.indexOf(balls[0].ride.route)]++;break}
+ }
+}
+}
+assert.ok(hits.every(count=>count>0))
 for(let hold=1;hold<=76;hold++){
  restartGame();press(1,'action')
  for(let i=0;i<hold;i++)game.tick(1/120)
@@ -95,7 +136,7 @@ assert.ok(score>=1400)
 restartGame()
 ball(0,0,0,0)
 for(let p of bumpers){
- Body.setPosition(balls[0],{x:p.x,y:p.y+39})
+ Body.setPosition(balls[0],{x:p.x,y:p.y+p.r+10})
  Body.setVelocity(balls[0],{x:0,y:-2})
  tick(1/120)
 }

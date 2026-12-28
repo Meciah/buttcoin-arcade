@@ -98,7 +98,10 @@ function fitCabinet(resize) {
         ? 420
         : Math.round(Math.max(330, Math.min(1280, (640 * w) / h)));
     const scale = Math.min(w / world, h / 640);
-    const pixels = Math.min(3, scale * devicePixelRatio);
+    const pixels = Math.min(
+      machine.id === "flappy" ? 2 : 3,
+      scale * devicePixelRatio,
+    );
     surface.style.width = world * scale + "px";
     surface.style.height = 640 * scale + "px";
     surface.width = Math.round(world * pixels);
