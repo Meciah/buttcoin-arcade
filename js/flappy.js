@@ -363,7 +363,7 @@
     ctx.closePath();
     ctx.fill();
     ctx.fillStyle = "#f9a245";
-    ctx.font = "16px 'Press Start 2P', monospace";
+    ctx.font = "16px pixel, monospace";
     ctx.textAlign = "center";
     ctx.fillText("?", x + w / 2, headY + 22);
     ctx.textAlign = "left";
@@ -379,7 +379,7 @@
       ctx.fillRect(x, H - FLOOR + 22, 22, 10);
     }
     ctx.fillStyle = "#f6e8d4";
-    ctx.font = "10px 'Press Start 2P', monospace";
+    ctx.font = "10px pixel, monospace";
     ctx.fillText("BUTTCOIN ARCADE", 14, H - 24);
   }
 
@@ -404,7 +404,7 @@
 
   function drawHud() {
     ctx.fillStyle = "#f6e8d4";
-    ctx.font = "28px 'Press Start 2P', monospace";
+    ctx.font = "28px pixel, monospace";
     ctx.textAlign = "center";
     ctx.fillText(String(state.score), W / 2, 52);
     ctx.textAlign = "left";
@@ -420,10 +420,10 @@
     ctx.strokeRect(34, 430, W - 68, 150);
     ctx.fillStyle = "#f6e8d4";
     ctx.textAlign = "center";
-    ctx.font = "16px 'Press Start 2P', monospace";
+    ctx.font = "16px pixel, monospace";
     ctx.fillText(title, W / 2, 462);
-    ctx.font = "24px VT323, monospace";
-    lines.forEach((line, i) => ctx.fillText(line, W / 2, 492 + i * 24));
+    ctx.font = "23px block, monospace";
+    lines.forEach((line, i) => ctx.fillText(line, W / 2, 490 + i * 23));
     ctx.textAlign = "left";
   }
 
@@ -440,7 +440,7 @@
       const rank = window.ButtBoard ? window.ButtBoard.rankFor(window.ButtBoard.getId()) : 0;
       panel("REKT", ["Score " + state.score, "Best " + state.best, rank ? "Rank #" + rank : medal(state.score), "Tap or Space to retry"]);
     } else if (state.paused) {
-      panel("PAUSED", ["Tap Pause or press P", "to get back in the air"]);
+      panel("PAUSED", ["Tap Resume or press P", "to get back in the air"]);
     }
   }
 
@@ -470,7 +470,7 @@
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   window.addEventListener("keydown", (e) => {
     const tag = (e.target && e.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
     if ([" ", "ArrowUp", "w", "W"].includes(e.key)) {
       e.preventDefault();
       flap();
@@ -481,6 +481,8 @@
     state.muted = !state.muted;
     syncMute();
   });
+  document.getElementById("restart").onclick=()=>{resetRun();state.mode="ready"; pauseBtn.textContent="Pause";flap()};
+  window.addEventListener("blur",()=>{if(!state.paused) togglePause()});
   pauseBtn.addEventListener("click", togglePause);
   syncMute();
   requestAnimationFrame(loop);

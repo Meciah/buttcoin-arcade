@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Butt Pinball | Buttcoin Arcade</title>
+    <link rel="icon" href="assets/img/favicon.png" />
+    <link rel="stylesheet" href="css/arcade.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="index.html"
+        ><img src="assets/img/logo-circle.png" alt="" />BUTTCOIN
+        <b>ARCADE</b></a
+      >
+      <nav>
+        <a href="leaderboard.html">Leaderboard</a><a href="chat.html">Chat</a>
+      </nav>
+    </header>
+    <main class="machine" id="pinball">
+      <div class="screen">
+        <canvas
+          id="game"
+          width="420"
+          height="640"
+          aria-label="Butt Pinball"
+        ></canvas>
+        <div class="pad">
+          <button data-key="left" aria-label="Left">◀︎</button
+          ><button data-key="action">Launch</button
+          ><button data-key="right" aria-label="Right">▶︎</button>
+        </div>
+      </div>
+      <aside>
+        <a href="index.html#games">← Arcade</a>
+        <h1>Butt Pinball</h1>
+        <p>
+          Hold Launch or Space, then release. Use the arrows or tap either side
+          to flip. Light B–U–T–T for multiball. Press P to pause.
+        </p>
+        <div class="tools">
+          <button id="pauseBtn">Pause</button
+          ><button id="restart">Restart</button
+          ><button id="muteBtn">Sound on</button
+          ><button id="full">Full screen</button>
+        </div>
+      </aside>
+    </main>
+    <script src="js/controls.js"></script>
+    <script src="assets/vendor/matter.min.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/pinball.js"></script>
+  </body>
+</html>

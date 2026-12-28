@@ -1,6 +1,6 @@
 # Buttcoin Arcade
 
-Community arcade for [$BUTTCOIN](https://www.buttcoinworld.com/). The first cabinet is **Flappy Butt**: the peach Buttcoin logo with wings, flying past rugs, bear traps, red candles, and anonymous devs. More games can take the empty cabinets later.
+Community arcade for [$BUTTCOIN](https://www.buttcoinworld.com/). The first cabinet is **Flappy Butt**: the peach Buttcoin logo with wings, flying past rugs, bear traps, red candles, and anonymous devs. The other cabinets are **Butt Pinball**, **Butt Breaker** and **Butt Invaders**. They keep personal bests on this device. All four games share a sound setting.
 
 This is a fan / community site. Official home: [buttcoinworld.com](https://www.buttcoinworld.com/).
 
@@ -9,10 +9,10 @@ This is a fan / community site. Official home: [buttcoinworld.com](https://www.b
 Open `index.html` in a browser, or serve the folder:
 
 ```bash
-python3 -m http.server 8080
+python3 -m http.server 3000
 ```
 
-Then visit `http://localhost:8080`.
+Then visit `http://localhost:3000`.
 
 ## Host on GitHub Pages
 
@@ -24,11 +24,11 @@ Then visit `http://localhost:8080`.
 
 All links are relative, so the arcade works from a project Pages URL.
 
-## Add another mini game
+## Arcade development
 
-1. Add a page such as `games/your-game.html`.
-2. Drop a card into the games grid in `index.html`.
-3. Reuse `css/site.css` for the arcade look.
+The homepage links to standalone game pages. The three new cabinets share controls and a fixed-step game loop. Pinball uses the bundled Matter.js 0.20.0 engine. Font and engine licenses are in `assets/vendor`.
+
+Run `node tests/arcade.cjs` from this directory to check Pinball launches, flippers and multiball, Breaker power-ups and level transitions, and Invaders collisions and waves.
 
 ## Controls for Flappy Butt
 
