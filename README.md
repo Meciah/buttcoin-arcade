@@ -1,6 +1,6 @@
 # Buttcoin Arcade
 
-Community arcade for [$BUTTCOIN](https://www.buttcoinworld.com/). The first cabinet is **Flappy Butt**: the peach Buttcoin logo with wings, flying past rugs, bear traps, red candles, and anonymous devs. The other cabinets are **Butt Ball**, **Butt Breaker** and **Butt Invaders**. They keep personal bests on this device. All four games share a sound setting.
+Community arcade for [$BUTTCOIN](https://www.buttcoinworld.com/). The first game is **Flappy Butt**: the peach Buttcoin logo with wings, flying past rugs, bear traps, red candles, and anonymous devs. The other arcade games are **Butt Ball**, **Butt Breaker** and **Butt Invaders**. They keep personal bests on this device. All four games share a sound setting.
 
 This is a fan / community site. Official home: [buttcoinworld.com](https://www.buttcoinworld.com/).
 
@@ -36,7 +36,7 @@ Confirm both hashes match `git rev-parse main`. Wait for GitHub Pages to deploy 
 
 ## Arcade development
 
-The homepage links to standalone game pages. The three new cabinets share controls and a fixed-step game loop. Mint Rush pinball uses two collision steps per tick, with curved ramp tracks and cached playfield art. Font and library licenses are in `assets/vendor`.
+The homepage links to standalone game pages. The three newer arcade games share controls and a fixed-step game loop. Mint Rush pinball uses two collision steps per tick, with curved ramp tracks and cached playfield art. Font and library licenses are in `assets/vendor`.
 
 Run `node tests/arcade.cjs` to check Flappy Butt scoring and collisions, pinball launches, ball saves, ramp shots, multiball and multipliers, brick chains and power-ups, and Invaders armor and lasers.
 
@@ -51,7 +51,7 @@ Use the All games, Arcade, Classics and Casino filters on the homepage. Classics
 - Matching Cheeks (Mahjong) deals 144 tiles in a turtle layout. In portrait mode the layout turns so free ends face up and down. A shuffle may rearrange the surviving tiles if their current positions cannot be paired.
 - Cheekers (Checkers) follows American movement and capture rules. Choose Easy, Medium, Hard or Two players on the same device.
 
-Run `node tests/classics.cjs` for game rules, including 100 solvable Mahjong deals. Run `node tests/arcade.cjs` for the original cabinets.
+Run `node tests/classics.cjs` for game rules, including 100 solvable Mahjong deals. Run `node tests/arcade.cjs` for the arcade games.
 
 ## Casino
 
@@ -72,13 +72,13 @@ Run `node tests/casino.cjs` to check card rules, payouts, every slot combination
 
 - Tap the game screen, click, or press Space / Arrow Up / W to flap
 - Use the Pause button, or P / Escape on a keyboard
-- The game page lists these controls under the cabinet
+- Open the help menu for the controls
 - Best score is saved in the browser and posted to the community leaderboard
 - The arcade, chat, leaderboard, and Flappy Butt are laid out for phones and touch screens
 
 ## Leaderboard
 
-Pick a public nickname in the lobby before playing, on the leaderboard or in a ranked game's help dialog. Names also appear in chat. Each browser gets a random player ID and a default nickname like `buttcoiner-3a921`. Renaming keeps the ID and best scores. Duplicate names show a short ID suffix on the board.
+Pick a public nickname on the homepage before playing, on the leaderboard or in a ranked game's help dialog. Names also appear in chat. Each browser gets a random player ID and a default nickname like `buttcoiner-3a921`. Renaming keeps the ID and best scores. Duplicate names show a short ID suffix on the board.
 
 `leaderboard.html` lists eight boards. Flappy Butt, Pinball, Breaker and Invaders rank completed runs by points. Solitaire, Minesweeper and Mahjong rank wins by time. Checkers ranks wins against the computer by human turns, counting a multi-jump once. Each game combines all ranked modes on a single board. Local Checkers has two human players and is unranked. Casino records appear in the Casino tab.
 
@@ -92,7 +92,7 @@ Run `python tests/boards.py chromium firefox webkit` with the same setup as the 
 
 ## Community chat
 
-`chat.html` is a live lobby that works on GitHub Pages with no custom server. Messages travel over a public MQTT broker, so treat the room as public and never paste wallets or seed phrases.
+`chat.html` is a community chat page that works on GitHub Pages with no custom server. Messages travel over a public MQTT broker, so treat the room as public and never paste wallets or seed phrases.
 
 The chat filter blocks racial slurs, other hate speech, and similar abuse on send and again on receive. The blocked-term list lives in `js/filter.js`.
 
@@ -100,7 +100,7 @@ Not financial advice. Nothing here is serious. Everything here is extremely seri
 
 ## Shared interface checks
 
-The lobby and control strip use Buttcoin World's paper, red and orange palette. Anton, Archivo and IBM Plex Mono are served locally. Their licenses are in `assets/vendor`.
+The homepage and control strip use Buttcoin World's paper, red and orange palette. Anton, Archivo and IBM Plex Mono are served locally. Their licenses are in `assets/vendor`.
 
 The Arcade and Casino games can run with browser storage blocked. The shared storage helper tries persistent storage, then tab storage, then page memory. Temporary chips may disappear on navigation or reload. Classics always start fresh.
 

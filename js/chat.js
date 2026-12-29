@@ -70,7 +70,7 @@
       seen.add(data.mid);
     }
     if (data.type === "join") {
-      addMessage({ system: true, text: `${ArcadePlayer.display(data.name, data.id)} joined the lobby` });
+      addMessage({ system: true, text: `${ArcadePlayer.display(data.name, data.id)} joined the chat` });
       return;
     }
     if (data.type !== "chat") return;
@@ -87,7 +87,7 @@
       return;
     }
     const url = BROKERS[brokerIndex % BROKERS.length];
-    setStatus("Connecting to lobby…");
+    setStatus("Connecting to chat…");
     client = window.mqtt.connect(url, {
       clientId: `${clientId}-${Math.random().toString(16).slice(2, 6)}`,
       clean: true,
@@ -97,7 +97,7 @@
 
     client.on("connect", () => {
       live = true;
-      setStatus("Live lobby connected");
+      setStatus("Chat connected");
       onlineEl.textContent = "Live";
       client.subscribe(TOPIC);
       publish({ type: "join", id: clientId, name: ArcadePlayer.name(), at: Date.now() });
@@ -115,7 +115,7 @@
     client.on("error", () => {
       live = false;
       brokerIndex += 1;
-      setStatus("Broker hiccup. Trying another route…");
+      setStatus("Chat disconnected. Trying again…");
     });
   }
 
@@ -151,7 +151,7 @@
     };
     addMessage({ name, text: result.value, self: true, at: now });
     if (!publish(payload)) {
-      addMessage({ system: true, text: "Lobby is offline, so this message stayed on your screen only." });
+      addMessage({ system: true, text: "Chat is offline, so this message stayed on your screen only." });
     }
     input.value = "";
     input.focus();
@@ -162,6 +162,6 @@
     nameInput.value = ArcadePlayer.name();
   });
 
-  addMessage({ system: true, text: "Welcome to the Buttcoin Arcade lobby." });
+  addMessage({ system: true, text: "Welcome, Buttcoiner!" });
   loadBroker(connect);
 })();
