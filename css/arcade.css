@@ -117,7 +117,7 @@ h2 {
   transition: 0.2s;
 }
 .pinball {
-  --ink: #ff6386;
+  --ink: #ffd179;
 }
 .breaker {
   --ink: #4fdfda;
@@ -255,9 +255,7 @@ body:has(.machine) {
   touch-action: none;
   user-select: none;
 }
-#pinball {
-  --accent: #ff738d;
-}
+
 #breaker {
   --accent: #55f6df;
 }
@@ -559,4 +557,90 @@ dialog input {
   :is(.machine.wide, .machine:fullscreen) {
     grid-template-rows: 0 minmax(0, 1fr);
   }
+}
+
+/* Mint Rush cabinet */
+#pinball {
+  position: relative;
+  --accent: #ffd080;
+  background:
+    repeating-linear-gradient(115deg, #9cffe003 0 2px, transparent 2px 8px),
+    radial-gradient(ellipse at 50% 28%, #174c46, #031a20 70%, #05151a);
+}
+#pinball .toolbar {
+  background: #061b20;
+  border-color: #997c46;
+}
+#pinball .toolbar button,
+#pinball .pad button:not([data-key="action"]) {
+  background: #143436;
+  border-color: #366363;
+}
+#pinball button.held {
+  background: var(--accent) !important;
+}
+#pinball .wing {
+  min-width: 0;
+  overflow: hidden;
+}
+#pinball .wing span {
+  color: #78e6c6;
+  letter-spacing: 0.15em;
+  font-size: clamp(12px, 1vw, 19px);
+}
+#pinball .wing h2 {
+  color: #ffecbf;
+  text-shadow:
+    0 3px #a2581c,
+    0 6px #48240d;
+  transform: skewY(-5deg);
+}
+#pinball .left h2 {
+  font-size: min(6.3vw, 10vh);
+  margin: 2vh 0 4vh;
+}
+#pinball .right h2 {
+  font-size: min(2.7vw, 4vh);
+  letter-spacing: 0.03em;
+}
+#pinball .wing output {
+  color: var(--accent);
+  max-width: 100%;
+  font-size: clamp(13px, 2vw, 32px);
+}
+#pinball .wing img {
+  filter: drop-shadow(0 6px 0 #8b4009);
+}
+#pinball .right p {
+  color: #8bffdb;
+}
+#pinball #game {
+  box-shadow:
+    0 0 0 1px #966b35,
+    0 8px 38px #000a;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #pinball .right h2 {
+    font-size: clamp(14px, 3vw, 22px);
+  }
+  #pinball .pad button {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  #pinball {
+    background: #061f23;
+  }
+  #pinball #game {
+    box-shadow: none;
+  }
+}
+.mint-ball {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  outline: 1px solid #fff7ca;
+  pointer-events: none;
 }

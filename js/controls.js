@@ -99,13 +99,16 @@ function fitCabinet(resize) {
         : Math.round(Math.max(330, Math.min(1280, (640 * w) / h)));
     const scale = Math.min(w / world, h / 640);
     const pixels = Math.min(
-      machine.id === "flappy" ? 2 : 3,
+      machine.id === "pinball" ? 1.75 : machine.id === "flappy" ? 2 : 3,
       scale * devicePixelRatio,
     );
     surface.style.width = world * scale + "px";
     surface.style.height = 640 * scale + "px";
-    surface.width = Math.round(world * pixels);
-    surface.height = Math.round(640 * pixels);
+    // Assigning even the same canvas dimensions erases a cached frame.
+    const width = Math.round(world * pixels);
+    const height = Math.round(640 * pixels);
+    if (surface.width !== width) surface.width = width;
+    if (surface.height !== height) surface.height = height;
     surface
       .getContext("2d")
       .setTransform(surface.width / world, 0, 0, surface.height / 640, 0, 0);

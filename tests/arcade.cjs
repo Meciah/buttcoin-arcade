@@ -30,7 +30,8 @@ function test(id, checks) {
   vm.createContext(sandbox);
   if (id === "flappy") {
     node.height = 640;
-    sandbox.localStorage.getItem = (key) => key.endsWith("-mute") ? "1" : null;
+    sandbox.localStorage.getItem = (key) =>
+      key.endsWith("-mute") ? "1" : null;
     // Exercise the closure in the test VM without publishing hooks in the game.
     const source = fs.readFileSync("js/flappy.js", "utf8");
     vm.runInContext(
@@ -41,10 +42,6 @@ function test(id, checks) {
     return;
   }
   delete sandbox.fitCabinet;
-  vm.runInContext(
-    fs.readFileSync("assets/vendor/matter.min.js", "utf8"),
-    sandbox,
-  );
   for (const file of ["engine", id])
     vm.runInContext(fs.readFileSync("js/" + file + ".js", "utf8"), sandbox);
   vm.runInContext(checks, sandbox);
@@ -85,71 +82,72 @@ assert.equal(state.mode,'dead')
 test(
   "pinball",
   `
-// Hit each mouth from below, traverse the elevated track, and rejoin
-// the main physics world on the opposite side. The second ramp pays more.
+// Each ramp must be reachable from a bat and exit on the playfield.
 restartGame()
-ball(88,390,0,-8)
-const rider=balls[0]
-for(let route of tracks){
- Body.setPosition(rider,{x:route.points[0].x,y:390})
- Body.setVelocity(rider,{x:0,y:-8})
+const rider=ball(106,390,0,-510)
+for(let route of ramps){
+ Object.assign(rider,{x:route.samples[0].x,y:390,vx:0,vy:-510})
  for(let i=0;i<6;i++)tick(1/120)
  assert.equal(rider.ride.route,route)
- assert.ok(!Composite.allBodies(engine.world).includes(rider))
- for(let i=0;i<220&&rider.ride;i++)tick(1/120)
+ for(let i=0;i<240&&rider.ride;i++)tick(1/120)
  assert.equal(rider.ride,null)
- assert.ok(Composite.allBodies(engine.world).includes(rider))
- assert.ok((rider.position.x-190)*route.side<0)
+ assert.ok(rider.x>10&&rider.x<370)
 }
 assert.equal(score,1750)
-assert.equal(orbitMask,0)
+assert.equal(completed,0)
 let hits=[0,0]
 for(let sign of [-1,1]){
 for(let d=3;d<79;d+=2){
- restartGame();ball(190+sign*(94-d),548+d*.38-20,0,3)
+ restartGame();ball(190+sign*(95-d),546+d*.4-21,0,150)
  press(1,sign===-1?'left':'right')
  for(let i=0;i<130&&balls.length;i++){
  tick(1/120)
- if(balls[0]?.ride){hits[tracks.indexOf(balls[0].ride.route)]++;break}
+ if(balls[0]?.ride){hits[ramps.indexOf(balls[0].ride.route)]++;break}
  }
 }
 }
-assert.ok(hits.every(count=>count>0))
-for(let hold=1;hold<=76;hold++){
+assert.ok(hits.every(n=>n>0))
+for(let hold=0;hold<=94;hold++){
  restartGame();press(1,'action')
- for(let i=0;i<hold;i++)game.tick(1/120)
+ for(let i=0;i<hold;i++)tick(1/120)
  held.clear()
  let high=640
- for(let i=0;i<6000&&lives===3;i++){
- game.tick(1/120)
- if(balls.length)high=Math.min(high,balls[0].position.y)
+ for(let i=0;i<7200&&lives===3;i++){
+ tick(1/120)
+ if(balls.length)high=Math.min(high,balls[0].y)
  }
- assert.ok(high<130,'plunger clears lane '+hold+' '+high+' '+lives)
- assert.equal(lives,2,'unattended ball drains')
+ assert.ok(high<110,'plunger clears lane')
+ assert.equal(lives,2,'unattended ball drains at charge '+hold)
 }
 restartGame()
-for(let lamp of lamps){
- if(!balls.length)ball(lamp.x,124,0,0)
- Body.setPosition(balls[0],{x:lamp.x,y:124});tick(1/120)
+let b=ball(0,0,0,0)
+for(const x of stops){
+ Object.assign(b,{x,y:102,vx:0,vy:180})
+ tick(1/120)
 }
 assert.equal(balls.length,3)
 assert.ok(score>=1400)
 restartGame()
-ball(0,0,0,0)
+b=ball(0,0,0,0)
 for(let p of bumpers){
- Body.setPosition(balls[0],{x:p.x,y:p.y+p.r+10})
- Body.setVelocity(balls[0],{x:0,y:-2})
+ Object.assign(b,{x:p.x,y:p.y+p.r+8,vx:0,vy:-80})
  tick(1/120)
 }
 assert.equal(multiplier,2)
-Body.setPosition(balls[0],{x:200,y:680})
-tick(1/120);assert.equal(multiplier,1)
-for(let sign of [-1,1]){
- restartGame();ball(190+sign*46,551,0,2)
- press(1,sign===-1?'left':'right')
+saveTime=2;b.y=680;tick(1/120)
+assert.equal(lives,3);assert.equal(saveTime,0)
+balls[0].y=680;tick(1/120)
+assert.equal(lives,2);assert.equal(multiplier,1)
+for(const side of sides){
+ restartGame()
+ b=ball(190+side*46,545,0,180)
+ press(1,side===-1?'left':'right');held.clear()
  for(let i=0;i<10;i++)tick(1/120)
- assert.ok(balls[0].velocity.y<0)
+ assert.ok(b.vy<0)
 }
+restartGame()
+press(1,'action');togglePause();togglePause();tick(1/120)
+assert.ok(!charging&&!balls.length)
 `,
 );
 test(

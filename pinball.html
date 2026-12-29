@@ -8,14 +8,14 @@
     />
     <title>Butt Pinball | Buttcoin Arcade</title>
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css?v=2" />
+    <link rel="stylesheet" href="css/arcade.css?v=3" />
   </head>
   <body>
     <main class="machine" id="pinball">
       <div class="wing left">
         <img src="assets/img/logo-circle.png" alt="" />
-        <h2>Buttcoin<br />Pinball</h2>
-        <span>TABLE 02</span><output id="boost">1×</output
+        <h2>Mint<br />Rush</h2>
+        <span>BUTTCOIN PINBALL</span><output id="boost">1×</output
         ><span>BUMPER VALUE</span>
       </div>
       <div class="screen">
@@ -26,17 +26,17 @@
           aria-label="Butt Pinball"
         ></canvas>
         <div class="pad">
-          <button data-key="left" aria-label="Left">←</button
+          <button data-key="left" aria-label="Left flipper">Left</button
           ><button data-key="action">Launch</button
-          ><button data-key="right" aria-label="Right">→</button>
+          ><button data-key="right" aria-label="Right flipper">Right</button>
         </div>
       </div>
       <div class="wing right">
         <span>HIGH SCORE</span><output id="record">0</output>
         <h2>Light B U T T</h2>
         <p>Start multiball</p>
-        <h2>Hit all 6</h2>
-        <p>Boost bumpers</p>
+        <h2>Mint + Vault</h2>
+        <p>1,500 point jackpot</p>
       </div>
       <div class="toolbar">
         <a
@@ -55,18 +55,26 @@
       <dialog>
         <h2>Butt Pinball</h2>
         <p>
-          Hold Launch or Space, then release. Use the arrow keys or tap either
-          side to flip. Complete B–U–T–T for multiball. Hit all six bumpers to
-          boost their value until you drain. Shoot up the Luna and Sol ramps for
-          250 points. Complete the pair to score 1,500 on the second ramp.
+          Hold Launch or Space and release to shoot. Use the arrow keys, A and
+          D, or tap either half of the table to flip. Space fires both flippers
+          during play. The first four seconds include a ball save.
+        </p>
+        <p>
+          Light B U T T to release three balls. Hit all six bumpers to increase
+          the multiplier up to 5×. A drain resets the multiplier.
+        </p>
+        <p>
+          Send the ball up Mint and Vault in either order. The first ramp scores
+          250. The other pays 1,500. Shoot through the center spinner for 125.
         </p>
         <p>Press P to pause or resume.</p>
         <form method="dialog"><button>Back to game</button></form>
       </dialog>
     </main>
-    <script src="js/controls.js"></script>
-    <script src="assets/vendor/matter.min.js"></script>
-    <script src="js/engine.js"></script>
-    <script src="js/pinball.js?v=2"></script>
+    <script src="js/controls.js?v=3"></script>
+
+    <script src="js/engine.js?v=3"></script>
+    <script src="js/mint.js"></script>
+    <script src="js/pinball.js?v=3"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 // Fixed 120 Hz simulation shared by the three new cabinets.
 const canvas = document.querySelector("#game"),
-  c = canvas.getContext("2d");
+  c = canvas.getContext("2d", { alpha: machine.id !== "pinball" });
 const gold = "#ffb338",
   pink = "#ff517d",
   aqua = "#52f5df",
@@ -242,6 +242,7 @@ document.querySelector("#restart").onclick = restartGame;
 function togglePause() {
   if (mode === "over") return;
   held.clear();
+  game.pause?.();
   mode = mode === "play" ? "paused" : "play";
   setControl(pause, mode === "paused" ? "Resume" : "Pause");
 }
@@ -263,6 +264,9 @@ const keys = {
   KeyA: "left",
   KeyD: "right",
 };
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && mode === "play") togglePause();
+});
 window.addEventListener("keydown", (e) => {
   if (e.code === "KeyP" || e.code === "Escape") {
     if (!e.repeat) togglePause();
@@ -309,8 +313,13 @@ function boot(cabinet) {
   restartGame();
   let last = performance.now(),
     debt = 0;
+  let slowFrames = 0;
   function frame(now) {
-    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+    // Catch up after slower frames, with a cap for backgrounded tabs.
+    const dt = Math.max(
+      0,
+      Math.min(game.maxDelta ?? 0.05, (now - last) / 1000),
+    );
     debt += dt;
     if (!still && mode === "play") elapsed += dt;
     last = now;
@@ -318,8 +327,18 @@ function boot(cabinet) {
       if (mode === "play") game.tick(1 / 120);
       debt -= 1 / 120;
     }
-    sky();
-    game.draw();
+    // If compositing a full canvas is expensive, move the balls independently.
+    if (game.lightFrame) {
+      if (dt > 0.029) slowFrames++;
+      else slowFrames = Math.max(0, slowFrames - 0.25);
+      if (slowFrames >= 8) game.light = true;
+      if (game.light && game.lightFrame(debt * 120)) {
+        requestAnimationFrame(frame);
+        return;
+      }
+    }
+    if (game.background !== false) sky();
+    game.draw(debt * 120);
     paintFX(mode === "play" ? dt : 0);
     rect(0, 0, field, 40, "#0a0819");
     line(0, 40, field, 40, "#ffffff33");

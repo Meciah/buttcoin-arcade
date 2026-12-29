@@ -8,7 +8,7 @@ function paint(canvas) {
     id = canvas.dataset.art;
   const [sky, horizon, light] = {
     flappy: ["#442275", "#ff6843", "#ffbd46"],
-    pinball: ["#300e43", "#c11c62", "#ff7195"],
+    pinball: ["#061d25", "#16846c", "#ffd784"],
     breaker: ["#10295e", "#158cb5", "#60ffe5"],
     invaders: ["#170f40", "#813aac", "#caa1ff"],
   }[id];
@@ -73,7 +73,7 @@ function paint(canvas) {
   if (id === "pinball") {
     for (let s of [-1, 1]) {
       line(180 + 165 * s, 5, 180 + 109 * s, 189, 21, "#2b0b30");
-      line(180 + 165 * s, 5, 180 + 109 * s, 189, 8, "#ff89b0");
+      line(180 + 165 * s, 5, 180 + 109 * s, 189, 8, "#ffda7d");
       for (let y of [0, 8, 13])
         line(
           180 + 123 * s,
@@ -89,10 +89,10 @@ function paint(canvas) {
       [269, 117],
       [180, 68],
     ]) {
-      circle(x, y, 49, "#5b163d");
-      circle(x, y - 6, 44, "#ff6191");
+      circle(x, y, 49, "#09232b");
+      circle(x, y - 6, 44, "#ef9c40");
       circle(x, y - 6, 37, "#ffebcb");
-      circle(x, y - 6, 31, "#b81649");
+      circle(x, y - 6, 31, "#104542");
       coin(x, y - 6, 24);
     }
     for (let i = 0; i < 4; i++)
