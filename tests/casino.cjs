@@ -7,7 +7,17 @@ const source = ["rules", "wallet"]
     readFileSync(join(__dirname, "../js/casino/" + file + ".js"), "utf8"),
   )
   .join("\n");
-const { R, W } = vm.runInNewContext(source + ";({R:CasinoRules,W:Wallet})");
+const localStorage = {
+  getItem() {
+    return JSON.stringify({
+      chips: 995,
+      rounds: { poker: { active: true, bet: 5, held: [] } },
+    });
+  },
+};
+const { R, W } = vm.runInNewContext(source + ";({R:CasinoRules,W:Wallet})", {
+  localStorage,
+});
 const { equal, throws } = assert;
 const list = (actual, expected) =>
   assert.deepEqual(Array.from(actual), expected);
@@ -58,25 +68,49 @@ const hands = [
   [1, 14, 2, 15, 5],
   [10, 23, 2, 3, 6],
 ];
-hands.forEach((cards, i) => {
-  equal(R.pokerRank(cards), i);
-  for (let bet = 1; bet <= 5; bet++)
-    equal(
-      R.pokerPay(i, bet),
-      !i && bet === 5 ? 4000 : [250, 50, 25, 9, 6, 4, 3, 2, 1][i] * bet,
-    );
-});
-equal(R.pokerRank([0, 13, 5, 7, 10]), 8);
-equal(R.pokerRank([9, 22, 2, 3, 4]), -1);
-equal(R.pokerRank([0, 1, 15, 3, 4]), 5);
-const p = R.poker(4);
-p.held[3] = true;
-const initial = [...p.cards];
-R.draw(p);
-equal(p.cards[3], initial[3]);
-equal(new Set([...initial, ...p.cards]).size, 9);
-throws(() => R.draw(p));
-console.log("Poker passed");
+hands.forEach((cards, i) => equal(R.best(cards).category, 9 - i));
+equal(R.best([0, 1, 15, 3, 4]).category, 4);
+equal(R.best([0, 3, 6, 9, 15]).category, 0);
+equal(R.best([0, 13, 26, 1, 14, 27, 5]).name, "Full house");
+assert(R.best([0, 13, 12, 9, 6]).score > R.best([0, 13, 11, 9, 6]).score);
+assert(R.best([1, 2, 3, 4, 5]).score > R.best([0, 1, 2, 3, 4]).score);
+const passive = () => 0.36;
+const p = R.poker();
+equal(p.bet, 1);
+equal(p.cpuBet, 2);
+throws(() => R.playPoker(p, "check", 100));
+equal(R.playPoker(p, "call", 100, passive), 1);
+equal(p.board.length, 3);
+equal(R.playPoker(p, "bet", 99, passive), 2);
+equal(p.board.length, 4);
+equal(R.playPoker(p, "bet", 97, passive), 4);
+equal(p.board.length, 5);
+R.playPoker(p, "check", 93, passive);
+equal(p.active, false);
+equal(p.cards.length, 2);
+equal(new Set([...p.cards, ...p.cpu, ...p.board, ...p.shoe]).size, 52);
+throws(() => R.playPoker(p, "check", 100));
+const split = R.poker(false, 100, R.deck(), passive);
+equal(split.cpuBet, 2);
+R.playPoker(split, "check", 98, passive);
+split.board = [0, 9, 10, 11, 12];
+R.playPoker(split, "check", 98, passive);
+equal(split.result, "Split pot");
+equal(split.paid, 2);
+const folded = R.poker();
+R.playPoker(folded, "raise", 99, () => 0);
+equal(folded.paid, 6);
+equal(folded.result, "Computer folds");
+const raised = R.poker();
+R.playPoker(raised, "call", 99, () => 0.99);
+equal(raised.cpuBet, 4);
+equal(R.moves(raised, 98).raise, undefined);
+R.playPoker(raised, "fold", 98);
+equal(raised.paid, 0);
+const short = R.poker(true, 2);
+R.playPoker(short, "call", 1, passive);
+equal(short.show, true);
+console.log("Texas Hold’em passed");
 const freq = {};
 for (const a of R.strip)
   for (const b of R.strip)
@@ -86,15 +120,18 @@ for (const a of R.strip)
         mult,
         a === b && b === c
           ? [6, 10, 20, 40, 80, 500][a]
-          : a === 0 && b === 0
+          : [a, b, c].filter((x) => x === 0).length === 2
             ? 3
-            : 0,
+            : new Set([a, b, c]).size === 2
+              ? 2
+              : 0,
       );
       freq[mult] = (freq[mult] || 0) + 1;
     }
 assert.deepEqual(freq, {
-  0: 7074,
-  3: 504,
+  0: 3684,
+  2: 2382,
+  3: 1512,
   6: 216,
   10: 125,
   20: 64,
@@ -156,21 +193,28 @@ equal(mixed.bet, 16);
 equal(mixed.paid, 66);
 list(mixed.history, [1, 0, 3]);
 console.log("All roulette outcomes and bets passed");
+equal(W.read().chips, 1000);
+equal(W.read().rounds.poker, undefined);
 let state = W.fresh();
 const play = (...args) => W.commit(state, ...args);
 throws(() => play("slots", 0, "deal", 1001));
 throws(() => play("roulette", 0, "deal", []));
-throws(() => play("poker", 0, "deal", 6));
 equal(state.chips, 1000);
-play("poker", 0, "deal", 5);
-equal(state.chips, 995);
-play("poker", 1, "hold", 2);
-throws(() => play("poker", 1, "draw"));
-throws(() => play("poker", 2, "deal", 1));
+play("poker", 0, "deal");
+equal(state.chips, 999);
+throws(() => play("poker", 1, "deal"));
+play("poker", 1, "call");
+equal(state.chips, 998);
+throws(() => play("poker", 1, "call"));
 state = JSON.parse(JSON.stringify(state));
-play("poker", 2, "draw");
-equal(state.chips, 995 + state.rounds.poker.paid);
-throws(() => play("poker", 3, "draw"));
+while (state.rounds.poker.active) {
+  const hand = state.rounds.poker;
+  play("poker", hand.version, hand.cpuBet > hand.bet ? "call" : "check");
+}
+equal(state.chips, 1000 - state.rounds.poker.bet + state.rounds.poker.paid);
+throws(() => play("poker", state.rounds.poker.version, "check"));
+play("poker", state.rounds.poker.version, "deal");
+equal(state.rounds.poker.button, false);
 state.rounds.blackjack = { ...deal(5, 6, 6, 10, 10, 9), version: 1 };
 state.chips = 10;
 play("blackjack", 1, "double");

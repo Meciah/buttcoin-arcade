@@ -18,35 +18,23 @@ const Wallet = (() => {
       cost = 0;
     if (action === "deal") {
       if (prev?.active) throw Error("Finish the current hand first.");
-      if (id === "roulette") {
+      if (id === "poker") {
+        next = R.poker(!prev?.button, state.chips);
+        cost = next.bet;
+      } else if (id === "roulette") {
         next = R.roulette(value, prev?.history);
         cost = next.bet;
       } else {
         cost = value;
-        if (
-          !Number.isSafeInteger(cost) ||
-          cost < 1 ||
-          cost > state.chips ||
-          (id === "poker" && cost > 5)
-        )
+        if (!Number.isSafeInteger(cost) || cost < 1 || cost > state.chips)
           throw Error("Choose an affordable bet.");
-        next = { slots: R.slots, blackjack: R.blackjack, poker: R.poker }[id](
-          cost,
-        );
+        next = { slots: R.slots, blackjack: R.blackjack }[id](cost);
       }
     } else {
       if (!prev?.active) throw Error("Deal a new hand first.");
       next = { ...prev };
       if (id === "blackjack") cost = R.playBJ(next, action, state.chips);
-      else if (id === "poker" && action === "draw") R.draw(next);
-      else if (
-        id === "poker" &&
-        action === "hold" &&
-        Number.isInteger(value) &&
-        value >= 0 &&
-        value < 5
-      )
-        next.held[value] = !next.held[value];
+      else if (id === "poker") cost = R.playPoker(next, action, state.chips);
       else throw Error("Invalid move.");
     }
     if (cost > state.chips || next.bet <= 0)
@@ -59,7 +47,14 @@ const Wallet = (() => {
   }
   function read() {
     const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : fresh();
+    const state = value ? JSON.parse(value) : fresh();
+    // Remove the retired draw game, returning only unresolved stakes.
+    const old = state.rounds.poker;
+    if (old?.held) {
+      if (old.active) state.chips += old.bet;
+      delete state.rounds.poker;
+    }
+    return state;
   }
   async function update(...args) {
     function write() {

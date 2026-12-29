@@ -6,10 +6,10 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <title>Butt Video Poker | Buttcoin Arcade</title>
+    <title>Butt Texas Hold’em | Buttcoin Arcade</title>
     <link rel="icon" href="assets/img/favicon.png" />
     <link rel="stylesheet" href="css/arcade.css?v=5" />
-    <link rel="stylesheet" href="css/casino.css" />
+    <link rel="stylesheet" href="css/casino.css?v=2" />
   </head>
   <body>
     <main id="poker" class="machine casino">
@@ -18,7 +18,7 @@
           ><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg
           ><span>Casino</span></a
         >
-        <h1>Butt Video Poker</h1>
+        <h1>Butt Texas Hold’em</h1>
         <button id="muteBtn">Sound on</button
         ><button id="full">Full screen</button><button id="help">Rules</button>
       </div>
@@ -31,26 +31,31 @@
           </div>
           <small>Free play · No cash value</small>
         </div>
-        <section class="surface" aria-label="9/6 Jacks or Better">
+        <section class="surface" aria-label="Heads-up Texas Hold’em">
           <div id="stage"></div>
           <div id="notice" role="status"></div>
           <div id="panel"></div>
         </section>
       </div>
       <dialog>
-        <h2>9/6 Jacks or Better</h2>
+        <h2>Heads-up Texas Hold’em</h2>
         <p>
-          Bet one to five chips and deal five cards. Tap the cards you want to
-          hold. Draw once to replace all other cards. You can hold all five.
+          Play against one computer opponent. The dealer (D) posts 1 chip and
+          the other player posts 2. The button switches after every hand.
         </p>
         <p>
-          A pair of jacks, queens, kings or aces returns the stake. Higher hands
-          pay the highlighted column. Returns include your bet. A royal flush
-          with five chips pays 4,000.
+          Start with two private cards. Three shared cards appear on the flop,
+          then one on the turn and one on the river. Make the best five-card
+          hand using any of the seven cards. Equal hands split the pot.
         </p>
         <p>
-          Each hand starts with one shuffled 52-card deck. Aces play high or low
-          in a straight.
+          Check to pass, call to match, or fold to give up the pot. A button
+          shows how many chips it adds. Bets and raises are 2 chips before and
+          on the flop, then 4. One raise is allowed each round.
+        </p>
+        <p>
+          The dealer acts first before the flop and last afterwards. Gold
+          outlines show the winning five at showdown.
         </p>
         <p>
           Chips are free and have no cash value. Refill to 1,000 whenever your
@@ -60,9 +65,9 @@
       </dialog>
     </main>
     <script src="js/controls.js?v=4"></script>
-    <script src="js/casino/rules.js"></script>
-    <script src="js/casino/wallet.js"></script>
+    <script src="js/casino/rules.js?v=2"></script>
+    <script src="js/casino/wallet.js?v=2"></script>
     <script src="js/casino/common.js"></script>
-    <script src="js/casino/poker.js"></script>
+    <script src="js/casino/poker.js?v=2"></script>
   </body>
 </html>

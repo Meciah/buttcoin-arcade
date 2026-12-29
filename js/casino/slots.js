@@ -41,23 +41,26 @@ function render() {
     button("deal", "<i></i><span>Pull</span>", short, "lever") +
     "</div>" +
     '<div class="prizes"><div class="eyebrow">Payouts</div>' +
-    [5, 4, 3, 2, 1, 0, -1]
+    [5, 4, 3, 2, 1, 0, -1, -2]
       .map(
         (i) =>
           '<div class="pay ' +
-          (round?.paid && round.paid / round.bet === (R.triples[i] || 3)
+          (round?.paid &&
+          round.paid / round.bet === (R.triples[i] || (i === -1 ? 3 : 2))
             ? "lit"
             : "") +
           '">' +
           (i === -1
-            ? symbol(0).repeat(2) + "<span>Any*</span>"
-            : symbol(i).repeat(3)) +
+            ? symbol(0).repeat(2) + "<span>Pair</span>"
+            : i === -2
+              ? "<span class=otherPair>Other pair</span>"
+              : symbol(i).repeat(3)) +
           "<em>×" +
-          (R.triples[i] || 3) +
+          (R.triples[i] || (i === -1 ? 3 : 2)) +
           "</em></div>",
       )
       .join("") +
-    '<div class="foot">* Except cherries</div></div>';
+    "</div>";
   panel.innerHTML =
     chips(stake) +
     '<div class="actions">' +
@@ -65,14 +68,19 @@ function render() {
     button("deal", "Spin", short, "primary") +
     "</div>";
   if (short) message("Lower your bet or refill your chips.");
-  else if (round)
-    message(
-      round.line.map((i) => R.symbols[i]).join(" · ") +
-        " — " +
-        resultText(round),
-      !!round.paid,
+  else if (round?.paid) {
+    const match = round.line.find(
+      (value, i, line) => line.indexOf(value) !== i,
     );
-  else message("Choose a chip. The middle row pays.");
+    const name = ["cherries", "lemons", "bells", "BARs", "sevens", "Buttcoins"][
+      match
+    ];
+    const label = round.line.every((value) => value === match)
+      ? "Three " + name
+      : "Pair of " + name;
+    message(label + " · " + resultText(round), true);
+  } else if (round) message("No match · Spin again to play.");
+  else message("Any pair on the middle row wins.");
 }
 async function spin(next) {
   if (reduced.matches) return;

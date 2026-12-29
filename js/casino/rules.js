@@ -111,59 +111,201 @@ const CasinoRules = (() => {
     advance(r);
     return cost;
   }
-  const pokerPays = [
-    ["Royal flush", 250],
-    ["Straight flush", 50],
-    ["Four of a kind", 25],
-    ["Full house", 9],
-    ["Flush", 6],
-    ["Straight", 4],
-    ["Three of a kind", 3],
-    ["Two pair", 2],
-    ["Jacks or better", 1],
+  // Five-card values compare lexicographically, category first, then kickers.
+  const pokerNames = [
+    "High card",
+    "One pair",
+    "Two pair",
+    "Three of a kind",
+    "Straight",
+    "Flush",
+    "Full house",
+    "Four of a kind",
+    "Straight flush",
+    "Royal flush",
   ];
-  function pokerRank(cards) {
-    const ranks = cards.map(rank).sort((a, b) => a - b);
+  const high = (c) => (rank(c) === 1 ? 14 : rank(c));
+  function five(cards) {
+    const values = cards.map(high).sort((a, b) => b - a);
     const flush = cards.every((c) => suit(c) === suit(cards[0]));
-    const groups = new Map();
-    for (const v of ranks) groups.set(v, (groups.get(v) || 0) + 1);
-    const sizes = [...groups.values()];
-    const royal = ranks.join() === "1,10,11,12,13";
-    const straight = royal || (groups.size === 5 && ranks[4] - ranks[0] === 4);
-    if (flush && royal) return 0;
-    if (flush && straight) return 1;
-    if (sizes.includes(4)) return 2;
-    if (sizes.includes(3) && sizes.includes(2)) return 3;
-    if (flush) return 4;
-    if (straight) return 5;
-    if (sizes.includes(3)) return 6;
-    if (sizes.filter((n) => n === 2).length === 2) return 7;
-    if ([...groups].some(([v, n]) => n === 2 && (v === 1 || v >= 11))) return 8;
-    return -1;
+    const groups = [...new Set(values)]
+      .map((v) => [values.filter((x) => x === v).length, v])
+      .sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+    const straight =
+      groups.length === 5 &&
+      (values[0] - values[4] === 4
+        ? values[0]
+        : values.join() === "14,5,4,3,2"
+          ? 5
+          : 0);
+    if (straight) return [flush ? (straight === 14 ? 9 : 8) : 4, straight];
+    const [a, b] = groups;
+    const category =
+      a[0] === 4
+        ? 7
+        : a[0] === 3 && b[0] === 2
+          ? 6
+          : flush
+            ? 5
+            : a[0] === 3
+              ? 3
+              : a[0] === 2
+                ? b[0] === 2
+                  ? 2
+                  : 1
+                : 0;
+    return [category, ...groups.map((g) => g[1])];
   }
-  function pokerPay(row, bet) {
-    return row < 0
-      ? 0
-      : row === 0 && bet === 5
-        ? 4000
-        : pokerPays[row][1] * bet;
+  function best(cards) {
+    let winner;
+    function choose(start, hand) {
+      if (hand.length === 5) {
+        const ranked = five(hand);
+        const score =
+          ranked.reduce((v, n) => v * 15 + n, 0) * 15 ** (6 - ranked.length);
+        if (!winner || winner.score < score)
+          winner = {
+            score,
+            cards: hand,
+            name: pokerNames[ranked[0]],
+            category: ranked[0],
+          };
+        return;
+      }
+      for (let i = start; i <= cards.length + hand.length - 5; i++)
+        choose(i + 1, [...hand, cards[i]]);
+    }
+    choose(0, []);
+    return winner;
   }
-  function poker(bet) {
-    const shoe = deck();
-    return {
-      active: true,
-      bet,
-      shoe,
-      cards: shoe.splice(-5),
-      held: Array(5).fill(false),
-    };
+
+  // Heads-up fixed limit. The button posts the small blind and acts first
+  // before the flop. One raise per street keeps the controls predictable.
+  function moves(r, credit) {
+    if (!r.active) return {};
+    const due = Math.max(0, r.cpuBet - r.bet);
+    const step = r.board.length < 4 ? 2 : 4;
+    const options = due
+      ? { fold: 0, call: Math.min(due, Math.floor(credit)) }
+      : { check: 0 };
+    if (!r.raised && credit >= due + step)
+      options[r.open ? "raise" : "bet"] = due + step;
+    return options;
   }
-  function draw(r) {
-    if (!r.active) throw Error("This hand is complete.");
-    r.cards = r.cards.map((c, i) => (r.held[i] ? c : r.shoe.pop()));
-    r.row = pokerRank(r.cards);
-    r.paid = pokerPay(r.row, r.bet);
+  function showdown(r) {
+    while (r.board.length < 5) r.board.push(r.shoe.pop());
+    const mine = best([...r.cards, ...r.board]),
+      theirs = best([...r.cpu, ...r.board]);
+    r.result =
+      mine.score === theirs.score
+        ? "Split pot"
+        : mine.score > theirs.score
+          ? "You win"
+          : "Computer wins";
+    r.paid =
+      mine.score === theirs.score
+        ? r.bet
+        : mine.score > theirs.score
+          ? r.bet * 2
+          : 0;
+    r.show = true;
     r.active = false;
+  }
+  function street(r, credit, random) {
+    if (r.board.length === 5 || credit < 1) return showdown(r);
+    r.board.push(...r.shoe.splice(r.board.length ? -1 : -3));
+    r.acted = false;
+    r.open = false;
+    r.raised = false;
+    if (r.button) computer(r, credit, random);
+  }
+  // Only the opponent's hole cards and exposed board inform its decision.
+  function computer(r, credit, random) {
+    const due = r.bet - r.cpuBet;
+    const [a, b] = r.cpu.map(high);
+    const strength = r.board.length
+      ? best([...r.cpu, ...r.board]).category
+      : a === b
+        ? 2
+        : Math.max(a, b) >= 11
+          ? 1
+          : 0;
+    const roll = random();
+    const step = r.board.length < 4 ? 2 : 4;
+    if (
+      due &&
+      r.acted &&
+      roll < (strength === 0 ? 0.34 : strength === 1 ? 0.09 : 0.02)
+    ) {
+      r.result = "Computer folds";
+      r.active = false;
+      r.paid = r.bet + r.cpuBet;
+      return;
+    }
+    r.cpuBet = r.bet;
+    if (
+      !r.raised &&
+      credit >= step &&
+      roll > (strength >= 2 ? 0.38 : strength === 1 ? 0.68 : 0.89)
+    ) {
+      r.cpuBet += step;
+      r.last = r.open ? "Raises" : "Bets";
+      r.raised = r.open;
+      r.open = true;
+      r.acted = true;
+    } else {
+      r.last = due ? "Calls" : "Checks";
+      if (r.acted) street(r, credit, random);
+      else r.acted = true;
+    }
+  }
+  function poker(
+    button = true,
+    credit = 1000,
+    shoe = deck(),
+    random = Math.random,
+  ) {
+    if (credit < 2) throw Error("Refill to play the next hand.");
+    const r = {
+      active: true,
+      button,
+      bet: button ? 1 : 2,
+      cpuBet: button ? 2 : 1,
+      shoe,
+      cards: shoe.splice(-2),
+      cpu: shoe.splice(-2),
+      board: [],
+      open: true,
+      raised: false,
+      acted: false,
+      last: "Big blind",
+    };
+    if (!button) computer(r, credit - r.bet, random);
+    return r;
+  }
+  function playPoker(r, action, credit, random = Math.random) {
+    const options = moves(r, credit);
+    if (!Object.hasOwn(options, action))
+      throw Error("That move is unavailable.");
+    const cost = options[action];
+    r.bet += cost;
+    if (action === "fold") {
+      r.result = "You fold";
+      r.paid = 0;
+      r.active = false;
+    } else if (action === "call" && r.bet < r.cpuBet) {
+      // A different table may have spent part of the remaining balance.
+      r.cpuBet = r.bet;
+      showdown(r);
+    } else if (r.acted && (action === "check" || action === "call")) {
+      street(r, credit - cost, random);
+    } else {
+      if (action === "raise") r.raised = true;
+      if (action === "bet") r.open = true;
+      r.acted = true;
+      computer(r, credit - cost, random);
+    }
+    return cost;
   }
   // All three reels have 20 equiprobable stops. Each column spins independently.
   const strip = [0, 2, 1, 3, 0, 4, 2, 1, 0, 5, 1, 2, 0, 3, 1, 4, 0, 2, 1, 0];
@@ -171,7 +313,8 @@ const CasinoRules = (() => {
   const triples = [6, 10, 20, 40, 80, 500];
   function slotPay([a, b, c]) {
     if (a === b && b === c) return triples[a];
-    return a === 0 && b === 0 ? 3 : 0;
+    const pair = a === b || a === c ? a : b === c ? b : null;
+    return pair === null ? 0 : pair === 0 ? 3 : 2;
   }
   function slots(bet) {
     const stops = Array.from({ length: 3 }, () => random(strip.length));
@@ -252,10 +395,9 @@ const CasinoRules = (() => {
     allowed,
     playBJ,
     poker,
-    pokerRank,
-    pokerPay,
-    pokerPays,
-    draw,
+    best,
+    moves,
+    playPoker,
     strip,
     symbols,
     triples,

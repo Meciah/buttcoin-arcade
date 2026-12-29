@@ -1,92 +1,128 @@
-let stake;
-function render() {
-  const active = round?.active,
-    row = round?.row;
-  if (active || !stake) stake = round?.bet || 1;
-  const columns = [1, 2, 3, 4, 5];
-  const highlight = row >= 0 && stake === round.bet;
-  stage.innerHTML =
-    '<div class="eyebrow">9/6 Jacks or Better</div><table><thead><tr><th>Bet</th>' +
-    columns.map((n) => "<th>" + n + "</th>").join("") +
-    "</tr></thead><tbody>" +
-    R.pokerPays
+const streets = { 0: "Pre-flop", 3: "Flop", 4: "Turn", 5: "River" };
+function cards(codes, winning = []) {
+  return (
+    '<div class="hand">' +
+    codes
       .map(
-        ([name], i) =>
-          '<tr class="' +
-          (highlight && i === row ? "prize" : "") +
-          '"><th>' +
-          name +
-          "</th>" +
-          columns
-            .map((n) => "<td>" + amount(R.pokerPay(i, n)) + "</td>")
-            .join("") +
-          "</tr>",
+        (c) =>
+          '<div class="' +
+          (winning.includes(c) ? "bestFive" : "") +
+          '">' +
+          card(c) +
+          "</div>",
       )
       .join("") +
-    "</tbody></table>" +
-    '<div class="draw">' +
-    (round?.cards || Array(5).fill(null))
-      .map((code, i) => {
-        const held = active && round.held[i];
-        return (
-          '<button data-action="hold" data-value="' +
-          i +
-          '" aria-pressed="' +
-          !!held +
-          '" ' +
-          (!active ? "disabled" : "") +
-          ">" +
-          card(code) +
-          "<span>" +
-          (held ? "Held" : active ? "Hold" : "") +
-          "</span></button>"
-        );
-      })
-      .join("") +
-    "</div>";
-  stage
-    .querySelectorAll("tr > :nth-child(" + (stake + 1) + ")")
-    .forEach((cell) => cell.classList.add("chosen"));
-  panel.innerHTML =
-    wager(stake) +
-    '<div class="actions">' +
-    button("one", "Bet +1", active) +
-    button("max", "Max bet", active) +
-    button(
-      active ? "draw" : "deal",
-      active ? "Draw" : "Deal",
-      !active && stake > account.chips,
-      "primary",
+    "</div>"
+  );
+}
+function render() {
+  const r = round,
+    board = r?.board || [],
+    active = r?.active;
+  const player = r?.cards || [null, null],
+    opponent = r?.show ? r.cpu : [null, null];
+  const hand = board.length ? R.best([...player, ...board]) : null;
+  const other = r?.show ? R.best([...opponent, ...board]) : null;
+  const win = r?.show ? (r.paid >= r.bet ? hand : other).cards : [];
+  const pot = r ? r.bet + r.cpuBet : 0;
+  function seat(name, hole, buttonSide, detail) {
+    return (
+      '<div class="pokerSeat"><div class="playerName">' +
+      name +
+      (buttonSide ? '<i title="Dealer button">D</i>' : "") +
+      "</div>" +
+      cards(hole, win) +
+      '<div class="handName">' +
+      detail +
+      "</div></div>"
+    );
+  }
+  stage.innerHTML =
+    '<div class="pokerFelt">' +
+    seat(
+      "Computer",
+      opponent,
+      r && !r.button,
+      other?.name || (r?.active ? r.last : "Heads-up"),
+    ) +
+    '<div class="board"><div class="pot"><span>' +
+    (r?.show ? "Showdown" : r ? streets[board.length] : "Texas Hold’em") +
+    '</span><img alt="" src="' +
+    coinImage +
+    '"> Pot ' +
+    amount(pot) +
+    "</div>" +
+    cards([...board, ...Array(5 - board.length).fill(null)], win) +
+    "</div>" +
+    seat(
+      "You",
+      player,
+      r?.button,
+      hand?.name || (r ? "In pot · " + amount(r.bet) : "Blinds 1 / 2"),
     ) +
     "</div>";
-  if (active) message("Tap cards to hold, then draw once.");
-  else if (stake > account.chips)
-    message("Lower your bet or refill your chips.");
-  else if (highlight)
-    message(R.pokerPays[row][0] + " · " + resultText(round), true);
-  else
+  if (active) {
+    const options = R.moves(r, account.chips);
+    panel.innerHTML =
+      '<div class="actions">' +
+      Object.entries(options)
+        .map(([move, cost]) =>
+          button(
+            move,
+            move[0].toUpperCase() + move.slice(1) + (cost ? " " + cost : ""),
+            false,
+            ["check", "call"].includes(move) ? "primary" : "",
+          ),
+        )
+        .join("") +
+      "</div>";
     message(
-      round && stake === round.bet
-        ? "No win · Deal again to play."
-        : "Choose a bet and deal five cards.",
+      "You put in " +
+        amount(r.bet) +
+        " · Computer " +
+        amount(r.cpuBet) +
+        (options.call != null
+          ? " · " + options.call + " to call"
+          : " · Your turn"),
     );
+  } else {
+    panel.innerHTML = button(
+      "deal",
+      r ? "Next hand" : "Deal",
+      account.chips < 2,
+      "primary",
+    );
+    if (account.chips < 2) message("Refill your chips to deal again.");
+    else if (!r)
+      message("Play heads-up against the computer. You post 1 chip.");
+    else
+      message(
+        r.result +
+          " · " +
+          (r.paid === r.bet
+            ? "Bet returned"
+            : (r.paid > r.bet ? "+" : "−") +
+              amount(Math.abs(r.paid - r.bet)) +
+              " chips"),
+        r.paid > r.bet,
+      );
+  }
 }
 bootCasino({
   render,
-  async click(action, value) {
-    if (action === "one" || action === "max") {
-      stake = action === "max" ? 5 : (stake % 5) + 1;
-      render();
-      return;
-    }
-    const held = action === "draw" ? round.held : [];
-    await transact(action, action === "hold" ? Number(value) : stake);
-    if (action !== "hold")
-      stage.querySelectorAll(".draw button").forEach((el, i) => {
-        if (!held[i]) {
-          el.classList.add("dealt");
-          el.firstChild.style.animationDelay = i * 40 + "ms";
-        }
-      });
+  async click(action) {
+    const before = round?.board.length || 0;
+    await transact(action);
+    const targets =
+      action === "deal"
+        ? ".pokerSeat .playing"
+        : ".board .hand > div:nth-child(n+" +
+          (before + 1) +
+          ") .playing:not(.back)" +
+          (round?.show ? ",.pokerSeat:first-child .playing" : "");
+    stage.querySelectorAll(targets).forEach((el, i) => {
+      el.style.animationDelay = i * 70 + "ms";
+      el.classList.add("newCard");
+    });
   },
 });
