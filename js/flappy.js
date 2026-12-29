@@ -279,17 +279,6 @@
         ctx.fillRect(x, y - 3, 1, 8);
       }
     }
-    const sx = W * 0.66,
-      sy = 316;
-    const sun = ctx.createLinearGradient(0, 209, 0, 423);
-    sun.addColorStop(0, night ? "#d1edff" : "#fff7a1");
-    sun.addColorStop(1, night ? "#9ba2ff" : "#ff8743");
-    ctx.fillStyle = sun;
-    for (let i = -108; i <= 108; i += 4) {
-      let dx = Math.sqrt(108 * 108 - i * i);
-      if (i > 0 && i % 16 === 0) continue;
-      ctx.fillRect(sx - dx, sy + i, dx * 2, 4.5);
-    }
     return tile;
   }
   function street(k) {
