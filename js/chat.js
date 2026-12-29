@@ -8,24 +8,22 @@
   const onlineEl = document.getElementById("chatOnline");
   if (!log || !form || !window.ButtFilter) return;
 
-  const NAME_KEY = "buttcoin-arcade-name";
-  const ID_KEY = "buttcoin-arcade-chat-id";
   const TOPIC = "buttcoin-arcade/v1/lobby";
   const BROKERS = [
     "wss://broker.hivemq.com:8884/mqtt",
     "wss://broker.emqx.io:8084/mqtt",
   ];
 
-  const clientId = ArcadeStore.getItem(ID_KEY) || `butt-${Math.random().toString(16).slice(2, 10)}`;
-  ArcadeStore.setItem(ID_KEY, clientId);
-
+  const clientId = ArcadePlayer.id;
   const seen = new Set();
   let client = null;
   let brokerIndex = 0;
   let lastSent = 0;
   let live = false;
 
-  nameInput.value = ArcadeStore.getItem(NAME_KEY) || "";
+  nameInput.value = ArcadePlayer.name();
+  window.addEventListener("playerchange", () => { nameInput.value = ArcadePlayer.name(); });
+  window.addEventListener("pageshow", () => { nameInput.value = ArcadePlayer.name(); });
 
   function setStatus(text) {
     statusEl.textContent = text;
@@ -109,7 +107,7 @@
       setStatus("Live lobby connected");
       onlineEl.textContent = "Live";
       client.subscribe(TOPIC);
-      publish({ type: "join", id: clientId, name: cleanName(nameInput.value), at: Date.now() });
+      publish({ type: "join", id: clientId, name: ArcadePlayer.name(), at: Date.now() });
       addMessage({ system: true, text: "Connected. Keep it friendly." });
     });
 
@@ -131,16 +129,11 @@
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     showError("");
-    const name = cleanName(nameInput.value);
-    nameInput.value = name;
-    ArcadeStore.setItem(NAME_KEY, name);
-
-    const nameCheck = window.ButtFilter.check(name, { max: 16 });
-    if (!nameCheck.ok) {
-      showError("Pick a cleaner display name.");
+    if (!ArcadePlayer.save(nameInput.value)) {
+      showError("Choose another player name (1–16 characters).");
       return;
     }
-
+    const name = ArcadePlayer.name();
     const result = window.ButtFilter.check(input.value, { max: 180 });
     if (!result.ok) {
       showError(result.reason);
@@ -172,8 +165,8 @@
   });
 
   nameInput.addEventListener("change", () => {
-    nameInput.value = cleanName(nameInput.value);
-    ArcadeStore.setItem(NAME_KEY, nameInput.value);
+    showError(ArcadePlayer.save(nameInput.value) ? "" : "Choose another player name.");
+    nameInput.value = ArcadePlayer.name();
   });
 
   addMessage({ system: true, text: "Welcome to the Buttcoin Arcade lobby." });

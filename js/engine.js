@@ -214,7 +214,8 @@ mute.onclick = () => {
   unlock();
   tone(440);
 };
-let score,
+let boardResult,
+  score,
   lives,
   level,
   mode,
@@ -231,7 +232,10 @@ function award(n) {
 }
 function lose() {
   tone(90, 0.4);
-  if (--lives === 0) mode = "over";
+  if (--lives === 0) {
+    mode = "over";
+    boardResult = window.ButtBoard?.recordRun(score);
+  }
 }
 const held = new Map(),
   down = (k) => [...held.values()].includes(k);
@@ -400,7 +404,11 @@ function boot(cabinet) {
       banner(
         mode === "over" ? "GAME OVER" : "PAUSED",
         mode === "over"
-          ? "Tap or press Space to play again"
+          ? boardResult?.rank
+            ? (boardResult.live ? "Best rank #" : "Saved rank #") +
+              boardResult.rank +
+              " · Space to retry"
+            : "Tap or press Space to play again"
           : "Your game is paused",
         270,
         gold,

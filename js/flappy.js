@@ -138,10 +138,6 @@
     wakeFrame();
 
     if (state.mode === "ready") {
-      if (window.ButtBoard)
-        window.ButtBoard.setName(window.ButtBoard.getName());
-      else if (!ArcadeStore.getItem(NAME_KEY))
-        ArcadeStore.setItem(NAME_KEY, "BUTTCOINER");
       const resultEl = document.getElementById("gameResult");
       if (resultEl) resultEl.textContent = "";
       state.mode = "play";

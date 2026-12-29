@@ -108,6 +108,7 @@ function reset() {
   $("best").textContent = game.untimed
     ? ""
     : "Best " + (read(recordKey()) ? format(+read(recordKey())) : "—");
+  window.ButtBoard?.selectMode(machine.id, settingIndex());
   game.reset();
   clock();
   view.scrollTo(0, 0);
@@ -120,7 +121,16 @@ function show(title, detail, button) {
   $("again").focus({ preventScroll: true });
 }
 function finish(title, win, detail = "") {
+  if (finished) return;
   const seconds = Math.max(1, duration());
+  if (win) {
+    const value = game.untimed ? game.rankValue() : seconds;
+    const result = value && window.ButtBoard?.recordRun(value);
+    if (game.untimed && value)
+      detail += " " + value + (value === 1 ? " turn." : " turns.");
+    if (result?.rank)
+      detail += (result.live ? " Best rank #" : " Saved rank #") + result.rank;
+  }
   if (!game.untimed && win) {
     const old = +read(recordKey());
     if (!old || seconds < old) {
@@ -167,7 +177,11 @@ function bootClassic(cabinet) {
   game = cabinet;
   if (setting) {
     const key = "buttcoin-" + machine.id + "-mode";
-    const i = +read(key);
+    const requested = new URLSearchParams(location.search).get("mode");
+    const i =
+      /^[0-2]$/.test(requested) && setting.options[requested]
+        ? +requested
+        : +read(key);
     if (setting.options[i]) setting.selectedIndex = i;
     let current = settingIndex();
     setting.onchange = () => {

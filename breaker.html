@@ -47,12 +47,25 @@
           extra points. Cracked blocks need another hit.
         </p>
         <p>Press P to pause or resume.</p>
+        <label
+          >Public player name<input
+            data-board-name
+            maxlength="16"
+            autocomplete="nickname"
+        /></label>
+        <small data-name-note role="status"></small>
+        <a data-board-link href="leaderboard.html">Leaderboard ↗</a>
         <form method="dialog"><button>Back to game</button></form>
       </dialog>
     </main>
     <script src="js/storage.js"></script>
     <script src="js/controls.js?v=20"></script>
-    <script src="js/engine.js?v=20"></script>
+    <script src="js/filter.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/broker.js"></script>
+    <script src="js/rankings.js"></script>
+    <script src="js/leaderboard.js?v=21"></script>
+    <script src="js/engine.js?v=21"></script>
     <script src="js/breaker.js"></script>
   </body>
 </html>

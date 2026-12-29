@@ -115,7 +115,9 @@ let position, turn, forced, chosen, options, timer, last, quiet, seen;
 function cpu() {
   return turn === -1 && settingIndex() !== 3;
 }
+let humanTurns = 0;
 function begin() {
+  humanTurns = 0;
   clearTimeout(timer);
   position = initial();
   turn = 1;
@@ -134,6 +136,7 @@ function schedule() {
     }, 400);
 }
 function play(m) {
+  if (turn === 1 && forced === null) humanTurns++;
   start();
   position = apply(position, m);
   last = m;
@@ -224,4 +227,9 @@ function draw() {
               : " to move • Choose a highlighted piece."),
   );
 }
-bootClassic({ reset: begin, resume: schedule, untimed: true });
+bootClassic({
+  reset: begin,
+  resume: schedule,
+  untimed: true,
+  rankValue: () => (settingIndex() === 3 ? 0 : humanTurns),
+});

@@ -66,7 +66,13 @@ Run `node tests/casino.cjs` to check card rules, payouts, every slot combination
 
 ## Leaderboard
 
-`leaderboard.html` shows the community Flappy Butt ranks. After a run, your best score posts over the same public MQTT setup as chat. One best score is kept per player. Names use the chat filter. The board is public arcade fun, so treat ranks as unofficial.
+Pick a public nickname in the lobby before playing, on the leaderboard or in a ranked game's help dialog. Names also appear in chat. Each browser gets a random player ID and a Peach nickname. Renaming keeps the ID and best scores. Duplicate names show a short ID suffix on the board.
+
+`leaderboard.html` lists 13 boards. Flappy Butt, Pinball, Breaker and Invaders rank completed runs by points. Solitaire, Minesweeper and Mahjong rank wins by time. Checkers ranks wins against the computer by human turns, counting a multi-jump once. Modes have separate boards. Casino balances can be refilled and local Checkers has two human players, so neither is ranked.
+
+Each board shows the top 20 personal bests and the best 10 results from this browser. The current board's personal best syncs on connection, improvement or rename via public retained MQTT messages. Offline results sync when that game or board next connects. Scores are unofficial, unverified and subject to broker retention. Use a nickname you are comfortable sharing publicly.
+
+Run `python tests/boards.py chromium firefox webkit` with the same setup as the shared interface checks. A mock broker keeps test traffic local.
 
 ## Community chat
 

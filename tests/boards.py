@@ -1,0 +1,109 @@
+"""Run with the same server and browsers as site.py. No public scores are sent."""
+import os
+import sys
+from playwright.sync_api import sync_playwright
+
+ROOT = "http://127.0.0.1:3000/"
+MOCK = """
+window.sent = [];
+window.handlers = {};
+window.mqtt = {connect:()=>({
+ on(event, callback) {
+   handlers[event]=callback;
+   if(event==="connect") setTimeout(callback,0);
+ },
+ subscribe(path){window.subscription=path},
+ unsubscribe(){window.subscription=null},
+ publish(path,data,opts){sent.push({path,row:JSON.parse(data),opts})}
+})}
+"""
+
+
+def check(engine):
+    opts = {}
+    if engine.name == "chromium" and os.getenv("CHROMIUM_PATH"):
+        opts["executable_path"] = os.environ["CHROMIUM_PATH"]
+    browser = engine.launch(**opts)
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.set_default_timeout(6000)
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(ROOT) else r.abort())
+    page.add_init_script(MOCK)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    js = page.evaluate
+    page.goto(ROOT)
+    alias = page.input_value("#player")
+    assert alias.startswith("Peach-")
+    page.fill("#player", "Buttcoiner")
+    page.click(".player-strip button")
+    assert js("ArcadePlayer.name()") == alias
+    page.fill("#player", "Red Peach")
+    page.click('a.cab[href="pinball.html"]')
+    page.wait_for_function("window.subscription")
+    assert js("ArcadePlayer.name()") == "Red Peach"
+    js("score=20000;lives=1;lose()")
+    assert js("sent.length===1 && sent[0].row.score===20000 && sent[0].opts.retain")
+    js("ButtBoard.recordRun(900)")
+    assert js("sent.length===1")
+    js("handlers.close();ButtBoard.recordRun(21000); handlers.connect()")
+    assert js("sent.length===2 && sent[1].row.score===21000")
+    page.goto(ROOT+"leaderboard.html#pinball")
+    page.wait_for_function("window.subscription")
+    assert js("document.querySelector('#ranking').options.length") == 13
+    assert page.inner_text("[data-board-best]") == "21,000"
+    js("""() => {
+      const send=(id,name,score,game='pinball')=>handlers.message(subscription.slice(0,-1)+id,
+        JSON.stringify({id,game,name,score,at:1000}));
+      send('butt-123456','BUTTCOINER',22000);
+      send('butt-234567','Red Peach',21000);
+      send('butt-234567','Red Peach',1);
+      send('butt-345678','Wrong board',33000,'flappy');
+      send('butt-456789','Bad score',0);
+      send(ArcadePlayer.id,'Spoof',99999);
+    }""")
+    page.wait_for_function("document.querySelectorAll('[data-board=community] li').length===3")
+    assert page.locator("[data-board=community] .score-rank").all_text_contents() == ["#1","#2","#2"]
+    assert "Peach-123456" in page.inner_text("[data-board=community]")
+    assert " · " in page.inner_text(".mine")
+    page.fill("#player", "Gold")
+    page.press("#player","Enter")
+    assert js("sent.at(-1).row.name==='Gold' && sent.at(-1).row.score===21000")
+    page.select_option("#ranking","minesweeper-2")
+    page.wait_for_function("subscription.endsWith('minesweeper-2/+')")
+    page.click("#play-ranked")
+    page.wait_for_function("window.subscription")
+    assert js("settingIndex()===2")
+    js("finish('Lost',false)")
+    assert not js("sent.length")
+    js("reset();elapsed=72000;finish('Won',true);reset();elapsed=52000;finish('Won',true)")
+    assert js("sent.at(-1).row.score===52 && sent.at(-1).row.game==='minesweeper-2'")
+    page.select_option("#setting",index=0)
+    assert js("subscription.endsWith('minesweeper-0/+') && !ButtBoard.personalBest()")
+    page.goto(ROOT+"checkers.html?mode=1")
+    page.wait_for_function("window.subscription")
+    jump = """position=Array(64).fill(0);position[42]=1;position[35]=position[21]=-1;
+    play(legal(position,1)[0]);play(options[0])"""
+    js(jump)
+    assert js("sent.length===1 && sent[0].row.game==='checkers-1' && sent[0].row.score===1")
+    page.select_option("#setting",index=3)
+    js(jump)
+    assert js("!subscription && sent.length===1")
+    page.goto(ROOT+"leaderboard.html")
+    boards = js("Rankings.boards")
+    for board in boards:
+        page.goto(ROOT+board["url"])
+        page.wait_for_function("window.subscription")
+        assert js("subscription") == "buttcoin-arcade/v1/board/"+board["slug"]+"/+"
+        assert js("document.querySelector('[data-board-link]').hash") == "#"+board["slug"]
+        assert js("ArcadePlayer.name()") == "Gold"
+    page.goto(ROOT+"chat.html")
+    assert page.input_value("#chatName") == "Gold"
+    assert not errors, errors
+    print(engine.name, "names, ranked games, ties, mode changes and reconnect passed")
+    browser.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        for name in sys.argv[1:] or ["chromium"]:
+            check(getattr(playwright,name))

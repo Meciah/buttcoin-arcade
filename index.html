@@ -14,7 +14,7 @@
     <meta property="og:title" content="Buttcoin Arcade" />
     <meta property="og:image" content="assets/img/logo.jpg" />
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/world.css" />
+    <link rel="stylesheet" href="css/world.css?v=2" />
   </head>
   <body class="lobby">
     <header class="mast">
@@ -65,6 +65,21 @@
           >
         </nav>
       </div>
+      <form class="player-strip">
+        <label for="player"><span class="pixel">1UP</span> Player name</label>
+        <input
+          id="player"
+          data-board-name
+          maxlength="16"
+          autocomplete="nickname"
+          spellcheck="false"
+          aria-describedby="name-note"
+        />
+        <button type="submit">Save</button>
+        <span id="name-note" data-name-note role="status"
+          >Public on leaderboards and in chat.</span
+        >
+      </form>
       <section aria-label="Arcade" data-category="arcade" class="shelf">
         <h2 class="sectionTitle">
           <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -251,6 +266,9 @@
         LLC.
       </p>
     </footer>
+    <script src="js/storage.js"></script>
+    <script src="js/filter.js"></script>
+    <script src="js/player.js"></script>
     <script src="js/art.js?v=5"></script>
   </body>
 </html>

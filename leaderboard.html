@@ -9,10 +9,10 @@
     <title>Leaderboard — Buttcoin Arcade</title>
     <meta
       name="description"
-      content="Community Flappy Butt leaderboard for the Buttcoin Arcade."
+      content="Community Arcade and Classic leaderboards for the Buttcoin Arcade."
     />
     <link rel="icon" type="image/png" href="assets/img/favicon.png?v=8" />
-    <link rel="stylesheet" href="css/world.css" />
+    <link rel="stylesheet" href="css/world.css?v=2" />
   </head>
   <body class="board-page">
     <header class="mast">
@@ -36,51 +36,54 @@
 
     <main class="board-shell">
       <section class="board-intro">
-        <span class="kicker mono">Flappy Butt</span>
-        <h1>Leader<span class="red">BOARD</span></h1>
-        <p>
-          Flappy Butt runs post here after you crash. Top peach coins stay on
-          the community board. Your own runs also save in this browser.
-        </p>
-        <p class="mono" data-board-status data-board-live>
-          Connecting leaderboard…
-        </p>
-        <label class="board-name">
-          <span class="mono">Board name</span>
-          <input
-            data-board-name
-            maxlength="16"
-            autocomplete="nickname"
-            placeholder="BUTTCOINER"
-          />
-        </label>
+        <span class="pixel">★ HIGH SCORES ★</span>
+        <h1>Leader<span class="red">board</span></h1>
+        <label for="ranking" class="mono">Game &amp; mode</label>
+        <select id="ranking"></select>
+        <p id="criterion"></p>
         <div class="board-stats">
           <div>
             <span class="mono">Your best</span>
             <strong data-board-best>0</strong>
           </div>
           <div>
-            <span class="mono">Your rank</span>
+            <span class="mono">Top 20 rank</span>
             <strong data-board-rank>—</strong>
           </div>
         </div>
-        <a class="btn btn-red" href="flappy.html">Play Flappy Butt</a>
+        <a class="btn btn-red" id="play-ranked" href="flappy.html"
+          >Play Flappy Butt</a
+        >
       </section>
 
       <section class="board-panel">
         <div class="score-panel">
           <h3>COMMUNITY TOP 20</h3>
-          <p>
-            One best run per player. Names go through the same filter as chat.
-          </p>
+          <p>One best result per player. Equal scores share a rank.</p>
+          <p class="mono" data-board-status role="status">Connecting…</p>
           <ol class="score-list board-list" data-board="community"></ol>
         </div>
         <div class="score-panel">
-          <h3>YOUR LOCAL RUNS</h3>
-          <p>These stay on this device even if the live board is offline.</p>
+          <h3>YOUR BEST 10</h3>
+          <p>Results saved in this browser.</p>
           <ol class="score-list board-list" data-board="local"></ol>
         </div>
       </section>
+      <form class="player-strip">
+        <label for="player"><span class="pixel">1UP</span> Player name</label>
+        <input
+          id="player"
+          data-board-name
+          maxlength="16"
+          autocomplete="nickname"
+          spellcheck="false"
+          aria-describedby="name-note"
+        />
+        <button type="submit">Save</button>
+        <span id="name-note" data-name-note role="status"
+          >Public on leaderboards and in chat.</span
+        >
+      </form>
     </main>
 
     <footer class="footer">
@@ -89,9 +92,10 @@
     </footer>
 
     <script src="js/storage.js"></script>
-    <script src="js/broker.js"></script>
-
     <script src="js/filter.js"></script>
-    <script src="js/leaderboard.js?v=20"></script>
+    <script src="js/player.js"></script>
+    <script src="js/broker.js"></script>
+    <script src="js/rankings.js"></script>
+    <script src="js/leaderboard.js?v=21"></script>
   </body>
 </html>
