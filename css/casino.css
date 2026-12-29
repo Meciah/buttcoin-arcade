@@ -1,0 +1,1618 @@
+body:has(.casino) {
+  background: #0d0b12;
+}
+.machine.casino {
+  --accent: #ffce76;
+  --base: #10151c;
+  --glow: #263844;
+  --gold: #ffd47c;
+  --paper: #fff5d8;
+  --edge: #ffdb8c52;
+  grid-template-areas: "tools" "game";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 56px minmax(0, 1fr);
+  touch-action: manipulation;
+  user-select: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 25%, var(--glow), var(--base) 88%);
+}
+.casino .toolbar {
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 4px max(2vw, 10px);
+  background: #100d18f5;
+  border-bottom: 1px solid var(--edge);
+}
+.casino .toolbar h1 {
+  display: block;
+  max-width: none;
+  font-size: clamp(18px, 2.1vw, 30px);
+}
+.casino .toolbar button,
+.casino .toolbar a {
+  min-height: 44px;
+  white-space: nowrap;
+  background: transparent;
+  border-color: #fff2;
+}
+.casino .toolbar a {
+  border: 0;
+}
+.casino .lounge {
+  grid-area: game;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  padding: 0 clamp(6px, 2vw, 32px) 16px;
+  gap: clamp(4px, 1.2vh, 13px);
+}
+.casino .cash {
+  width: min(1180px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  gap: 6px;
+  font: 20px block;
+}
+.cash > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.cash img {
+  width: 30px;
+}
+.cash strong {
+  display: inline;
+  background: none;
+  color: var(--gold);
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  font: 26px block;
+  font-variant-numeric: tabular-nums;
+}
+.cash small {
+  position: static;
+  color: #e3d6c4;
+  background: none;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font: 17px block;
+  padding: 0;
+}
+.casino button {
+  font: 20px block;
+  min-height: 46px;
+  background: linear-gradient(#34303a, #211f2b);
+  border-color: #ffffff42;
+  box-shadow:
+    inset 0 1px #ffffff20,
+    0 3px 5px #0003;
+  touch-action: manipulation;
+}
+.casino button:is(:hover, :focus-visible):enabled {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.casino button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.casino button:active:enabled {
+  transform: translateY(1px);
+}
+.casino #refill {
+  font: 17px block;
+  background: #0002;
+  color: var(--gold);
+  border: 1px solid var(--edge);
+  min-height: 44px;
+}
+.casino .surface {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(1180px, 100%);
+  border-radius: 22px;
+  background: #10111a;
+  border: 1px solid #d2a95d;
+  box-shadow:
+    0 20px 55px #0005,
+    0 0 0 4px #120f18,
+    0 0 0 5px #eeb96366;
+  overflow: clip;
+  flex: none;
+}
+.casino #stage {
+  position: relative;
+  text-align: center;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(10px, 2vh, 24px) clamp(8px, 2vw, 30px);
+  border-bottom: 1px solid #ffe9ae5e;
+}
+.casino #notice {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 6px 12px;
+  text-align: center;
+  font: 21px/1.15 block;
+  background: linear-gradient(90deg, #120f19, #241f28, #120f19);
+  color: #f9e9c9;
+  border-bottom: 1px solid #ffffff18;
+}
+.casino #notice.win {
+  color: #85ffd2;
+}
+.casino #panel,
+.actions,
+.denoms {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.casino #panel {
+  padding: clamp(10px, 2vh, 22px) 12px;
+  gap: 12px 30px;
+}
+.casino .primary,
+.casino .primary:enabled:hover {
+  background: linear-gradient(#ffe49e, #f5af42);
+  box-shadow:
+    0 3px #91571f,
+    inset 0 1px 1px #fff;
+  color: #271412;
+  border-color: #ffe0a3;
+  font-size: 23px;
+  letter-spacing: 0.03em;
+  min-width: 128px;
+  text-transform: uppercase;
+}
+.casino.busy [data-action] {
+  pointer-events: none;
+}
+.casino .wager {
+  color: var(--gold);
+  font: 28px block;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.wager span {
+  font: 17px block;
+  color: #dccbb9;
+  text-transform: uppercase;
+}
+.casino button.chip {
+  --chip: #a83944;
+  --rim: #fff6da;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: clamp(50px, 4.6vw, 64px);
+  min-width: 44px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--chip);
+  background: repeating-conic-gradient(
+    var(--chip) 0deg 26deg,
+    var(--rim) 26deg 45deg
+  );
+  color: #fff;
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--chip), black 40%),
+    0 5px 9px #0008,
+    inset 0 0 0 1px #22151a66;
+}
+.casino .chip span {
+  width: 77%;
+  height: 77%;
+  border-radius: 50%;
+  background: var(--chip);
+  display: grid;
+  place-items: center;
+  box-shadow:
+    inset 0 0 0 1px #fff7,
+    0 0 0 2px var(--chip);
+  font: 21px block;
+}
+.casino button.chip0 {
+  --chip: #eee2c3;
+  --rim: #5c504c;
+  color: #2d2331;
+}
+.casino button.chip2 {
+  --chip: #226893;
+}
+.casino button.chip3 {
+  --chip: #126553;
+}
+.casino button.chip4 {
+  --chip: #23222f;
+  --rim: #ffd38b;
+}
+.casino .chip4 span {
+  font-size: 18px;
+}
+.casino .chip[aria-pressed="true"] {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+.casino .chip.chip0:enabled:hover {
+  color: #271412;
+}
+.casino .eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-transform: uppercase;
+  color: var(--gold);
+  letter-spacing: 0.15em;
+  font: 19px block;
+}
+.eyebrow:before,
+.eyebrow:after {
+  content: "";
+  width: clamp(20px, 6vw, 100px);
+  height: 3px;
+  border-block: 1px solid var(--edge);
+}
+.casino dialog {
+  max-height: 85dvh;
+  width: min(490px, 94vw);
+  max-width: none;
+  line-height: 1.42;
+  background: #151423;
+}
+.casino dialog h2 {
+  font-size: 29px;
+}
+.casino dialog form button {
+  background: var(--gold);
+}
+.casino .hand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--cardH);
+}
+.playing {
+  position: relative;
+  width: var(--cardW);
+  height: var(--cardH);
+  border: 1px solid #f7f1d8;
+  border-radius: 8%;
+  box-shadow:
+    0 3px 1px #28202d88,
+    0 6px 13px #06071755,
+    inset 0 0 8px #a084571a;
+  background: linear-gradient(125deg, #fff, #fff9e9);
+  color: #191a2e;
+  font:
+    bold calc(var(--cardW) * 0.238)/0.95 Georgia,
+    serif;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.playing.ruby {
+  color: #be2239;
+}
+.playing span {
+  display: grid;
+  position: absolute;
+  left: 5%;
+  top: 4%;
+  text-align: center;
+  min-width: 22%;
+}
+.playing i {
+  font-style: normal;
+}
+.playing span:last-child {
+  inset: auto 5% 4% auto;
+  transform: rotate(180deg);
+}
+.playing b {
+  color: inherit;
+  font-size: 2.1em;
+}
+.playing.back {
+  background:
+    repeating-linear-gradient(45deg, #bd932c44 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-45deg, #c7a34333 0 1px, transparent 1px 5px),
+    #211e41;
+  box-shadow:
+    inset 0 0 0 3px #ffedc8,
+    inset 0 0 0 5px #91612e,
+    0 4px 8px #0004;
+}
+.back img {
+  width: 62%;
+  filter: drop-shadow(0 3px 0 #40222a);
+}
+@keyframes deal {
+  from {
+    opacity: 0.2;
+    transform: translate(15px, -14px) rotate(6deg);
+  }
+}
+.dealt .playing {
+  animation: deal 0.21s ease-out backwards;
+}
+.casino:is(.wide, :fullscreen) {
+  grid-template-rows: 48px minmax(0, 1fr);
+}
+.casino:is(.wide, :fullscreen) .toolbar {
+  grid-area: tools;
+  position: static;
+}
+.casino:is(.wide, :fullscreen) .toolbar > :not(#full) {
+  display: flex;
+}
+@media (max-width: 700px) {
+  .casino .toolbar {
+    gap: 2px;
+    padding: 3px 6px;
+  }
+  .casino .cash {
+    padding: 4px 3px 5px;
+  }
+  .cash > div {
+    gap: 6px;
+  }
+  .cash img {
+    width: 25px;
+  }
+  .cash strong {
+    font-size: 23px;
+  }
+  .cash small {
+    font-size: 14px;
+  }
+  .cash > div > span {
+    display: none;
+  }
+  .casino .lounge {
+    padding: 0 8px 12px;
+  }
+  .casino .surface {
+    border-radius: 14px;
+  }
+  .casino #notice {
+    font-size: 18px;
+  }
+  .casino #panel {
+    padding: 12px 5px;
+    gap: 12px;
+  }
+  .casino button {
+    font-size: 18px;
+    padding: 0 12px;
+  }
+  .casino .primary {
+    min-width: 94px;
+    font-size: 20px;
+  }
+  .actions,
+  .denoms {
+    gap: 7px;
+  }
+  .casino .wager {
+    font-size: 24px;
+    gap: 6px;
+  }
+  .casino .chip span {
+    font-size: 19px;
+  }
+  .casino button.chip {
+    width: 47px;
+  }
+  .casino .eyebrow {
+    font-size: 16px;
+  }
+  .casino #refill {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 380px) {
+  .casino .toolbar h1 {
+    font-size: 16px;
+    max-width: 85px;
+  }
+  .cash small {
+    font-size: 13px;
+    max-width: 87px;
+    line-height: 1.2;
+  }
+  .casino button {
+    padding: 0 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .casino * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+#blackjack {
+  --base: #091617;
+  --glow: #144239;
+  --cardW: clamp(76px, min(20vw, 15dvh), 168px);
+  --cardH: calc(var(--cardW) * 1.36);
+}
+#blackjack #stage,
+#roulette #stage {
+  background:
+    repeating-linear-gradient(60deg, #0001 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, #137356, #064334 82%, #062a24);
+}
+#blackjack #stage:before {
+  content: "";
+  position: absolute;
+  inset: -50% -3% 44%;
+  border: 6px double #ffda834f;
+  border-radius: 50%;
+  z-index: -1;
+}
+.players {
+  display: flex;
+  gap: 6px;
+}
+.seat {
+  min-width: 0;
+  flex: 1;
+  container-type: inline-size;
+  padding: 6px 0 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+.seat.turn {
+  border-color: #ffd07e8c;
+  background: #06332b40;
+}
+.seatTitle {
+  font: 22px block;
+  min-height: 34px;
+  color: #fff1d3;
+}
+.seatTitle span {
+  background: #101a20;
+  border-radius: 12px;
+  padding: 0 10px;
+  color: var(--gold);
+}
+.seat .hand {
+  gap: 0;
+}
+.seat .playing + .playing {
+  margin-left: min(
+    7px,
+    calc((98cqw - var(--cardW)) / (var(--n) - 1) - var(--cardW))
+  );
+}
+.feltText {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 1.2dvh 0;
+  color: #f9d694;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font:
+    bold clamp(14px, 2vw, 27px) Georgia,
+    serif;
+  text-shadow: 0 2px #18301f;
+}
+.feltText img {
+  width: 1.55em;
+}
+#blackjack .actions button {
+  min-width: 100px;
+}
+#poker {
+  --base: #080e22;
+  --glow: #152f65;
+  --cardW: min(17vw, 16dvh, 180px);
+  --cardH: calc(var(--cardW) * 1.36);
+}
+#poker #stage {
+  background: radial-gradient(ellipse at bottom, #204eac, #102963 65%, #0d1c47);
+  display: grid;
+  gap: 1.5dvh;
+  justify-items: center;
+}
+#poker table {
+  border: 1px solid var(--gold);
+  border-spacing: 0;
+  table-layout: fixed;
+  width: min(100%, 960px);
+  font: clamp(17px, 2.35dvh, 26px)/1.12 block;
+  background: #08143088;
+  font-variant-numeric: tabular-nums;
+}
+#poker :is(th, td) {
+  font-weight: normal;
+  padding: 1px 0;
+}
+#poker th:first-child {
+  text-align: left;
+  padding-left: 2%;
+  width: 34%;
+}
+#poker tr:nth-child(odd) {
+  background: #5687dd25;
+}
+#poker thead {
+  color: var(--gold);
+  background: #0c1536;
+}
+#poker .chosen {
+  background: #971f38;
+  color: #fff5bb;
+  box-shadow:
+    inset 1px 0 #ffbb72,
+    inset -1px 0 #ffbb72;
+}
+#poker tr.prize {
+  background: #ffe08b;
+  color: #1a1730;
+}
+#poker .prize .chosen {
+  background: #ffac44;
+  color: #291407;
+}
+.draw {
+  display: flex;
+  gap: min(1.5vw, 16px);
+}
+.draw button {
+  display: grid;
+  justify-items: stretch;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  opacity: 1 !important;
+}
+.draw button > span {
+  margin-top: 6px;
+  font: 20px block;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border-radius: 5px;
+  padding: 4px 0;
+  background: #09173a;
+}
+.draw button:disabled > span {
+  display: none;
+}
+.draw button[aria-pressed="true"] > span {
+  background: var(--gold);
+  color: #1d1228;
+}
+.draw button[aria-pressed="true"] .playing {
+  outline: 3px solid var(--gold);
+}
+@media (max-width: 700px) {
+  #blackjack .actions button {
+    min-width: 0;
+    padding: 0 13px;
+  }
+  .seatTitle {
+    font-size: 18px;
+  }
+  .players .seat:nth-last-child(2),
+  .players .seat:nth-child(2) {
+    --cardW: min(19vw, 13vh);
+    --cardH: calc(var(--cardW) * 1.36);
+  }
+  #poker table {
+    font-size: clamp(15px, 4.5vw, 20px);
+    line-height: 1.35;
+  }
+  .draw button > span {
+    font-size: 16px;
+  }
+  #poker .playing {
+    font-size: 4.6vw;
+  }
+}
+#slots {
+  --base: #190d17;
+  --glow: #54202c;
+  --reel: min(19vw, 23dvh, 202px);
+}
+#slots #stage {
+  display: grid;
+  grid-template-columns: 1fr 25%;
+  align-items: center;
+  gap: 14px 3%;
+  background:
+    linear-gradient(135deg, #ffedab33, transparent 35%),
+    repeating-linear-gradient(-45deg, #0001 0 3px, transparent 3px 8px),
+    linear-gradient(#af2341, #700f28, #470b20);
+}
+.marquee {
+  font:
+    italic clamp(24px, 4vw, 62px) Georgia,
+    serif;
+  font-weight: 900;
+  color: #fff0ad;
+  letter-spacing: 0.05em;
+  text-shadow:
+    0 3px #b74c1e,
+    0 5px #5f0f21;
+  text-transform: uppercase;
+  position: relative;
+  padding: 20px 0;
+}
+.marquee:before,
+.marquee:after {
+  content: "";
+  position: absolute;
+  inset: 0 4% auto;
+  height: 14px;
+  background: radial-gradient(
+      circle,
+      #fffbd6 0 3px,
+      #ffbb38 4px,
+      #ffb83c44 6px,
+      transparent 7px
+    )
+    center/26px 14px;
+  filter: drop-shadow(0 0 4px orange);
+}
+.marquee:after {
+  top: auto;
+  bottom: 0;
+}
+.cabinet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.reels {
+  display: flex;
+  position: relative;
+  gap: 4px;
+  background: #241324;
+  border: 6px ridge #ffcd6d;
+  border-radius: 16px;
+  box-shadow:
+    0 9px 0 #3a0d20,
+    0 14px 16px #17051080;
+  overflow: hidden;
+}
+.window {
+  width: var(--reel);
+  height: calc(var(--reel) * 2.1);
+  overflow: hidden;
+  background: #fff6db;
+  position: relative;
+}
+.window:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#271322bc, transparent 26% 74%, #271322bc);
+  box-shadow: inset 0 0 14px #59342755;
+}
+.band {
+  position: absolute;
+  top: calc(var(--reel) * -0.45);
+  width: 100%;
+}
+.band > div {
+  height: var(--reel);
+  display: grid;
+  place-items: center;
+}
+.band :is(svg, img) {
+  width: 80%;
+  filter: drop-shadow(0 4px 1px #74433940);
+}
+.line {
+  position: absolute;
+  inset: 26% 0;
+  border-block: 3px solid #db2c40;
+  box-shadow: 0 0 0 1px #ffd993;
+  pointer-events: none;
+}
+.line:before,
+.line:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 0;
+  border: 10px solid transparent;
+  border-left: 14px solid #db2c40;
+}
+.line:after {
+  left: auto;
+  right: 0;
+  transform: translateY(-50%) rotate(180deg);
+}
+.casino .lever {
+  position: relative;
+  width: 7%;
+  height: calc(var(--reel) * 1.65);
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.lever:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 52%;
+  height: 24%;
+  width: 74%;
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(#60321c, #ffdb85, #a8531e, #482512);
+}
+.lever i {
+  position: absolute;
+  top: 14%;
+  height: 48%;
+  width: 25%;
+  background: linear-gradient(90deg, #925822, #fff4bb, #ad691f);
+  border-radius: 14px;
+  transition: transform 0.4s;
+}
+.lever i:after {
+  content: "";
+  position: absolute;
+  top: -6%;
+  width: clamp(32px, 4vw, 54px);
+  aspect-ratio: 1;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    circle at 32% 20%,
+    white,
+    #ff3a37 22%,
+    #860522 74%
+  );
+  border-radius: 50%;
+  box-shadow:
+    0 4px 10px #25051099,
+    0 0 0 2px #ffbf67;
+}
+.lever span {
+  position: absolute;
+  bottom: 4%;
+  font: 18px block;
+}
+.spinning .lever i {
+  animation: pull 0.65s;
+}
+@keyframes pull {
+  40% {
+    transform: translateY(76%) scaleY(0.28);
+  }
+}
+.prizes {
+  grid-column: 2;
+  grid-row: 1/3;
+  background: #260e1c;
+  border: 2px solid #c2844a;
+  border-radius: 14px;
+  padding: 14px 8%;
+  box-shadow: inset 0 0 20px #0007;
+}
+.pay {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #fff2;
+  padding: 4px 0;
+}
+.pay :is(svg, img, span) {
+  width: 22%;
+  font: 17px block;
+}
+.pay em {
+  margin-left: auto;
+  color: var(--gold);
+  font: clamp(19px, 2.4vw, 30px) block;
+}
+.pay.lit {
+  background: #ffbb343d;
+  outline: 1px solid var(--gold);
+}
+.foot {
+  font: 16px block;
+  padding-top: 6px;
+}
+@media (max-width: 780px) {
+  #slots {
+    --reel: min(24vw, 18dvh);
+  }
+  #slots #stage {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .marquee {
+    width: 100%;
+    padding: 14px 0;
+  }
+  .cabinet {
+    width: 100%;
+  }
+  .prizes {
+    padding: 6px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px 12px;
+    align-items: center;
+  }
+  .prizes .eyebrow {
+    display: none;
+  }
+  .pay {
+    padding: 1px 0;
+  }
+  .pay :is(img, svg, span) {
+    width: min(20%, 4dvh);
+    font-size: 13px;
+  }
+  .foot {
+    font-size: 14px;
+  }
+}
+#roulette {
+  --base: #0e1218;
+  --glow: #193b38;
+  --cell: clamp(44px, 5.55dvh, 64px);
+}
+#roulette #stage {
+  display: grid;
+  grid-template-columns: 39% 1fr;
+  align-items: center;
+  gap: 3%;
+}
+.wheel {
+  margin: auto;
+  width: min(100%, 49dvh);
+  aspect-ratio: 1;
+  position: relative;
+  background: repeating-radial-gradient(
+    circle,
+    #864021,
+    #7a311a 3px,
+    #56261e 6px
+  );
+  border-radius: 100%;
+  box-shadow:
+    0 6px 16px #041419aa,
+    inset 0 0 0 3px #cc8645,
+    inset 0 0 10px 5px #271016;
+}
+.rotor,
+.ball {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+}
+.rotor {
+  font: 19px block;
+  fill: white;
+  text-anchor: middle;
+}
+.wheel img {
+  position: absolute;
+  inset: 31%;
+  width: 38%;
+  border: 5px ridge #ffbc50;
+  border-radius: 50%;
+  background: #492023;
+  box-shadow: 0 4px 12px #130715;
+}
+.ball:after {
+  content: "";
+  position: absolute;
+  top: 11.5%;
+  left: 47.5%;
+  width: 5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 24%, white, #eee8dc 44%, #8e796b);
+  box-shadow: 0 2px 3px #000;
+}
+.past {
+  margin-top: 16px;
+}
+.history {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  font: 19px block;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.history span {
+  width: 32px;
+  line-height: 32px;
+  border-radius: 50%;
+  border: 1px solid #ffdd9966;
+}
+.history span:first-child {
+  outline: 2px solid var(--gold);
+}
+.layout {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.modes,
+.inside,
+.outside {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.modes {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.layout button {
+  font-size: 21px;
+  min-height: var(--cell);
+  border: 1px solid #fff7;
+  border-radius: 5px;
+  position: relative;
+  padding: 0;
+  min-width: 0;
+  box-shadow: none;
+}
+.layout button.selected {
+  background: var(--gold);
+  color: #211621;
+}
+.layout .red,
+.history .red {
+  background: #b92036;
+}
+.layout .black,
+.history .black {
+  background: #171521;
+}
+.layout .green {
+  background: #0a8964;
+  grid-column: span 6;
+}
+.layout .felt {
+  background: #073c32;
+}
+.outside button:nth-child(-n + 6) {
+  grid-column: span 2;
+}
+.inside {
+  height: calc(var(--cell) * 7 + 12px);
+  overflow: auto;
+}
+.groups {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  grid-auto-rows: var(--cell);
+  align-content: start;
+}
+.groups button {
+  font-size: 18px;
+}
+.layout button.placed {
+  box-shadow: inset 0 0 0 2px var(--gold);
+  padding-right: 20px;
+}
+.layout button i {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  min-width: 22px;
+  font: 16px/22px block;
+  background: #ffe599;
+  color: #231329;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #bc8237;
+}
+@media (max-width: 900px) {
+  #roulette #stage {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .track {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6%;
+  }
+  .wheel {
+    width: min(34vw, 20dvh);
+    margin: 0;
+  }
+  .past {
+    margin: 0;
+    width: 45%;
+  }
+  .history span {
+    width: 25px;
+    line-height: 25px;
+    font-size: 16px;
+  }
+  .layout button {
+    font-size: 17px;
+  }
+  .layout .placed {
+    font-size: 15px;
+  }
+  .outside button.placed {
+    padding: 0 0 14px;
+  }
+  .layout button i {
+    font-size: 14px;
+    line-height: 18px;
+    min-width: 18px;
+  }
+}
+@media (max-width: 480px) {
+  #roulette #panel {
+    gap: 10px;
+  }
+  #roulette .actions {
+    gap: 5px;
+  }
+  #roulette .actions button {
+    min-width: 0;
+    padding: 0 10px;
+  }
+  #roulette .actions .primary {
+    min-width: 64px;
+  }
+  #roulette .actions .wager {
+    font-size: 20px;
+  }
+}
+.casino .chip span {
+  position: absolute;
+  inset: 12%;
+  width: auto;
+  height: auto;
+}
+.casino .toolbar button {
+  padding-inline: 0;
+}
+.casino .toolbar {
+  overflow: visible;
+}
+.casino .primary:enabled:is(:focus-visible, :hover),
+.layout .selected:enabled:is(:focus-visible, :hover),
+.casino dialog form button:enabled {
+  color: #271412;
+}
+.casino :focus-visible {
+  outline: 3px solid #ffeb93;
+  outline-offset: 2px;
+}
+.casino button.chip:focus-visible {
+  outline: 3px solid #bafaff;
+}
+#blackjack #stage:before {
+  inset-inline: 0;
+}
+.draw button {
+  gap: 0;
+}
+#poker .draw button:disabled > span {
+  display: block;
+  visibility: hidden;
+  min-height: 32px;
+}
+#poker table {
+  min-width: 0;
+}
+#poker #stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+#poker td {
+  white-space: nowrap;
+}
+@media (min-width: 1001px) {
+  .casino .toolbar button {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 900px) {
+  #roulette {
+    --cell: clamp(38px, calc((100dvh - 392px) / 11), 46px);
+  }
+  #roulette #stage {
+    padding: 6px;
+    gap: 5px;
+  }
+  #roulette .wheel {
+    width: clamp(68px, 10dvh, 100px);
+  }
+  #roulette .track {
+    gap: 12px;
+  }
+  #roulette .past {
+    width: 65%;
+  }
+  #roulette .history {
+    margin-top: 3px;
+  }
+  #roulette .history span:nth-child(n + 7) {
+    display: none;
+  }
+  #roulette .eyebrow {
+    font-size: 15px;
+  }
+  #roulette .wheel img {
+    border-width: 2px;
+  }
+  #roulette.busy .wheel {
+    position: absolute;
+    z-index: 4;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(78vw, 54dvh);
+    box-shadow: 0 0 0 100vmax #070917bb;
+  }
+  #roulette.busy .track {
+    min-height: clamp(68px, 10dvh, 100px);
+  }
+  #roulette .groups {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  }
+  #roulette #notice {
+    min-height: 36px;
+  }
+}
+@media (max-width: 700px) {
+  #poker {
+    --cardW: min(16.5vw, 114px);
+  }
+  #poker .draw button:disabled > span {
+    min-height: 27px;
+  }
+  #blackjack {
+    --cardW: clamp(60px, min(26vw, 14dvh), 150px);
+  }
+  .feltText {
+    letter-spacing: 0.04em;
+  }
+  #blackjack .actions button {
+    padding: 0 11px;
+  }
+  .casino .wager {
+    gap: 4px;
+  }
+  #roulette .layout .placed {
+    padding-right: 0;
+    padding-bottom: 15px;
+  }
+  #roulette .layout .placed i {
+    right: 50%;
+    transform: translateX(50%);
+  }
+}
+@media (max-height: 740px) {
+  .casino .lounge {
+    gap: 4px;
+    padding-bottom: 6px;
+  }
+  .casino .cash {
+    padding: 0;
+  }
+  .casino #stage,
+  .casino #panel {
+    padding-block: 6px;
+  }
+  .casino #notice {
+    min-height: 34px;
+    font-size: 17px;
+    padding: 4px;
+  }
+  .casino #panel {
+    gap: 7px 14px;
+  }
+  #blackjack {
+    --cardW: clamp(56px, calc((100dvh - 380px) / 2.72), 124px);
+  }
+  .seat {
+    padding: 2px 0 6px;
+  }
+  .seatTitle {
+    min-height: 26px;
+    font-size: 18px;
+  }
+  .feltText {
+    margin: 2px;
+  }
+  #poker table {
+    line-height: 1.12;
+    font-size: 16px;
+  }
+  #poker #stage {
+    gap: 6px;
+  }
+  #slots {
+    --reel: min(19vw, 18dvh);
+  }
+  .pay {
+    padding: 1px 0;
+  }
+}
+@media (max-height: 740px) and (max-width: 780px) {
+  #slots {
+    --reel: clamp(56px, calc((100dvh - 444px) / 2.1), 24vw);
+  }
+  #slots #stage {
+    gap: 6px;
+  }
+  .marquee {
+    font-size: 20px;
+    padding: 10px 0;
+  }
+  .marquee:before,
+  .marquee:after {
+    height: 9px;
+  }
+  .prizes {
+    padding: 2px;
+  }
+  .pay :is(img, svg, span) {
+    width: 20px;
+  }
+  .pay em {
+    font-size: 16px;
+  }
+  #poker table {
+    font-size: clamp(14px, 4.4vw, 17px);
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .casino .lounge {
+    padding-inline: 7px;
+  }
+  .casino .surface {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 31%);
+    grid-template-rows: 1fr auto;
+  }
+  .casino #stage {
+    grid-row: span 2;
+    grid-column: 1;
+  }
+  .casino #notice {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .casino #panel {
+    align-content: center;
+  }
+  .casino button.chip {
+    width: 44px;
+    min-height: 44px;
+  }
+  .casino .actions,
+  .casino .denoms {
+    gap: 6px;
+  }
+  .casino .actions button {
+    font-size: 17px;
+    min-width: 68px;
+    padding: 0 8px;
+  }
+  .casino .wager {
+    width: 100%;
+    justify-content: center;
+    font-size: 22px;
+  }
+  #blackjack {
+    --cardW: min(12vw, 21dvh);
+  }
+  #blackjack #stage {
+    display: flex;
+    align-items: center;
+  }
+  #blackjack .players {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  #blackjack .players .seat {
+    flex-basis: 100%;
+  }
+  #blackjack .feltText {
+    position: absolute;
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    font-size: 14px;
+  }
+  #blackjack #stage:has(.seat:nth-child(2):last-child) .feltText {
+    display: none;
+  }
+  #poker {
+    --cardW: min(11vw, 20dvh);
+  }
+  #poker table {
+    font-size: 14px;
+    line-height: 1.05;
+  }
+  #poker .eyebrow {
+    display: none;
+  }
+  #slots {
+    --reel: min(14vw, 21dvh);
+  }
+  #slots #stage {
+    display: grid;
+    grid-template-columns: 1fr 29%;
+    padding: 6px;
+  }
+  .prizes {
+    display: block;
+    padding: 4px;
+  }
+  .prizes .eyebrow {
+    display: none;
+  }
+  .pay :is(img, svg, span) {
+    width: 21%;
+    font-size: 13px;
+  }
+  .marquee {
+    font-size: 21px;
+    padding: 14px 0;
+  }
+  .pay em {
+    font-size: 16px;
+  }
+  #roulette .track {
+    display: none;
+  }
+  #roulette.busy .track {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+  }
+  #roulette .past {
+    display: none;
+  }
+  #roulette {
+    --cell: 36px;
+  }
+  #roulette .layout button {
+    font-size: 16px;
+  }
+}
+.court {
+  width: 52%;
+  display: grid;
+  justify-items: center;
+}
+.court svg {
+  width: 78%;
+  margin-bottom: -4%;
+  z-index: 1;
+}
+.court img {
+  width: 100%;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.playing.newCard {
+  animation: deal 0.2s ease-out backwards;
+}
+@media (max-width: 900px) {
+  #roulette {
+    --cell: clamp(36px, calc((100dvh - 436px) / 11), 46px);
+  }
+  #roulette .placed {
+    padding-right: 0;
+  }
+  #roulette #panel {
+    padding-block: 9px;
+  }
+}
+@media (max-width: 480px) and (max-height: 790px) {
+  #roulette .inside {
+    height: clamp(108px, calc(100dvh - 557px), 264px);
+  }
+  #roulette .inside.straight {
+    grid-auto-rows: var(--cell);
+  }
+  #roulette .layout {
+    gap: 3px;
+  }
+  #roulette .wheel {
+    width: 60px;
+  }
+  #roulette .track {
+    min-height: 60px;
+  }
+  #roulette .actions button {
+    padding: 0 7px;
+  }
+  #roulette.busy .wheel {
+    width: min(76vw, 48dvh);
+  }
+}
+@media (max-width: 380px) {
+  #roulette .actions button {
+    padding: 0 6px;
+  }
+  #roulette .actions {
+    gap: 3px;
+  }
+  #roulette .actions .primary {
+    min-width: 54px;
+  }
+  #blackjack .actions button {
+    padding: 0 9px;
+  }
+  #slots .pay {
+    border: 0;
+  }
+  #slots .lever span {
+    font-size: 15px;
+    bottom: -5px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #roulette {
+    --cell: 36px;
+  }
+  #roulette .inside {
+    height: clamp(114px, calc(100dvh - 302px), 264px);
+    grid-auto-rows: var(--cell);
+  }
+  #roulette.busy .wheel {
+    width: 60dvh;
+  }
+  #roulette #panel {
+    flex-direction: column;
+  }
+  #poker #stage {
+    align-content: center;
+  }
+  #poker {
+    --cardW: min(10vw, 16dvh);
+  }
+  #poker .draw button > span {
+    font-size: 15px;
+    margin-top: 0;
+  }
+  #poker .draw button:disabled > span {
+    min-height: 22px;
+  }
+  #poker .draw .playing {
+    font-size: 16px;
+  }
+  #slots .pay :is(svg, img, span) {
+    width: min(21%, 7dvh);
+  }
+  #slots .pay {
+    padding: 0;
+  }
+  #slots .prizes {
+    padding: 3px;
+  }
+}
+.casino .lever {
+  touch-action: none;
+  cursor: grab;
+}
+.casino .lever:active {
+  cursor: grabbing;
+}
+.spinning .marquee:before,
+.spinning .marquee:after {
+  animation: bulbs 0.28s ease alternate infinite;
+}
+@keyframes bulbs {
+  to {
+    filter: drop-shadow(0 0 8px #fff69a);
+    opacity: 0.7;
+  }
+}
+.inside {
+  scrollbar-color: #ffd47c #14312b;
+  scrollbar-width: thin;
+}
+@media (max-width: 480px) and (max-height: 660px) {
+  #roulette .track {
+    min-height: 0;
+  }
+  #roulette .wheel {
+    display: none;
+  }
+  #roulette.busy .wheel {
+    display: block;
+  }
+  #roulette .past {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+  }
+  #roulette .eyebrow:before,
+  #roulette .eyebrow:after {
+    display: none;
+  }
+  #roulette .history {
+    margin: 0;
+  }
+  #roulette .history span:nth-child(n + 5) {
+    display: none;
+  }
+  #roulette #panel {
+    padding: 6px 3px;
+    gap: 6px;
+  }
+  #roulette .layout {
+    gap: 2px;
+  }
+  #slots #stage {
+    gap: 4px;
+  }
+  #slots .lever span {
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .casino .surface {
+    grid-template-columns: minmax(0, 1fr) max(265px, 31%);
+  }
+  .casino .denoms {
+    gap: 4px;
+  }
+  .casino #panel {
+    padding-inline: 2px;
+  }
+  #poker :is(th, td) {
+    padding-block: 0;
+  }
+  #roulette .inside {
+    height: clamp(110px, calc(100dvh - 306px), 264px);
+  }
+  #roulette .layout {
+    gap: 3px;
+  }
+  #roulette .actions button {
+    min-width: 56px;
+    padding: 0 6px;
+  }
+  #roulette .layout button.placed {
+    padding: 0 20px 0 0;
+  }
+  #roulette .layout button.placed i {
+    right: 0;
+    transform: none;
+  }
+  #roulette #stage {
+    padding-block: 3px;
+  }
+}

@@ -6,7 +6,7 @@ This is a fan / community site. Official home: [buttcoinworld.com](https://www.b
 
 ## Play locally
 
-Open `index.html` in a browser, or serve the folder:
+Serve the folder so all games share the same browser storage.
 
 ```bash
 python3 -m http.server 3000
@@ -34,7 +34,7 @@ The game toolbar includes pause, restart, sound, fullscreen and instructions. On
 
 ## Classics
 
-Use the All games, Arcade and Classics filters on the homepage. Classics share the game toolbar, sound preference and local timers. Personal best times are separate for each game mode. No server, sign-in or wallet is required.
+Use the All games, Arcade, Classics and Casino filters on the homepage. Classics share the game toolbar, sound preference and local timers. Personal best times are separate for each game mode. No server, sign-in or wallet is required.
 
 - Solitaire supports draw one and draw three, tap or drag, undo and automatic completion once the tableau is fully visible and the draw and waste piles are empty.
 - Minesweeper has three board sizes. Flag with a right-click or the Flag button. Use the zoom controls and scroll on large boards.
@@ -42,6 +42,19 @@ Use the All games, Arcade and Classics filters on the homepage. Classics share t
 - Checkers follows American movement and capture rules. Choose Easy, Medium, Hard or Two players on the same device.
 
 Run `node tests/classics.cjs` for game rules, including 100 solvable Mahjong deals. Run `node tests/arcade.cjs` for the original cabinets.
+
+## Casino
+
+The four games share 1,000 free chips in local browser storage. Use Refill whenever the balance is below 1,000. Chips have no cash value. There are no deposits, purchases, withdrawals or network requests for play. Clearing site data resets everything.
+
+- Butt Blackjack uses six decks. The dealer stands on soft 17. Natural blackjack pays 3 to 2. Split equal ranks once or double a two-card hand.
+- Butt Slots has three reels with 20 equally likely stops each. Only the center line pays. The symbols and multipliers are listed beside the reels.
+- Butt Video Poker uses the 9/6 Jacks or Better pay table. Hold any cards and draw once. A five-chip royal flush returns 4,000.
+- Butt Roulette has 37 pockets and a single zero. Select a bet type to see the exact groups of numbers. Undo, Clear and Repeat work before a spin.
+
+Blackjack and Poker hands resume after reload. Slots and Roulette save the result and balance together before animation. Pending bets that have not been dealt or spun are never deducted. Web Locks serialize updates between tabs where available. Use one tab at a time on browsers without Web Locks.
+
+Run `node tests/casino.cjs` to check card rules, payouts, every slot combination, every roulette bet against all 37 pockets, and balance handling.
 
 ## Controls for Flappy Butt
 

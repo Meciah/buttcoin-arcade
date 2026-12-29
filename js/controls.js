@@ -59,7 +59,7 @@ const guide = machine.querySelector("dialog");
 const pauseControl = machine.querySelector("#pauseBtn");
 let unpause = false;
 machine.querySelector("#help").onclick = () => {
-  if (pauseControl.textContent === "Pause") {
+  if (pauseControl?.textContent === "Pause") {
     pauseControl.click();
     unpause = pauseControl.textContent === "Resume";
   }

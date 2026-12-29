@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Butt Blackjack | Buttcoin Arcade</title>
+    <link rel="icon" href="assets/img/favicon.png" />
+    <link rel="stylesheet" href="css/arcade.css?v=5" />
+    <link rel="stylesheet" href="css/casino.css" />
+  </head>
+  <body>
+    <main id="blackjack" class="machine casino">
+      <div class="toolbar">
+        <a href="index.html#casino" aria-label="Back to Casino"
+          ><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg
+          ><span>Casino</span></a
+        >
+        <h1>Butt Blackjack</h1>
+        <button id="muteBtn">Sound on</button
+        ><button id="full">Full screen</button><button id="help">Rules</button>
+      </div>
+      <div class="lounge">
+        <div class="cash">
+          <div>
+            <img src="assets/img/logo-circle.png" alt="" /><span>Chips</span
+            ><strong id="chips">1,000</strong
+            ><button id="refill">Refill</button>
+          </div>
+          <small>Free play · No cash value</small>
+        </div>
+        <section class="surface" aria-label="Six-deck blackjack">
+          <div id="stage"></div>
+          <div id="notice" role="status"></div>
+          <div id="panel"></div>
+        </section>
+      </div>
+      <dialog>
+        <h2>Six-deck blackjack</h2>
+        <p>
+          Add chips to your bet and deal. Try to get closer to 21 than the
+          dealer without going over. Hit draws a card. Stand ends your hand.
+          Aces count as 1 or 11.
+        </p>
+        <p>
+          A fresh six-deck shoe is shuffled for every deal. Dealer stands on all
+          17s and checks for blackjack. A natural pays 3:2. Other wins pay 1:1.
+          Ties return the bet.
+        </p>
+        <p>
+          Double on two cards to add an equal bet and take one final card. Split
+          equal ranks once for an equal bet. Play the hands in order. Split aces
+          take one card each. A split 21 pays 1:1.
+        </p>
+        <p>
+          Chips are free and have no cash value. Refill to 1,000 whenever your
+          balance is lower. All four tables share this balance on this browser.
+        </p>
+        <form method="dialog"><button>Back to game</button></form>
+      </dialog>
+    </main>
+    <script src="js/controls.js?v=4"></script>
+    <script src="js/casino/rules.js"></script>
+    <script src="js/casino/wallet.js"></script>
+    <script src="js/casino/common.js"></script>
+    <script src="js/casino/blackjack.js"></script>
+  </body>
+</html>

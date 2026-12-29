@@ -9,12 +9,12 @@
     <title>Play | Buttcoin Arcade</title>
     <meta
       name="description"
-      content="Play eight free Buttcoin games, from Flappy Butt and Pinball to Solitaire, Minesweeper, Mahjong and Checkers."
+      content="Play twelve free Buttcoin games, including arcade games, classics and a play-chip casino."
     />
     <meta property="og:title" content="Buttcoin Arcade" />
     <meta property="og:image" content="assets/img/logo.jpg" />
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css?v=4" />
+    <link rel="stylesheet" href="css/arcade.css?v=5" />
   </head>
   <body>
     <header>
@@ -31,7 +31,7 @@
         <h1>BUTTCOIN <b>ARCADE</b></h1>
         <nav class="filters" aria-label="Game categories">
           <a href="#games">All games</a><a href="#arcade">Arcade</a
-          ><a href="#classics">Classics</a>
+          ><a href="#classics">Classics</a><a href="#casino">Casino</a>
         </nav>
       </div>
       <section aria-label="Arcade" data-category="arcade" class="shelf">
@@ -136,6 +136,57 @@
           <span>Capture the board</span><strong>▶︎ PLAY</strong></a
         >
       </section>
+      <section data-category="casino" aria-label="Casino" class="shelf">
+        <a class="cab blackjack" href="blackjack.html"
+          ><div class="art">
+            <canvas
+              width="360"
+              height="320"
+              data-art="blackjack"
+              aria-hidden="true"
+            ></canvas
+            ><small>09</small>
+          </div>
+          <h2>Butt Blackjack</h2>
+          <span>Beat the dealer</span><strong>▶︎ PLAY</strong></a
+        ><a class="cab slots" href="slots.html"
+          ><div class="art">
+            <canvas
+              width="360"
+              height="320"
+              data-art="slots"
+              aria-hidden="true"
+            ></canvas
+            ><small>10</small>
+          </div>
+          <h2>Butt Slots</h2>
+          <span>Spin the reels</span><strong>▶︎ PLAY</strong></a
+        ><a class="cab poker" href="poker.html"
+          ><div class="art">
+            <canvas
+              width="360"
+              height="320"
+              data-art="poker"
+              aria-hidden="true"
+            ></canvas
+            ><small>11</small>
+          </div>
+          <h2>Butt Video Poker</h2>
+          <span>Jacks or Better</span><strong>▶︎ PLAY</strong></a
+        ><a class="cab roulette" href="roulette.html"
+          ><div class="art">
+            <canvas
+              width="360"
+              height="320"
+              data-art="roulette"
+              aria-hidden="true"
+            ></canvas
+            ><small>12</small>
+          </div>
+          <h2>Butt Roulette</h2>
+          <span>Single zero</span><strong>▶︎ PLAY</strong></a
+        >
+      </section>
     </main>
     <footer>
       <nav>
@@ -152,6 +203,6 @@
         LLC.
       </p>
     </footer>
-    <script src="js/art.js?v=3"></script>
+    <script src="js/art.js?v=4"></script>
   </body>
 </html>

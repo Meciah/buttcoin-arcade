@@ -694,3 +694,31 @@ dialog input {
     margin-top: 10px;
   }
 }
+
+.blackjack {
+  --ink: #8bdfbe;
+}
+.slots {
+  --ink: #ff8360;
+}
+.poker {
+  --ink: #91baff;
+}
+.roulette {
+  --ink: #ffc961;
+}
+.poker h2 {
+  font-size: clamp(20px, 2.2vw, 32px);
+}
+@media (max-width: 620px) {
+  .filters {
+    gap: 4px;
+  }
+  .filters a {
+    font-size: clamp(15px, 4.4vw, 19px);
+    padding: 0 2.4vw;
+  }
+  .poker h2 {
+    font-size: 4.9vw;
+  }
+}

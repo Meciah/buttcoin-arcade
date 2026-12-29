@@ -7,6 +7,10 @@ function paint(canvas) {
   const c = canvas.getContext("2d"),
     id = canvas.dataset.art;
   const [sky, horizon, light] = {
+    blackjack: ["#092c32", "#0b765c", "#8bdfbe"],
+    slots: ["#481630", "#d93c46", "#ff8360"],
+    poker: ["#131f56", "#315ac3", "#91baff"],
+    roulette: ["#311928", "#98402b", "#ffc961"],
     solitaire: ["#07393a", "#18a272", "#65eab3"],
     minesweeper: ["#492334", "#f77553", "#ffa298"],
     mahjong: ["#11224f", "#347ccb", "#88cfff"],
@@ -76,6 +80,73 @@ function paint(canvas) {
     c.roundRect(x, y, w, h, 10);
     c.fillStyle = "#fff2cf";
     c.fill();
+  }
+  if (id === "blackjack" || id === "poker") {
+    const poker = id === "poker";
+    const faces = poker ? ["10", "J", "Q", "K", "A"] : ["A", "K"];
+    faces.forEach((face, i) => {
+      const offset = i - (faces.length - 1) / 2;
+      c.save();
+      c.translate(180, 265);
+      c.rotate(offset * (poker ? 0.224 : 0.46));
+      ivory(-70, -215, 140, 203);
+      const suit = poker ? "♦" : i ? "♠" : "♥",
+        ink = poker || !i ? "#b8222c" : "#25172b";
+      glyph(face, -48, -171, 32, ink);
+      glyph(suit, -48, -139, 32, ink);
+      glyph(suit, 8, -65, 95, ink);
+      c.restore();
+    });
+    coin(113, 229, 42);
+    if (!poker) {
+      circle(251, 216, 55, "#ffd893");
+      circle(251, 216, 49, "#143528");
+      glyph("21", 251, 235, 56, "#ffdf94");
+    }
+  }
+  if (id === "slots") {
+    box(44, 92, 276, 180, "#481930");
+    box(32, 86, 290, 166, "#ffaf34");
+    box(40, 94, 274, 150, "#9e183b");
+    for (let j = 0; j < 3; j++) {
+      const x = 51 + j * 88;
+      box(x, 107, 78, 122, "#ffe2af");
+      box(x, 123, 78, 89, "#fff2d7");
+      glyph("7", x + 39, 201, 96, "#c92236");
+    }
+    for (let j = 0; j < 10; j++) {
+      circle(46 + j * 29, 96, 4, "#fffecd");
+      circle(46 + j * 29, 242, 4, "#fffecd");
+    }
+    coin(180, 76, 43);
+    line(327, 188, 341, 121, 10, "#f6d7ac");
+    circle(341, 114, 16, "#ff4243");
+  }
+  if (id === "roulette") {
+    for (const [r, color] of [
+      [132, "#6b2418"],
+      [125, "#ffa738"],
+      [118, "#321316"],
+      [111, "#efbd77"],
+    ])
+      circle(180, 163, r, color);
+    for (let j = 0; j < 37; j++) {
+      c.beginPath();
+      c.moveTo(180, 163);
+      c.arc(
+        180,
+        163,
+        110,
+        (j * 2 * Math.PI) / 37,
+        ((j + 0.93) * 2 * Math.PI) / 37,
+      );
+      c.fillStyle = j === 0 ? "#16844c" : j % 2 ? "#b32735" : "#211929";
+      c.fill();
+    }
+    circle(180, 163, 74, "#ffb153");
+    circle(180, 163, 66, "#7b2e1b");
+    coin(180, 163, 47);
+    circle(254, 107, 13, "#fffff4");
   }
   if (id === "solitaire") {
     for (let i = -1; i <= 1; i++) {
@@ -249,7 +320,7 @@ Promise.allSettled([logo.decode(), bird.decode()]).then(() =>
   document.querySelectorAll("[data-art]").forEach(paint),
 );
 function filterShelves() {
-  const active = ["#classics", "#arcade"].includes(location.hash)
+  const active = ["#classics", "#arcade", "#casino"].includes(location.hash)
     ? location.hash
     : "#games";
   document.querySelectorAll(".filters a").forEach((a) => {

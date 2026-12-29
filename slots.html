@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Butt Slots | Buttcoin Arcade</title>
+    <link rel="icon" href="assets/img/favicon.png" />
+    <link rel="stylesheet" href="css/arcade.css?v=5" />
+    <link rel="stylesheet" href="css/casino.css" />
+  </head>
+  <body>
+    <main id="slots" class="machine casino">
+      <div class="toolbar">
+        <a href="index.html#casino" aria-label="Back to Casino"
+          ><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg
+          ><span>Casino</span></a
+        >
+        <h1>Butt Slots</h1>
+        <button id="muteBtn">Sound on</button
+        ><button id="full">Full screen</button><button id="help">Rules</button>
+      </div>
+      <div class="lounge">
+        <div class="cash">
+          <div>
+            <img src="assets/img/logo-circle.png" alt="" /><span>Chips</span
+            ><strong id="chips">1,000</strong
+            ><button id="refill">Refill</button>
+          </div>
+          <small>Free play · No cash value</small>
+        </div>
+        <section class="surface" aria-label="Three-reel slots">
+          <div id="stage"></div>
+          <div id="notice" role="status"></div>
+          <div id="panel"></div>
+        </section>
+      </div>
+      <dialog>
+        <h2>Three-reel slots</h2>
+        <p>
+          Choose a bet, then press Spin or pull the handle. Only the middle row
+          pays. All wins shown include your bet.
+        </p>
+        <p>
+          Each reel has 20 equally likely stops. There are six cherries, five
+          lemons, four bells, two BARs, two sevens and one Buttcoin. The three
+          reels spin independently.
+        </p>
+        <p>
+          Three matching symbols pay the posted multiplier. Two cherries on the
+          left pay 3× if the last reel is different. Three Buttcoins pay 500×.
+        </p>
+        <p>
+          Chips are free and have no cash value. Refill to 1,000 whenever your
+          balance is lower. All four tables share this balance on this browser.
+        </p>
+        <form method="dialog"><button>Back to game</button></form>
+      </dialog>
+    </main>
+    <script src="js/controls.js?v=4"></script>
+    <script src="js/casino/rules.js"></script>
+    <script src="js/casino/wallet.js"></script>
+    <script src="js/casino/common.js"></script>
+    <script src="js/casino/slots.js"></script>
+  </body>
+</html>

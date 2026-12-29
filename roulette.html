@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Butt Roulette | Buttcoin Arcade</title>
+    <link rel="icon" href="assets/img/favicon.png" />
+    <link rel="stylesheet" href="css/arcade.css?v=5" />
+    <link rel="stylesheet" href="css/casino.css" />
+  </head>
+  <body>
+    <main id="roulette" class="machine casino">
+      <div class="toolbar">
+        <a href="index.html#casino" aria-label="Back to Casino"
+          ><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg
+          ><span>Casino</span></a
+        >
+        <h1>Butt Roulette</h1>
+        <button id="muteBtn">Sound on</button
+        ><button id="full">Full screen</button><button id="help">Rules</button>
+      </div>
+      <div class="lounge">
+        <div class="cash">
+          <div>
+            <img src="assets/img/logo-circle.png" alt="" /><span>Chips</span
+            ><strong id="chips">1,000</strong
+            ><button id="refill">Refill</button>
+          </div>
+          <small>Free play · No cash value</small>
+        </div>
+        <section class="surface" aria-label="European roulette">
+          <div id="stage"></div>
+          <div id="notice" role="status"></div>
+          <div id="panel"></div>
+        </section>
+      </div>
+      <dialog>
+        <h2>European roulette</h2>
+        <p>
+          Select a chip and tap a number or outside bet. Each tap adds that
+          chip. Choose an inside bet type for splits, streets, corners and six
+          lines. Repeat replaces the table with the last spin’s bets. Scroll the
+          numbers on small screens. Columns 1, 2 and 3 start at 1, 2 and 3
+          respectively and continue every third number.
+        </p>
+        <p>
+          Straight bets pay 35:1, splits 17:1, streets and trios 11:1, corners
+          and first four 8:1, six lines 5:1, dozens and columns 2:1. Even-money
+          bets pay 1:1.
+        </p>
+        <p>
+          The wheel has 37 equally likely pockets. Zero wins only on bets that
+          explicitly include it. The result shows the total return including any
+          winning stakes.
+        </p>
+        <p>
+          Chips are free and have no cash value. Refill to 1,000 whenever your
+          balance is lower. All four tables share this balance on this browser.
+        </p>
+        <form method="dialog"><button>Back to game</button></form>
+      </dialog>
+    </main>
+    <script src="js/controls.js?v=4"></script>
+    <script src="js/casino/rules.js"></script>
+    <script src="js/casino/wallet.js"></script>
+    <script src="js/casino/common.js"></script>
+    <script src="js/casino/roulette.js"></script>
+  </body>
+</html>
