@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Butt Checkers | Buttcoin Arcade</title>
+    <link rel="icon" href="assets/img/favicon.png" />
+    <link rel="stylesheet" href="css/arcade.css?v=4" />
+    <link rel="stylesheet" href="css/classics.css" />
+  </head>
+  <body>
+    <main id="checkers" class="machine classic">
+      <div class="toolbar">
+        <a href="index.html#classics" aria-label="Back to Classics"
+          ><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg
+          ><span>Classics</span></a
+        >
+        <h1>Butt Checkers</h1>
+        <button id="pauseBtn">Pause</button
+        ><button id="restart">New game</button
+        ><button id="muteBtn">Sound on</button
+        ><button id="full">Full screen</button
+        ><button id="help">How to play</button>
+      </div>
+      <section class="table">
+        <div class="rail">
+          <div class="controls">
+            <select id="setting" aria-label="Game mode">
+              <option value="0">Easy</option>
+              <option value="1">Medium</option>
+              <option value="2">Hard</option>
+              <option value="3">Two players</option>
+            </select>
+            <div id="actions"></div>
+          </div>
+          <div class="readouts">
+            <span id="metric"></span><span id="time"></span
+            ><span id="best"></span>
+          </div>
+        </div>
+        <div class="viewport">
+          <div id="board" aria-label="American rules"></div>
+        </div>
+        <div id="status" role="status"></div>
+        <div class="curtain" hidden>
+          <img width="64" src="assets/img/logo-circle.png" alt="" />
+          <h2 id="result"></h2>
+          <p id="detail"></p>
+          <button id="again">Play again</button>
+        </div>
+      </section>
+      <dialog>
+        <h2>Butt Checkers</h2>
+        <p>
+          Gold moves first. Select a piece, then a highlighted square. Men move
+          forward. Kings also move backward. Captures are compulsory. Keep
+          jumping with the same piece until the sequence ends. Reaching the far
+          row crowns a king and ends the turn. Win by taking or blocking every
+          opposing piece.
+        </p>
+        <p>Press P or use Pause to take a break.</p>
+        <form method="dialog"><button>Back to game</button></form>
+      </dialog>
+    </main>
+    <script src="js/controls.js?v=3"></script>
+    <script src="js/classic.js"></script>
+    <script src="js/checkers.js"></script>
+  </body>
+</html>

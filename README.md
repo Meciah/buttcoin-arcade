@@ -32,6 +32,17 @@ Run `node tests/arcade.cjs` to check Flappy Butt scoring and collisions, pinball
 
 The game toolbar includes pause, restart, sound, fullscreen and instructions. On phones use the question mark for instructions and the Flappy Butt board name. Playfields adapt to the viewport. Pinball preserves its table geometry on rotation.
 
+## Classics
+
+Use the All games, Arcade and Classics filters on the homepage. Classics share the game toolbar, sound preference and local timers. Personal best times are separate for each game mode. No server, sign-in or wallet is required.
+
+- Solitaire supports draw one and draw three, tap or drag, undo and automatic completion once the tableau is fully visible and the draw and waste piles are empty.
+- Minesweeper has three board sizes. Flag with a right-click or the Flag button. Use the zoom controls and scroll on large boards.
+- Mahjong deals 144 tiles in a turtle layout. In portrait mode the layout turns so free ends face up and down. A shuffle may rearrange the surviving tiles if their current positions cannot be paired.
+- Checkers follows American movement and capture rules. Choose Easy, Medium, Hard or Two players on the same device.
+
+Run `node tests/classics.cjs` for game rules, including 100 solvable Mahjong deals. Run `node tests/arcade.cjs` for the original cabinets.
+
 ## Controls for Flappy Butt
 
 - Tap the game screen, click, or press Space / Arrow Up / W to flap

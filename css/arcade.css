@@ -644,3 +644,53 @@ dialog input {
   outline: 1px solid #fff7ca;
   pointer-events: none;
 }
+
+.filters {
+  justify-content: center;
+  margin-top: 24px;
+  gap: 6px;
+}
+.filters a {
+  border: 1px solid #544156;
+  background: #211727;
+  padding: 0 clamp(12px, 3vw, 34px);
+  border-radius: 7px;
+  color: #ecd7cc;
+}
+.filters [aria-current] {
+  background: #ffb847;
+  border-color: #ffc775;
+  color: #1a1020;
+}
+.shelf[hidden] {
+  display: none;
+}
+.shelf:not([hidden]) + .shelf {
+  margin-top: 20px;
+}
+.solitaire {
+  --ink: #67e0a9;
+}
+.minesweeper {
+  --ink: #ffa298;
+}
+.mahjong {
+  --ink: #88cfff;
+}
+.checkers {
+  --ink: #f7ca6b;
+}
+.minesweeper h2 {
+  font-size: clamp(21px, 2.3vw, 34px);
+}
+@media (max-width: 620px) {
+  .minesweeper h2 {
+    font-size: 5vw;
+  }
+  .filters {
+    font-size: 18px;
+  }
+  .shelf:not([hidden]) + .shelf {
+    margin-top: 10px;
+  }
+}

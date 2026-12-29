@@ -7,11 +7,14 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>Play | Buttcoin Arcade</title>
-    <meta name="description" content="Play Flappy Butt, Butt Pinball, Butt Breaker and Butt Invaders for free in your browser." />
+    <meta
+      name="description"
+      content="Play eight free Buttcoin games, from Flappy Butt and Pinball to Solitaire, Minesweeper, Mahjong and Checkers."
+    />
     <meta property="og:title" content="Buttcoin Arcade" />
     <meta property="og:image" content="assets/img/logo.jpg" />
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css?v=3" />
+    <link rel="stylesheet" href="css/arcade.css?v=4" />
   </head>
   <body>
     <header>
@@ -26,9 +29,12 @@
     <main class="hall" id="games">
       <div class="marquee">
         <h1>BUTTCOIN <b>ARCADE</b></h1>
-        <div class="choose">SELECT YOUR GAME</div>
+        <nav class="filters" aria-label="Game categories">
+          <a href="#games">All games</a><a href="#arcade">Arcade</a
+          ><a href="#classics">Classics</a>
+        </nav>
       </div>
-      <section aria-label="Arcade" class="shelf">
+      <section aria-label="Arcade" data-category="arcade" class="shelf">
         <a class="cab flappy" href="flappy.html"
           ><div class="art">
             <canvas
@@ -79,6 +85,57 @@
           <span>Defend the coin</span><strong>▶︎ PLAY</strong></a
         >
       </section>
+      <section data-category="classics" aria-label="Classics" class="shelf">
+        <a class="cab solitaire" href="solitaire.html"
+          ><div class="art">
+            <canvas
+              width="360"
+              height="320"
+              data-art="solitaire"
+              aria-hidden="true"
+            ></canvas
+            ><small>05</small>
+          </div>
+          <h2>Butt Solitaire</h2>
+          <span>Build the four suits</span><strong>▶︎ PLAY</strong></a
+        ><a class="cab minesweeper" href="minesweeper.html"
+          ><div class="art">
+            <canvas
+              width="360"
+              height="320"
+              data-art="minesweeper"
+              aria-hidden="true"
+            ></canvas
+            ><small>06</small>
+          </div>
+          <h2>Butt Minesweeper</h2>
+          <span>Clear the grid</span><strong>▶︎ PLAY</strong></a
+        ><a class="cab mahjong" href="mahjong.html"
+          ><div class="art">
+            <canvas
+              width="360"
+              height="320"
+              data-art="mahjong"
+              aria-hidden="true"
+            ></canvas
+            ><small>07</small>
+          </div>
+          <h2>Butt Mahjong</h2>
+          <span>Match the tiles</span><strong>▶︎ PLAY</strong></a
+        ><a class="cab checkers" href="checkers.html"
+          ><div class="art">
+            <canvas
+              width="360"
+              height="320"
+              data-art="checkers"
+              aria-hidden="true"
+            ></canvas
+            ><small>08</small>
+          </div>
+          <h2>Butt Checkers</h2>
+          <span>Capture the board</span><strong>▶︎ PLAY</strong></a
+        >
+      </section>
     </main>
     <footer>
       <nav>
@@ -95,6 +152,6 @@
         LLC.
       </p>
     </footer>
-    <script src="js/art.js?v=2"></script>
+    <script src="js/art.js?v=3"></script>
   </body>
 </html>

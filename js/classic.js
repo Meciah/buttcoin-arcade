@@ -1,0 +1,179 @@
+// Common controls, local records and clock for the turn-based cabinets.
+const $ = (id) => document.getElementById(id);
+const board = $("board"),
+  view = document.querySelector(".viewport"),
+  setting = $("setting");
+const moves = $("actions"),
+  overlay = document.querySelector(".curtain");
+const logoPath = "assets/img/logo-circle.png";
+const muteKey = "buttcoin-arcade-mute";
+let paused = false,
+  finished = false,
+  started = false,
+  elapsed = 0,
+  since = 0,
+  muted = read(muteKey) === "1",
+  audio,
+  game;
+function read(k) {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+}
+function save(k, v) {
+  try {
+    localStorage.setItem(k, v);
+  } catch {}
+}
+function shuffle(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+function sound(hz = 445) {
+  if (muted || !window.AudioContext) return;
+  audio ??= new AudioContext();
+  if (audio.state === "suspended") audio.resume();
+  const osc = audio.createOscillator(),
+    gain = audio.createGain();
+  osc.type = "triangle";
+  osc.frequency.value = hz;
+  gain.gain.value = 0.08;
+  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.1);
+  osc.connect(gain).connect(audio.destination);
+  osc.start();
+  osc.stop(audio.currentTime + 0.11);
+}
+function syncMute() {
+  setControl($("muteBtn"), muted ? "Sound off" : "Sound on");
+}
+$("muteBtn").onclick = () => {
+  muted = !muted;
+  save(muteKey, +muted);
+  syncMute();
+  sound();
+};
+syncMute();
+function settingIndex() {
+  return setting?.selectedIndex || 0;
+}
+function recordKey() {
+  return "buttcoin-arcade-" + machine.id + "-" + settingIndex() + "-seconds";
+}
+function format(seconds) {
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+function duration() {
+  return Math.floor(
+    (elapsed +
+      (started && !paused && !finished ? performance.now() - since : 0)) /
+      1000,
+  );
+}
+function clock() {
+  if (!game?.untimed) $("time").textContent = format(duration());
+}
+function start() {
+  if (!started) {
+    started = true;
+    since = performance.now();
+  }
+}
+function statusLine(text) {
+  $("status").textContent = text;
+}
+function metric(text) {
+  $("metric").textContent = text;
+}
+function action(text, fn) {
+  const btn = document.createElement("button");
+  btn.textContent = text;
+  btn.onclick = () => {
+    if (!finished && !paused) fn();
+  };
+  moves.append(btn);
+  return btn;
+}
+function reset() {
+  paused = started = finished = false;
+  elapsed = 0;
+  setControl(pauseControl, "Pause");
+  overlay.classList.remove("end");
+  overlay.hidden = true;
+  document.querySelectorAll(".celebration").forEach((el) => el.remove());
+  $("best").textContent = game.untimed
+    ? ""
+    : "Best " + (read(recordKey()) ? format(+read(recordKey())) : "—");
+  game.reset();
+  clock();
+  view.scrollTo(0, 0);
+}
+function show(title, detail, button) {
+  $("result").textContent = title;
+  $("detail").textContent = detail;
+  $("again").textContent = button;
+  overlay.hidden = false;
+  $("again").focus({ preventScroll: true });
+}
+function finish(title, win, detail = "") {
+  const seconds = Math.max(1, duration());
+  if (!game.untimed && win) {
+    const old = +read(recordKey());
+    if (!old || seconds < old) {
+      save(recordKey(), seconds);
+      $("best").textContent = "Best " + format(seconds);
+      detail += " Personal best!";
+    }
+  }
+  if (!game.untimed) $("time").textContent = format(seconds);
+  overlay.classList.add("end");
+  finished = true;
+  sound(win ? 880 : 130);
+  show(
+    title,
+    (game.untimed ? "" : format(seconds) + " ") + detail,
+    "Play again",
+  );
+}
+function toggle() {
+  if (finished) return;
+  if (!paused && started) elapsed += performance.now() - since;
+  paused = !paused;
+  since = performance.now();
+  setControl(pauseControl, paused ? "Resume" : "Pause");
+  if (paused) show("Paused", "Your board is waiting.", "Resume");
+  else {
+    overlay.hidden = true;
+    game.resume?.();
+  }
+}
+$("again").onclick = () => (paused ? toggle() : reset());
+$("restart").onclick = reset;
+pauseControl.onclick = toggle;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && started && !paused && !finished) toggle();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.code === "KeyP" && !e.repeat) toggle();
+});
+function bootClassic(cabinet) {
+  game = cabinet;
+  if (setting) {
+    const key = "buttcoin-" + machine.id + "-mode";
+    const i = +read(key);
+    if (setting.options[i]) setting.selectedIndex = i;
+    setting.onchange = () => {
+      save(key, settingIndex());
+      reset();
+    };
+  }
+  reset();
+  if (!game.untimed)
+    setInterval(() => {
+      if (started && !paused && !finished) clock();
+    }, 250);
+}

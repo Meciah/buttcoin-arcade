@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Butt Solitaire | Buttcoin Arcade</title>
+    <link rel="icon" href="assets/img/favicon.png" />
+    <link rel="stylesheet" href="css/arcade.css?v=4" />
+    <link rel="stylesheet" href="css/classics.css" />
+  </head>
+  <body>
+    <main id="solitaire" class="machine classic">
+      <div class="toolbar">
+        <a href="index.html#classics" aria-label="Back to Classics"
+          ><svg viewBox="0 0 24 24"><path d="M10 5l-7 7 7 7M3 12h18" /></svg
+          ><span>Classics</span></a
+        >
+        <h1>Butt Solitaire</h1>
+        <button id="pauseBtn">Pause</button
+        ><button id="restart">New game</button
+        ><button id="muteBtn">Sound on</button
+        ><button id="full">Full screen</button
+        ><button id="help">How to play</button>
+      </div>
+      <section class="table">
+        <div class="rail">
+          <div class="controls">
+            <select id="setting" aria-label="Game mode">
+              <option value="0">Draw one</option>
+              <option value="1">Draw three</option>
+            </select>
+            <div id="actions"></div>
+          </div>
+          <div class="readouts">
+            <span id="metric"></span><span id="time"></span
+            ><span id="best"></span>
+          </div>
+        </div>
+        <div class="viewport"><div id="board" aria-label="Klondike"></div></div>
+        <div id="status" role="status"></div>
+        <div class="curtain" hidden>
+          <img width="64" src="assets/img/logo-circle.png" alt="" />
+          <h2 id="result"></h2>
+          <p id="detail"></p>
+          <button id="again">Play again</button>
+        </div>
+      </section>
+      <dialog>
+        <h2>Butt Solitaire</h2>
+        <p>
+          Tap a face-up card, then its destination, or drag the card. Build
+          columns downward in alternating colors. Only kings can start empty
+          columns. Fill the suit spaces from ace to king. Tap the deck to deal
+          or recycle.
+        </p>
+        <p>Press P or use Pause to take a break.</p>
+        <form method="dialog"><button>Back to game</button></form>
+      </dialog>
+    </main>
+    <script src="js/controls.js?v=3"></script>
+    <script src="js/classic.js"></script>
+    <script src="js/solitaire.js"></script>
+  </body>
+</html>

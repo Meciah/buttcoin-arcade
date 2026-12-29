@@ -7,6 +7,10 @@ function paint(canvas) {
   const c = canvas.getContext("2d"),
     id = canvas.dataset.art;
   const [sky, horizon, light] = {
+    solitaire: ["#07393a", "#18a272", "#65eab3"],
+    minesweeper: ["#492334", "#f77553", "#ffa298"],
+    mahjong: ["#11224f", "#347ccb", "#88cfff"],
+    checkers: ["#3e1831", "#e69233", "#f7ca6b"],
     flappy: ["#442275", "#ff6843", "#ffbd46"],
     pinball: ["#061d25", "#16846c", "#ffd784"],
     breaker: ["#10295e", "#158cb5", "#60ffe5"],
@@ -55,6 +59,93 @@ function paint(canvas) {
     box(i * 10, 320 - h, 12, h, "#201438");
     for (let j = 0; j < h - 7; j += 12)
       box(i * 10 + 2, 325 - h + j, 4, 4, light);
+  }
+
+  function glyph(text, x, y, size, color) {
+    c.textAlign = "center";
+    c.font = "bold " + size + "px Georgia,serif";
+    c.fillStyle = color;
+    c.fillText(text, x, y);
+  }
+  function ivory(x, y, w, h) {
+    c.beginPath();
+    c.roundRect(x, y + 8, w, h, 10);
+    c.fillStyle = "#211126";
+    c.fill();
+    c.beginPath();
+    c.roundRect(x, y, w, h, 10);
+    c.fillStyle = "#fff2cf";
+    c.fill();
+  }
+  if (id === "solitaire") {
+    for (let i = -1; i <= 1; i++) {
+      c.save();
+      c.translate(180, 259);
+      c.rotate(0.39 * i);
+      ivory(-69, -208, 138, 201);
+      glyph("A", -44, -162, 42, i === 1 ? "#cb2940" : "#17162a");
+      glyph(i === 1 ? "♥" : "♠", 0, -72, 90, i === 1 ? "#cb2940" : "#17162a");
+      c.restore();
+    }
+    coin(115, 213, 49);
+  }
+  if (id === "minesweeper") {
+    for (let j = 0; j < 3; j++)
+      for (let i = 0; i < 4; i++) {
+        const x = 26 + i * 77,
+          y = 50 + j * 77;
+        box(x, y, 77, 77, "#444259");
+        box(x, y, 72, 72, "#fff");
+        box(x + 7, y + 7, 65, 65, "#c8c9d0");
+      }
+    glyph("1", 63, 184, 56, "#1e44bb");
+    glyph("2", 295, 258, 56, "#058352");
+    glyph("⚑", 295, 110, 59, "#c51c30");
+    for (let i = 0; i < 10; i++)
+      line(
+        176,
+        161,
+        176 + 88 * Math.sin(i * 0.628),
+        161 + 88 * Math.cos(i * 0.628),
+        14,
+        "#191425",
+      );
+    circle(176, 161, 68, "#191425");
+    coin(176, 161, 54);
+  }
+  if (id === "mahjong") {
+    for (let i of [-1, 1]) {
+      c.save();
+      c.translate(180 + i * 67, 166);
+      c.rotate(i * 0.18);
+      ivory(-65, -99, 130, 188);
+      box(-54, -86, 108, 161, "#f3d69b");
+      for (let y of [-50, 0, 50])
+        for (let x of [-28, 28]) {
+          if (i < 0) coin(x, y, 19);
+          else {
+            circle(x, y, 19, "#116756");
+            circle(x, y, 12, "#faf4d9");
+            circle(x, y, 6, "#de482e");
+          }
+        }
+      c.restore();
+    }
+  }
+  if (id === "checkers") {
+    c.save();
+    c.translate(180, 165);
+    c.rotate(-0.18);
+    for (let i = -2; i < 2; i++)
+      for (let j = -2; j < 2; j++)
+        box(i * 72, j * 63, 73, 64, (i + j) % 2 ? "#743322" : "#efba76");
+    c.restore();
+    c.save();
+    c.filter = "grayscale(1)";
+    coin(244, 115, 58);
+    c.restore();
+    coin(123, 197, 69);
+    glyph("♛", 121, 154, 78, "#ffda49");
   }
   if (id === "flappy") {
     circle(180, 165, 101, "#ffcf57");
@@ -157,3 +248,21 @@ document.querySelectorAll("[data-art]").forEach(paint);
 Promise.allSettled([logo.decode(), bird.decode()]).then(() =>
   document.querySelectorAll("[data-art]").forEach(paint),
 );
+function filterShelves() {
+  const active = ["#classics", "#arcade"].includes(location.hash)
+    ? location.hash
+    : "#games";
+  document.querySelectorAll(".filters a").forEach((a) => {
+    if (a.hash === active) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  document
+    .querySelectorAll("[data-category]")
+    .forEach(
+      (row) =>
+        (row.hidden =
+          active !== "#games" && active !== "#" + row.dataset.category),
+    );
+}
+addEventListener("hashchange", filterShelves);
+filterShelves();
