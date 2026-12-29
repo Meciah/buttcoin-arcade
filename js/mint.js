@@ -347,7 +347,9 @@ function drawMint(fraction) {
     !balls.length
       ? charging
         ? "RELEASE TO LAUNCH"
-        : "Hold Space or touch the table to launch"
+        : touchControls.matches
+          ? "Hold the table and release to launch"
+          : "Hold Space and release to launch"
       : completed === 1
         ? "Shoot VAULT for 1,500"
         : completed === 2

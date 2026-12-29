@@ -8,6 +8,12 @@ const flag = action("⚑ Flag", () => {
   flagging = !flagging;
   draw();
 });
+flag.className = "touchOnly";
+// Never leave the board in flag mode after its touch toggle disappears.
+touchControls.addEventListener("change", () => {
+  flagging = false;
+  draw();
+});
 const face = action("", () => requestReset());
 face.setAttribute("aria-label", "New game");
 face.className = "face";
@@ -106,8 +112,10 @@ function draw() {
     flagging
       ? "Flag mode • Tap a square to mark it. Tap Flag again to uncover."
       : started
-        ? "Tap a number to clear its neighbors when the flags match."
-        : "Pick any square to start. Your first move is safe.",
+        ? "Select a number to clear its neighbors when the flags match."
+        : touchControls.matches
+          ? "Pick any square to start. Your first move is safe."
+          : "First move is safe. Right-click or press F to flag a square.",
   );
 }
 function uncover(i, mark) {
@@ -157,6 +165,19 @@ function uncover(i, mark) {
   }
   draw();
 }
+board.onkeydown = (e) => {
+  if (
+    e.code === "KeyF" &&
+    !e.repeat &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    e.target.dataset.i != null
+  ) {
+    e.preventDefault();
+    uncover(+e.target.dataset.i, true);
+  }
+};
 board.onclick = (e) => {
   if (e.target.dataset.i != null) uncover(+e.target.dataset.i, flagging);
 };
@@ -164,4 +185,4 @@ board.oncontextmenu = (e) => {
   e.preventDefault();
   if (e.target.dataset.i != null) uncover(+e.target.dataset.i, true);
 };
-bootClassic({ reset: resetMines,hasProgress:()=>flags>0 });
+bootClassic({ reset: resetMines, hasProgress: () => flags > 0 });

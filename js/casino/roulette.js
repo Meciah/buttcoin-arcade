@@ -144,7 +144,7 @@ function render() {
         resultText(round),
       !!round.paid,
     );
-  else message("Select a chip and tap a bet.");
+  else message("Choose a chip, then place your bet.");
 }
 async function spin(next) {
   message("No more bets…");

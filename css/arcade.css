@@ -191,7 +191,7 @@ dialog input {
 .wing {
   display: none;
 }
-@media (pointer: coarse), (orientation: portrait) {
+@media (pointer: coarse) {
   .pad {
     display: grid;
   }
@@ -312,7 +312,6 @@ dialog input {
     inset: auto 2% 5% 64px;
     width: auto;
     max-width: none;
-    display: flex;
     justify-content: space-between;
     pointer-events: none;
     padding: 0;
@@ -341,6 +340,9 @@ dialog input {
   }
 }
 @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  #pinball .pad {
+    display: flex;
+  }
   #pinball .wing {
     padding-bottom: 65px;
   }
@@ -600,6 +602,8 @@ dialog input {
   .machine[id].classic .toolbar h1 {
     display: block;
   }
+}
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
   .machine .screen:has(.pad) > :is(.cabinetPrompt, .resultActions) {
     left: calc(50% - 38px);
   }
@@ -718,4 +722,110 @@ dialog input {
   font:
     700 26px Archivo,
     sans-serif;
+}
+
+/* Input controls follow the primary pointer, independent of the window shape. */
+.machine .touchOnly {
+  display: none;
+}
+@media (pointer: coarse) {
+  .machine .desktopOnly {
+    display: none;
+  }
+  .machine span.touchOnly {
+    display: inline;
+  }
+  .machine button.touchOnly {
+    display: flex;
+  }
+}
+@media (pointer: fine) {
+  .machine[id] .toolbar {
+    justify-content: flex-start;
+    padding-inline: clamp(10px, 1.5vw, 32px);
+    gap: clamp(5px, 0.6vw, 14px);
+  }
+  .machine[id] .toolbar h1 {
+    margin: 0 auto 0 10px;
+    white-space: nowrap;
+  }
+  .machine[id] .toolbar :is(a, button) {
+    border: 0;
+    box-shadow: none;
+    border-radius: 4px;
+    font:
+      700 16px/1.2 Archivo,
+      sans-serif;
+    padding-inline: 10px;
+    background: transparent;
+    color: #1a1a1a;
+  }
+  .machine[id] .toolbar a {
+    color: #9c2d21;
+  }
+  .machine[id] .toolbar #winsBtn {
+    color: #962b1f;
+    background: transparent;
+  }
+  .machine[id] .toolbar :is(a, button, #winsBtn):is(:hover, :focus-visible) {
+    color: #1a1a1a;
+    background: #ffbf72;
+  }
+  .machine[id] .toolbar svg {
+    width: 19px;
+    height: 19px;
+  }
+  .machine[id] .toolbar #muteBtn {
+    margin-left: 4px;
+  }
+  .machine[id] .toolbar button span,
+  .machine[id] .toolbar a span {
+    display: inline;
+  }
+  #pinball .keyGuide {
+    font:
+      500 clamp(15px, 1.2vw, 22px)/1.6 Archivo,
+      sans-serif;
+    color: #ffecbf;
+    padding: 12px 4px 0;
+    border-top: 1px solid #8bffdb66;
+  }
+}
+@media (pointer: fine) and (max-width: 1099px) {
+  .machine[id] .toolbar :is(a, button) {
+    padding-inline: 6px;
+    font-size: 15px;
+  }
+  .machine[id] .toolbar h1 {
+    font-size: 20px;
+  }
+}
+@media (pointer: fine) and (max-width: 959px) {
+  .machine[id] .toolbar :is(a, button) span {
+    display: none;
+  }
+  .machine[id] .toolbar #muteBtn {
+    margin: 0;
+  }
+}
+@media (pointer: fine) and (max-width: 520px) {
+  .machine[id] .toolbar h1 {
+    display: none;
+  }
+  .machine[id] .toolbar {
+    justify-content: space-between;
+    padding-inline: 3px;
+    gap: 2px;
+  }
+}
+@media (pointer: fine) and (orientation: landscape) and (max-height: 540px) {
+  .machine[id]:not(.classic, .casino) .toolbar {
+    justify-content: safe center;
+    gap: 3px;
+    padding: 0;
+  }
+  .machine[id]:not(.classic, .casino) .toolbar span,
+  #pinball .keyGuide {
+    display: none;
+  }
 }

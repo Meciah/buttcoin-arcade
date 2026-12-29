@@ -547,7 +547,9 @@
     if (state.mode === "play" || state.mode === "dead") drawHud();
 
     if (state.mode === "ready") {
-      panel("FLAPPY BUTT", ["Tap or Space to flap"]);
+      panel("FLAPPY BUTT", [
+        touchControls.matches ? "Tap to flap" : "Click or press Space to flap",
+      ]);
     } else if (state.mode === "dead") {
       const rank = window.ButtBoard
         ? window.ButtBoard.rankFor(window.ButtBoard.getId())
@@ -556,10 +558,12 @@
         "Score " + state.score,
         "Best " + state.best,
         rank ? "Rank #" + rank : medal(state.score),
-        "Tap or Space to retry",
+        touchControls.matches
+          ? "Tap to retry"
+          : "Click or press Space to retry",
       ]);
     } else if (state.paused) {
-      panel("PAUSED", ["Tap Resume or press P", "to get back in the air"]);
+      panel("PAUSED", ["Choose Resume or press P", "to get back in the air"]);
     }
   }
 

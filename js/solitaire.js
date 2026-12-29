@@ -210,8 +210,8 @@ function draw() {
   metric(steps + " moves • " + stock.length + " left");
   statusLine(
     selected
-      ? "Tap a highlighted destination. Tap the card again to send it home."
-      : "Tap or drag cards. Build down in alternating colors.",
+      ? "Choose a highlighted destination. Select the card again to send it home."
+      : "Select or drag cards. Build down in alternating colors.",
   );
 }
 function cancelDrag() {

@@ -1634,3 +1634,11 @@ body:has(.casino) {
     --cardW: min(14dvh, 122px);
   }
 }
+@media (pointer: fine) and (min-width: 901px) and (min-height: 541px) {
+  #roulette {
+    --cell: clamp(29px, calc((100dvh - 305px) / 11), 62px);
+  }
+  #roulette .layout button {
+    min-height: var(--cell);
+  }
+}

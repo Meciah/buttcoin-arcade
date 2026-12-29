@@ -407,8 +407,10 @@ function boot(cabinet) {
           ? boardResult?.rank
             ? (boardResult.live ? "Best rank #" : "Saved rank #") +
               boardResult.rank +
-              " · Space to retry"
-            : "Tap or press Space to play again"
+              (touchControls.matches ? " · Tap to retry" : " · Space to retry")
+            : touchControls.matches
+              ? "Tap to play again"
+              : "Click or press Space to replay"
           : "Your game is paused",
         270,
         gold,

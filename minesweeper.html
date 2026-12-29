@@ -8,7 +8,7 @@
     />
     <title>Butt Minesweeper | Buttcoin Arcade</title>
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css?v=21" />
+    <link rel="stylesheet" href="css/arcade.css?v=22" />
     <link rel="stylesheet" href="css/classics.css?v=20" />
   </head>
   <body>
@@ -57,9 +57,12 @@
         <h2>Butt Minesweeper</h2>
         <p>
           Open every safe square. Numbers count mines in the eight surrounding
-          squares. Right-click or switch to Flag to mark a mine. Tap an open
-          number to clear its neighbors when the flags match. Drag to scroll
-          larger boards.
+          squares.
+          <span class="desktopOnly"
+            >Right-click a square or focus it and press F to flag it.</span
+          >
+          <span class="touchOnly">Switch to Flag to mark a mine.</span>
+          Select an open number to clear its neighbors when the flags match.
         </p>
         <p>Press P or use Pause to take a break.</p>
         <label
@@ -74,13 +77,13 @@
       </dialog>
     </main>
     <script src="js/storage.js"></script>
-    <script src="js/controls.js?v=21"></script>
+    <script src="js/controls.js?v=22"></script>
     <script src="js/filter.js"></script>
     <script src="js/player.js?v=2"></script>
     <script src="js/broker.js"></script>
     <script src="js/rankings.js?v=3"></script>
     <script src="js/leaderboard.js?v=23"></script>
     <script src="js/classic.js?v=23"></script>
-    <script src="js/minesweeper.js?v=20"></script>
+    <script src="js/minesweeper.js?v=21"></script>
   </body>
 </html>

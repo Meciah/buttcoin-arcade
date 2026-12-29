@@ -1,4 +1,5 @@
 const machine = document.querySelector(".machine");
+const touchControls = matchMedia("(pointer: coarse)");
 const fullButton = document.querySelector("#full");
 function syncFull() {
   setControl(
@@ -120,6 +121,7 @@ function fitCabinet(resize) {
     last = world;
   }
   fit();
+  touchControls.addEventListener("change", fit);
   new ResizeObserver(fit).observe(frame);
   window.addEventListener("resize", fit);
 }

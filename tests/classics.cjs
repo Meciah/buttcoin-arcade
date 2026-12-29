@@ -34,6 +34,7 @@ function test(id, checks) {
     clearTimeout() {},
     setTimeout() {},
     matchMedia: () => ({ matches: true }),
+    touchControls: { matches: false, addEventListener() {} },
     level: 0,
     started: false,
     finished: false,

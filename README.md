@@ -30,14 +30,14 @@ The homepage links to standalone game pages. The three new cabinets share contro
 
 Run `node tests/arcade.cjs` to check Flappy Butt scoring and collisions, pinball launches, ball saves, ramp shots, multiball and multipliers, brick chains and power-ups, and Invaders armor and lasers.
 
-The game toolbar includes pause, restart, sound, fullscreen and instructions. On phones use the question mark for instructions and the Flappy Butt board name. Playfields adapt to the viewport. Pinball preserves its table geometry on rotation.
+The game toolbar includes pause, restart, sound, fullscreen and instructions. With a mouse or trackpad, use the keyboard or click the playfield. On devices with touch as the primary input, the arcade pads appear automatically. Use the question mark for instructions and your public nickname. Playfields adapt to the viewport. Pinball preserves its table geometry on rotation.
 
 ## Classics
 
 Use the All games, Arcade, Classics and Casino filters on the homepage. Classics share the game toolbar, sound preference and local timers. Personal best times are separate for each game mode. No server, sign-in or wallet is required.
 
 - Solitaire supports draw one and draw three, tap or drag, undo and automatic completion once the tableau is fully visible and the draw and waste piles are empty.
-- Minesweeper has three board sizes. Flag with a right-click or the Flag button. Use the zoom controls and scroll on large boards.
+- Minesweeper has three board sizes. Flag with a right-click, F on a focused square or the Flag button on touchscreens. Use the zoom controls and scroll on large boards.
 - Mahjong deals 144 tiles in a turtle layout. In portrait mode the layout turns so free ends face up and down. A shuffle may rearrange the surviving tiles if their current positions cannot be paired.
 - Checkers follows American movement and capture rules. Choose Easy, Medium, Hard or Two players on the same device.
 
@@ -92,4 +92,4 @@ The lobby and control strip use Buttcoin World's paper, red and orange palette. 
 
 The Arcade and Casino games can run with browser storage blocked. The shared storage helper tries persistent storage, then tab storage, then page memory. Temporary chips may disappear on navigation or reload. Classics always start fresh.
 
-For optional browser checks, serve the site on port 3000 and use a Python environment with Playwright and its browsers installed. Run `python tests/site.py chromium firefox webkit`. Set `CHROMIUM_PATH` if using a system Chromium. These tests block outside requests and exercise all twelve game pages, navigation, restart confirmation, keyboard play and temporary chips.
+For optional browser checks, serve the site on port 3000 and use a Python environment with Playwright and its browsers installed. Run `python tests/site.py chromium firefox webkit`. To check desktop and touch layouts across screen sizes, run `python tests/desktop.py chromium firefox webkit`. Set `CHROMIUM_PATH` if using a system Chromium. These tests block outside requests and exercise all twelve game pages, navigation, restart confirmation, keyboard play and temporary chips.

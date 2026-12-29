@@ -8,7 +8,7 @@
     />
     <title>Butt Pinball | Buttcoin Arcade</title>
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css?v=21" />
+    <link rel="stylesheet" href="css/arcade.css?v=22" />
   </head>
   <body>
     <main class="machine" id="pinball">
@@ -37,6 +37,9 @@
         <p>Start multiball</p>
         <h2>Mint + Vault</h2>
         <p>1,500 point jackpot</p>
+        <div class="desktopOnly keyGuide">
+          A / D or arrow keys · Flippers<br />Space · Both flippers
+        </div>
       </div>
       <div class="toolbar">
         <a
@@ -55,9 +58,16 @@
       <dialog>
         <h2>Butt Pinball</h2>
         <p>
-          Hold Launch or Space and release to shoot. Use the arrow keys, A and
-          D, or tap either half of the table to flip. Space fires both flippers
-          during play. The first four seconds include a ball save.
+          <span class="touchOnly"
+            >Hold the table and release to launch. Tap either side to
+            flip.</span
+          >
+          <span class="desktopOnly"
+            >Hold Space or the mouse button and release to launch. Click either
+            side, or use A and D or the arrow keys to flip. Space fires both
+            flippers during play.</span
+          >
+          The first four seconds include a ball save.
         </p>
         <p>
           Light B U T T to release three balls. Hit all six bumpers to increase
@@ -80,15 +90,15 @@
       </dialog>
     </main>
     <script src="js/storage.js"></script>
-    <script src="js/controls.js?v=21"></script>
+    <script src="js/controls.js?v=22"></script>
     <script src="js/filter.js"></script>
     <script src="js/player.js?v=2"></script>
     <script src="js/broker.js"></script>
     <script src="js/rankings.js?v=3"></script>
     <script src="js/leaderboard.js?v=23"></script>
 
-    <script src="js/engine.js?v=22"></script>
-    <script src="js/mint.js"></script>
+    <script src="js/engine.js?v=23"></script>
+    <script src="js/mint.js?v=2"></script>
     <script src="js/pinball.js?v=3"></script>
   </body>
 </html>

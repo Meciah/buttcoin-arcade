@@ -69,7 +69,7 @@ function render() {
           resultText(r),
         r.paid > r.bet,
       );
-    else message("Tap chips to place your bet.");
+    else message("Select chips to place your bet.");
     panel.innerHTML =
       chips(null, true) +
       '<div class="actions">' +

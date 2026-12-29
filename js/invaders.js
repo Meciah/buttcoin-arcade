@@ -255,7 +255,14 @@ function draw() {
     );
   token(ship, 573, 14);
   if (!started)
-    banner("BUTT INVADERS", "Hold Fire or Space to shoot", 363, "#d4baff");
+    banner(
+      "BUTT INVADERS",
+      touchControls.matches
+        ? "Drag to move and fire"
+        : "Arrow keys to move • Space to fire",
+      363,
+      "#d4baff",
+    );
   label(
     twin > 0
       ? "TWIN LASERS   " + Math.ceil(twin) + "s"

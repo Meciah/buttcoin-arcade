@@ -175,7 +175,9 @@ function draw() {
     token(paddle, 564, 10);
     banner(
       level === 1 ? "BUTT BREAKER" : "LEVEL " + level,
-      "Tap or press Space to serve",
+      touchControls.matches
+        ? "Tap to serve • Drag to move"
+        : "Click or press Space to serve",
       393,
       aqua,
     );
