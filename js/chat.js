@@ -34,13 +34,6 @@
     errorEl.textContent = text || "";
   }
 
-  function cleanName(raw) {
-    const fallback = "BUTTCOINER";
-    const value = String(raw || "").trim().slice(0, 16) || fallback;
-    const result = window.ButtFilter.check(value, { max: 16 });
-    return result.ok ? result.value : fallback;
-  }
-
   function addMessage({ name, text, self = false, system = false, at = Date.now() }) {
     const row = document.createElement("article");
     row.className = `chat-msg${self ? " self" : ""}${system ? " system" : ""}`;
@@ -71,17 +64,17 @@
   function handlePayload(raw) {
     let data;
     try { data = JSON.parse(raw); } catch { return; }
-    if (!data || data.id === clientId) return;
+    if (!data || !ArcadePlayer.validId(data.id) || data.id === clientId) return;
     if (data.mid) {
       if (seen.has(data.mid)) return;
       seen.add(data.mid);
     }
     if (data.type === "join") {
-      addMessage({ system: true, text: `${cleanName(data.name)} joined the lobby` });
+      addMessage({ system: true, text: `${ArcadePlayer.display(data.name, data.id)} joined the lobby` });
       return;
     }
     if (data.type !== "chat") return;
-    const nameCheck = window.ButtFilter.check(cleanName(data.name), { max: 16 });
+    const nameCheck = window.ButtFilter.check(ArcadePlayer.display(data.name, data.id), { max: 16 });
     const textCheck = window.ButtFilter.check(data.text, { max: 180 });
     if (!nameCheck.ok || !textCheck.ok) return;
     addMessage({ name: nameCheck.value, text: textCheck.value, at: data.at || Date.now() });

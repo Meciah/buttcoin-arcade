@@ -793,3 +793,58 @@ input {
     margin: 8px 0;
   }
 }
+
+.ticker {
+  display: flex;
+  background: var(--dark);
+  color: #ffbd63;
+  border-bottom: 3px solid var(--red);
+}
+.ticker button {
+  order: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  min-height: 44px;
+  border: none;
+  border-left: 1px solid #fff5;
+  background: inherit;
+  color: var(--paper);
+  font: bold 18px sans-serif;
+  cursor: pointer;
+}
+.ticker button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -4px;
+}
+.ticker-window {
+  overflow: hidden;
+  flex: 1;
+  align-content: center;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  font:
+    13px/1.6 Pixel,
+    monospace;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: roll-banner 48s linear infinite;
+}
+.ticker-track span {
+  min-width: 100vw;
+  word-spacing: 0.22em;
+  padding-left: 1.5em;
+}
+@keyframes roll-banner {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 540px) {
+  .ticker-track {
+    font-size: 11px;
+  }
+}

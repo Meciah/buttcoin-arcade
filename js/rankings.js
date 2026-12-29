@@ -5,26 +5,18 @@ const Rankings = (() => {
     ["pinball", "Butt Pinball", "points"],
     ["breaker", "Butt Breaker", "points"],
     ["invaders", "Butt Invaders", "points"],
-    ["solitaire", "Butt Solitaire", "time", ["Draw one", "Draw three"]],
-    [
-      "minesweeper",
-      "Butt Minesweeper",
-      "time",
-      ["Beginner", "Intermediate", "Expert"],
-    ],
+    ["solitaire", "Butt Solitaire", "time", 2],
+    ["minesweeper", "Butt Minesweeper", "time", 3],
     ["mahjong", "Butt Mahjong", "time"],
-    ["checkers", "Butt Checkers", "turns", ["Easy", "Medium", "Hard"]],
+    ["checkers", "Butt Checkers", "turns", 3],
   ];
-  const boards = games.flatMap(([game, title, type, modes]) =>
-    (modes || [""]).map((mode, i) => ({
-      game,
-      type,
-      title,
-      slug: mode ? game + "-" + i : game,
-      label: title + (mode ? " · " + mode : ""),
-      url: game + ".html" + (mode ? "?mode=" + i : ""),
-    })),
-  );
+  const boards = games.map(([slug, title, type, oldModes = 0]) => ({
+    slug,
+    title,
+    type,
+    legacy: Array.from({ length: oldModes }, (_, i) => slug + "-" + i),
+    url: slug + ".html" + (slug === "checkers" ? "?ranked" : ""),
+  }));
   function read(key) {
     try {
       const rows = JSON.parse(ArcadeStore.getItem(key));
@@ -59,7 +51,7 @@ const Rankings = (() => {
           id: player.id,
           score: r.score,
           at: r.at,
-          name: player.clean(r.name) || player.alias(player.id),
+          name: player.display(r.name, player.id),
         }))
         .sort(compare)
         .slice(0, 10);
@@ -93,7 +85,7 @@ const Rankings = (() => {
         row.at <= 0
       )
         return false;
-      const name = player.clean(row.name) || player.alias(id);
+      const name = player.display(row.name, id);
       const next = { game: slug, id, name, score: row.score, at: row.at };
       const old = community.get(id);
       if (old && compare(next, old) > 0) return false;
@@ -101,6 +93,34 @@ const Rankings = (() => {
       return true;
     }
     for (const row of read(cacheKey)) receive(row, row?.id);
+    // Merge the former mode boards once, leaving their source data intact.
+    const migrated = localKey + "-merged";
+    if (board.legacy.length && !ArcadeStore.getItem(migrated)) {
+      const rows = local();
+      for (const old of board.legacy) {
+        for (const row of read("buttcoin-arcade-" + old)) {
+          if (valid(row?.score) && Number.isSafeInteger(row.at))
+            rows.push({
+              id: player.id,
+              name: player.display(row.name, player.id),
+              score: row.score,
+              at: row.at,
+            });
+        }
+        for (const row of read("buttcoin-arcade-board-" + old)) {
+          if (row?.game === old) receive({ ...row, game: slug }, row.id);
+        }
+      }
+      ArcadeStore.setItem(
+        localKey,
+        JSON.stringify(rows.sort(compare).slice(0, 10)),
+      );
+      ArcadeStore.setItem(
+        cacheKey,
+        JSON.stringify([...community.values()].sort(compare).slice(0, 20)),
+      );
+      ArcadeStore.setItem(migrated, "1");
+    }
     function sync() {
       const score = personalBest();
       if (!score) return;

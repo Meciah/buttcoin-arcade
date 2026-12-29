@@ -12,7 +12,7 @@
       content="Community Arcade and Classic leaderboards for the Buttcoin Arcade."
     />
     <link rel="icon" type="image/png" href="assets/img/favicon.png?v=8" />
-    <link rel="stylesheet" href="css/world.css?v=2" />
+    <link rel="stylesheet" href="css/world.css?v=3" />
   </head>
   <body class="board-page">
     <header class="mast">
@@ -38,7 +38,7 @@
       <section class="board-intro">
         <span class="pixel">★ HIGH SCORES ★</span>
         <h1>Leader<span class="red">board</span></h1>
-        <label for="ranking" class="mono">Game &amp; mode</label>
+        <label for="ranking" class="mono">Choose a game</label>
         <select id="ranking"></select>
         <p id="criterion"></p>
         <div class="board-stats">
@@ -59,7 +59,7 @@
       <section class="board-panel">
         <div class="score-panel">
           <h3>COMMUNITY TOP 20</h3>
-          <p>One best result per player. Equal scores share a rank.</p>
+          <p>One best per player across all modes. Ties share a rank.</p>
           <p class="mono" data-board-status role="status">Connecting…</p>
           <ol class="score-list board-list" data-board="community"></ol>
         </div>
@@ -93,9 +93,9 @@
 
     <script src="js/storage.js"></script>
     <script src="js/filter.js"></script>
-    <script src="js/player.js"></script>
+    <script src="js/player.js?v=2"></script>
     <script src="js/broker.js"></script>
-    <script src="js/rankings.js"></script>
-    <script src="js/leaderboard.js?v=21"></script>
+    <script src="js/rankings.js?v=2"></script>
+    <script src="js/leaderboard.js?v=22"></script>
   </body>
 </html>

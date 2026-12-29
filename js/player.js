@@ -13,7 +13,7 @@ const ArcadePlayer = (() => {
       ).join("");
     ArcadeStore.setItem(idKey, id);
   }
-  const alias = (id) => "Peach-" + id.slice(-6).toUpperCase();
+  const alias = (id) => "buttcoiner-" + id.slice(-5).toLowerCase();
   function clean(raw) {
     if (
       typeof raw !== "string" ||
@@ -24,7 +24,12 @@ const ArcadePlayer = (() => {
     const result = ButtFilter.check(raw.replace(/\s+/g, " "), { max: 16 });
     return result.ok && !/^buttcoiner$/i.test(result.value) ? result.value : "";
   }
-  const name = () => clean(ArcadeStore.getItem(key)) || alias(id);
+  function display(raw, owner) {
+    const value = clean(raw);
+    const previous = "Peach-" + owner.slice(-6).toUpperCase();
+    return !value || value === previous ? alias(owner) : value;
+  }
+  const name = () => display(ArcadeStore.getItem(key), id);
   function save(value) {
     const next = clean(value);
     if (!next) return false;
@@ -71,5 +76,5 @@ const ArcadePlayer = (() => {
     if (field && document.activeElement !== field) field.value = name();
     window.dispatchEvent(new Event("playerchange"));
   });
-  return { id, validId, alias, name, clean, save };
+  return { id, validId, alias, name, clean, display, save };
 })();

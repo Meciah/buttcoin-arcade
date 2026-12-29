@@ -33,7 +33,15 @@ def check(engine):
     js = page.evaluate
     page.goto(ROOT)
     alias = page.input_value("#player")
-    assert alias.startswith("Peach-")
+    assert alias.startswith("buttcoiner-") and len(alias) == 16
+    page.click(".ticker button")
+    assert js("document.querySelector('.ticker-track').style.animationPlayState==='paused'")
+    page.emulate_media(reduced_motion="reduce")
+    page.reload()
+    assert page.input_value("#player")==alias
+    assert js("document.querySelector('.ticker-track').style.animationPlayState==='paused'")
+    js("""localStorage.setItem('buttcoin-arcade-solitaire-0',JSON.stringify([{name:"Gold",score:61,at:10}]));
+        localStorage.setItem('buttcoin-arcade-solitaire-1',JSON.stringify([{name:"Gold",score:59,at:20}]))""")
     page.fill("#player", "Buttcoiner")
     page.click(".player-strip button")
     assert js("ArcadePlayer.name()") == alias
@@ -49,7 +57,7 @@ def check(engine):
     assert js("sent.length===2 && sent[1].row.score===21000")
     page.goto(ROOT+"leaderboard.html#pinball")
     page.wait_for_function("window.subscription")
-    assert js("document.querySelector('#ranking').options.length") == 13
+    assert js("document.querySelector('#ranking').options.length") == 8
     assert page.inner_text("[data-board-best]") == "21,000"
     js("""() => {
       const send=(id,name,score,game='pinball')=>handlers.message(subscription.slice(0,-1)+id,
@@ -63,32 +71,38 @@ def check(engine):
     }""")
     page.wait_for_function("document.querySelectorAll('[data-board=community] li').length===3")
     assert page.locator("[data-board=community] .score-rank").all_text_contents() == ["#1","#2","#2"]
-    assert "Peach-123456" in page.inner_text("[data-board=community]")
+    assert "buttcoiner-23456" in page.inner_text("[data-board=community]")
     assert " · " in page.inner_text(".mine")
     page.fill("#player", "Gold")
     page.press("#player","Enter")
     assert js("sent.at(-1).row.name==='Gold' && sent.at(-1).row.score===21000")
-    page.select_option("#ranking","minesweeper-2")
-    page.wait_for_function("subscription.endsWith('minesweeper-2/+')")
+    page.select_option("#ranking","minesweeper")
+    page.wait_for_function("subscription.endsWith('minesweeper/+')")
     page.click("#play-ranked")
     page.wait_for_function("window.subscription")
+    page.select_option("#setting",index=2)
     assert js("settingIndex()===2")
     js("finish('Lost',false)")
     assert not js("sent.length")
     js("reset();elapsed=72000;finish('Won',true);reset();elapsed=52000;finish('Won',true)")
-    assert js("sent.at(-1).row.score===52 && sent.at(-1).row.game==='minesweeper-2'")
+    assert js("sent.at(-1).row.score===52 && sent.at(-1).row.game==='minesweeper'")
     page.select_option("#setting",index=0)
-    assert js("subscription.endsWith('minesweeper-0/+') && !ButtBoard.personalBest()")
+    assert js("subscription.endsWith('minesweeper/+') && ButtBoard.personalBest()===52")
     page.goto(ROOT+"checkers.html?mode=1")
     page.wait_for_function("window.subscription")
     jump = """position=Array(64).fill(0);position[42]=1;position[35]=position[21]=-1;
     play(legal(position,1)[0]);play(options[0])"""
     js(jump)
-    assert js("sent.length===1 && sent[0].row.game==='checkers-1' && sent[0].row.score===1")
+    assert js("sent.length===1 && sent[0].row.game==='checkers' && sent[0].row.score===1")
     page.select_option("#setting",index=3)
     js(jump)
     assert js("!subscription && sent.length===1")
-    page.goto(ROOT+"leaderboard.html")
+    page.goto(ROOT+"leaderboard.html#solitaire-1")
+    page.wait_for_function("window.subscription")
+    assert page.input_value("#ranking") == "solitaire"
+    assert js("ButtBoard.personalBest()===59")
+    page.reload()
+    assert page.locator("[data-board=local] li").count()==2
     boards = js("Rankings.boards")
     for board in boards:
         page.goto(ROOT+board["url"])

@@ -387,3 +387,23 @@ window.addEventListener("pageshow", () => {
     );
   } catch {}
 });
+
+// Duplicate the ribbon for a seamless loop, without repeating it to screen readers.
+const ribbon = document.querySelector(".ticker-track");
+const repeat = ribbon.firstElementChild.cloneNode(true);
+repeat.setAttribute("aria-hidden", "true");
+ribbon.append(repeat);
+const bannerButton = document.querySelector(".ticker button");
+function pauseBanner(paused) {
+  ribbon.style.animationPlayState = paused ? "paused" : "running";
+  bannerButton
+    .querySelector("path")
+    .setAttribute("d", paused ? "M6 3v18l15-9z" : "M5 4h5v16H5zM14 4h5v16h-5z");
+  bannerButton.title = paused ? "Play banner" : "Pause banner";
+  bannerButton.setAttribute("aria-label", bannerButton.title);
+}
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+pauseBanner(motion.matches);
+motion.addEventListener("change", () => pauseBanner(motion.matches));
+bannerButton.onclick = () =>
+  pauseBanner(ribbon.style.animationPlayState === "running");

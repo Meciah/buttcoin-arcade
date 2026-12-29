@@ -134,13 +134,21 @@
     rankFor: (id) => current?.rankFor(id) || 0,
     recordRun,
     selectMode: (id, index) =>
-      select(boards.find((b) => b.slug === id + "-" + index || b.slug === id)),
+      select(
+        id === "checkers" && index === 3
+          ? null
+          : boards.find((b) => b.slug === id),
+      ),
   };
   if (picker) {
-    for (const b of boards) picker.add(new Option(b.label, b.slug));
+    for (const b of boards) picker.add(new Option(b.title, b.slug));
     const fromHash = () =>
       select(
-        boards.find((b) => b.slug === location.hash.slice(1)) || boards[0],
+        boards.find(
+          (b) =>
+            b.slug === location.hash.slice(1) ||
+            b.legacy.includes(location.hash.slice(1)),
+        ) || boards[0],
       );
     picker.onchange = () => {
       location.hash = picker.value;

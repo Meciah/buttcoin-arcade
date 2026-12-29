@@ -177,12 +177,15 @@ function bootClassic(cabinet) {
   game = cabinet;
   if (setting) {
     const key = "buttcoin-" + machine.id + "-mode";
-    const requested = new URLSearchParams(location.search).get("mode");
+    const params = new URLSearchParams(location.search);
+    const requested = params.get("mode");
     const i =
       /^[0-2]$/.test(requested) && setting.options[requested]
         ? +requested
         : +read(key);
-    if (setting.options[i]) setting.selectedIndex = i;
+    if (setting.options[i])
+      setting.selectedIndex =
+        machine.id === "checkers" && i === 3 && params.has("ranked") ? 0 : i;
     let current = settingIndex();
     setting.onchange = () => {
       const next = settingIndex();
