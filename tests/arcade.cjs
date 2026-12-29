@@ -5,6 +5,7 @@ const vm = require("node:vm"),
 function test(id, checks) {
   const node = { addEventListener() {} };
   const sandbox = {
+    cabinetPrompt() {},
     setControl(button, text) {
       button.textContent = text;
     },
@@ -21,7 +22,7 @@ function test(id, checks) {
       addEventListener() {},
     },
     window: node,
-    localStorage: { getItem() {}, setItem() {} },
+    ArcadeStore: { getItem() {}, setItem() {} },
     Image: class {},
     performance,
     requestAnimationFrame() {},
@@ -30,7 +31,7 @@ function test(id, checks) {
   vm.createContext(sandbox);
   if (id === "flappy") {
     node.height = 640;
-    sandbox.localStorage.getItem = (key) =>
+    sandbox.ArcadeStore.getItem = (key) =>
       key.endsWith("-mute") ? "1" : null;
     // Exercise the closure in the test VM without publishing hooks in the game.
     const source = fs.readFileSync("js/flappy.js", "utf8");

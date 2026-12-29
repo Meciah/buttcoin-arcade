@@ -182,9 +182,9 @@ const mute = document.querySelector("#muteBtn"),
   pause = document.querySelector("#pauseBtn");
 const bestKey = "buttcoin-arcade-best-" + machine.id,
   muteKey = "buttcoin-arcade-mute";
-let muted = localStorage.getItem(muteKey) === "1",
+let muted = ArcadeStore.getItem(muteKey) === "1",
   audio,
-  best = Number(localStorage.getItem(bestKey)) || 0;
+  best = Number(ArcadeStore.getItem(bestKey)) || 0;
 function unlock() {
   if (!muted && window.AudioContext) {
     audio ??= new AudioContext();
@@ -209,17 +209,24 @@ function syncSound() {
 syncSound();
 mute.onclick = () => {
   muted = !muted;
-  localStorage.setItem(muteKey, +muted);
+  ArcadeStore.setItem(muteKey, +muted);
   syncSound();
   unlock();
   tone(440);
 };
-let score, lives, level, mode, game;
+let score,
+  lives,
+  level,
+  mode,
+  game,
+  inProgress = false;
+let wakeFrame = () => {};
+
 function award(n) {
   score += n;
   if (score > best) {
     best = score;
-    localStorage.setItem(bestKey, best);
+    ArcadeStore.setItem(bestKey, best);
   }
 }
 function lose() {
@@ -229,6 +236,10 @@ function lose() {
 const held = new Map(),
   down = (k) => [...held.values()].includes(k);
 function restartGame() {
+  inProgress = false;
+  cabinetPrompt();
+  wakeFrame();
+
   particles = [];
   held.clear();
   score = 0;
@@ -238,13 +249,16 @@ function restartGame() {
   setControl(pause, "Pause");
   game.reset();
 }
-document.querySelector("#restart").onclick = restartGame;
+document.querySelector("#restart").onclick = () =>
+  confirmRestart(inProgress && mode !== "over", restartGame);
 function togglePause() {
   if (mode === "over") return;
   held.clear();
   game.pause?.();
   mode = mode === "play" ? "paused" : "play";
   setControl(pause, mode === "paused" ? "Resume" : "Pause");
+  cabinetPrompt(mode === "paused" ? "Resume" : "", togglePause);
+  wakeFrame();
 }
 pause.onclick = togglePause;
 window.addEventListener("blur", () => {
@@ -254,6 +268,7 @@ function press(id, key, x) {
   unlock();
   if (mode === "paused") return;
   if (mode === "over") restartGame();
+  if (key === "action" || machine.id === "invaders") inProgress = true;
   held.set(id, key);
   game.press?.(key, x);
 }
@@ -283,6 +298,25 @@ function pointer(e) {
   return ((e.clientX - b.left) * field) / b.width;
 }
 for (let el of [canvas, ...document.querySelectorAll("[data-key]")]) {
+  if (el !== canvas) {
+    // Focused controls must support holding a key as well as a pointer.
+    const id = "button-" + el.dataset.key;
+    el.onkeydown = (e) => {
+      if (e.code !== "Enter" && e.code !== "Space") return;
+      e.preventDefault();
+      if (!e.repeat) press(id, el.dataset.key);
+    };
+    el.onkeyup = (e) => {
+      if (e.code === "Enter" || e.code === "Space") held.delete(id);
+    };
+    el.onblur = () => held.delete(id);
+    el.onclick = (e) => {
+      if (e.detail === 0) {
+        press(id, el.dataset.key);
+        held.delete(id);
+      }
+    };
+  }
   el.oncontextmenu = (e) => e.preventDefault();
   el.onpointerdown = (e) => {
     e.preventDefault();
@@ -314,6 +348,15 @@ function boot(cabinet) {
   let last = performance.now(),
     debt = 0;
   let slowFrames = 0;
+  let sleeping = false;
+  wakeFrame = () => {
+    if (!sleeping) return;
+    sleeping = false;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  };
+  window.addEventListener("resize", wakeFrame);
+  document.addEventListener("fullscreenchange", wakeFrame);
   function frame(now) {
     // Catch up after slower frames, with a cap for backgrounded tabs.
     const dt = Math.max(
@@ -332,7 +375,7 @@ function boot(cabinet) {
       if (dt > 0.029) slowFrames++;
       else slowFrames = Math.max(0, slowFrames - 0.25);
       if (slowFrames >= 8) game.light = true;
-      if (game.light && game.lightFrame(debt * 120)) {
+      if (game.light && game.lightFrame(debt * 120) && mode === "play") {
         requestAnimationFrame(frame);
         return;
       }
@@ -358,10 +401,13 @@ function boot(cabinet) {
         mode === "over" ? "GAME OVER" : "PAUSED",
         mode === "over"
           ? "Tap or press Space to play again"
-          : "Press P or Resume",
-        302,
+          : "Your game is paused",
+        270,
         gold,
       );
+      if (mode === "over") cabinetPrompt("Play again", restartGame);
+      sleeping = true;
+      return;
     }
     requestAnimationFrame(frame);
   }

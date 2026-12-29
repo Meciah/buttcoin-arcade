@@ -30,7 +30,7 @@
     best: window.ButtBoard ? window.ButtBoard.personalBest() : bestScore(),
     nextGate: 0,
     spawned: 0,
-    muted: localStorage.getItem("buttcoin-arcade-mute") === "1",
+    muted: ArcadeStore.getItem("buttcoin-arcade-mute") === "1",
     paused: false,
     last: 0,
   };
@@ -63,10 +63,10 @@
 
   function bestScore() {
     try {
-      const rows = JSON.parse(localStorage.getItem(SCORE_KEY) || "[]");
+      const rows = JSON.parse(ArcadeStore.getItem(SCORE_KEY) || "[]");
       return (
         rows[0]?.score ||
-        Number(localStorage.getItem("buttcoin-arcade-best") || 0)
+        Number(ArcadeStore.getItem("buttcoin-arcade-best") || 0)
       );
     } catch {
       return 0;
@@ -80,20 +80,17 @@
       result = window.ButtBoard.recordRun(score);
       state.best = Math.max(state.best, result.best, score);
     } else {
-      const name = (localStorage.getItem(NAME_KEY) || "BUTTCOINER").slice(
-        0,
-        16,
-      );
+      const name = (ArcadeStore.getItem(NAME_KEY) || "BUTTCOINER").slice(0, 16);
       let rows = [];
       try {
-        rows = JSON.parse(localStorage.getItem(SCORE_KEY) || "[]");
+        rows = JSON.parse(ArcadeStore.getItem(SCORE_KEY) || "[]");
       } catch {
         rows = [];
       }
       rows.push({ name, score, at: Date.now() });
       rows.sort((a, b) => b.score - a.score || a.at - b.at);
-      localStorage.setItem(SCORE_KEY, JSON.stringify(rows.slice(0, 8)));
-      localStorage.setItem(
+      ArcadeStore.setItem(SCORE_KEY, JSON.stringify(rows.slice(0, 8)));
+      ArcadeStore.setItem(
         "buttcoin-arcade-best",
         String(Math.max(score, bestScore())),
       );
@@ -109,7 +106,8 @@
 
   let audioCtx;
   function beep(freq, dur, type = "square", gain = 0.04) {
-    if (state.muted) return;
+    if (state.muted || !(window.AudioContext || window.webkitAudioContext))
+      return;
     audioCtx =
       audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     const osc = audioCtx.createOscillator();
@@ -136,11 +134,14 @@
   }
 
   function flap() {
+    if (!state.paused) cabinetPrompt();
+    wakeFrame();
+
     if (state.mode === "ready") {
       if (window.ButtBoard)
         window.ButtBoard.setName(window.ButtBoard.getName());
-      else if (!localStorage.getItem(NAME_KEY))
-        localStorage.setItem(NAME_KEY, "BUTTCOINER");
+      else if (!ArcadeStore.getItem(NAME_KEY))
+        ArcadeStore.setItem(NAME_KEY, "BUTTCOINER");
       const resultEl = document.getElementById("gameResult");
       if (resultEl) resultEl.textContent = "";
       state.mode = "play";
@@ -193,7 +194,8 @@
     state.flapBoost = Math.max(0, state.flapBoost - dt);
 
     if (state.mode === "ready") {
-      state.birdY = H * 0.42 + Math.sin(performance.now() / 240) * 8;
+      state.birdY =
+        H * 0.42 + (still ? 0 : Math.sin(performance.now() / 240) * 8);
       state.birdRot = 0;
       return;
     }
@@ -565,6 +567,15 @@
     }
   }
 
+  let sleeping = false;
+  function wakeFrame() {
+    if (!sleeping) return;
+    sleeping = false;
+    state.last = performance.now();
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener("resize", wakeFrame);
+  document.addEventListener("fullscreenchange", wakeFrame);
   function loop(ts) {
     let remaining = Math.min(0.08, Math.max(0, (ts - state.last) / 1000));
     state.last = ts;
@@ -575,18 +586,28 @@
       remaining -= step;
     }
     draw();
+    if (
+      state.paused ||
+      (state.mode === "dead" && state.birdY >= H - FLOOR - 20)
+    ) {
+      if (state.mode === "dead") cabinetPrompt("Play again", flap);
+      sleeping = true;
+      return;
+    }
     requestAnimationFrame(loop);
   }
 
   function togglePause() {
     if (state.mode !== "play") return;
     state.paused = !state.paused;
+    cabinetPrompt(state.paused ? "Resume" : "", togglePause);
+    wakeFrame();
     setControl(pauseBtn, state.paused ? "Resume" : "Pause");
   }
 
   function syncMute() {
     setControl(muteBtn, state.muted ? "Sound off" : "Sound on");
-    localStorage.setItem("buttcoin-arcade-mute", state.muted ? "1" : "0");
+    ArcadeStore.setItem("buttcoin-arcade-mute", state.muted ? "1" : "0");
   }
 
   canvas.addEventListener("pointerdown", (e) => {
@@ -607,14 +628,18 @@
     state.muted = !state.muted;
     syncMute();
   });
-  document.getElementById("restart").onclick = () => {
-    resetRun();
-    state.mode = "ready";
-    setControl(pauseBtn, "Pause");
-    flap();
-  };
+  document.getElementById("restart").onclick = () =>
+    confirmRestart(state.mode === "play", () => {
+      resetRun();
+      state.mode = "ready";
+      setControl(pauseBtn, "Pause");
+      flap();
+    });
   window.addEventListener("blur", () => {
     if (!state.paused) togglePause();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !state.paused) togglePause();
   });
   pauseBtn.addEventListener("click", togglePause);
   resetRun();

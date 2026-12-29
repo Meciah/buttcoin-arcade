@@ -16,8 +16,8 @@
     "wss://broker.emqx.io:8084/mqtt",
   ];
 
-  const clientId = localStorage.getItem(ID_KEY) || `butt-${Math.random().toString(16).slice(2, 10)}`;
-  localStorage.setItem(ID_KEY, clientId);
+  const clientId = ArcadeStore.getItem(ID_KEY) || `butt-${Math.random().toString(16).slice(2, 10)}`;
+  ArcadeStore.setItem(ID_KEY, clientId);
 
   const seen = new Set();
   let client = null;
@@ -25,7 +25,7 @@
   let lastSent = 0;
   let live = false;
 
-  nameInput.value = localStorage.getItem(NAME_KEY) || "";
+  nameInput.value = ArcadeStore.getItem(NAME_KEY) || "";
 
   function setStatus(text) {
     statusEl.textContent = text;
@@ -91,7 +91,8 @@
 
   function connect() {
     if (!window.mqtt) {
-      setStatus("Chat library failed to load. Local messages still work.");
+      onlineEl.textContent = "Offline";
+      setStatus("Offline. Messages stay on this page.");
       return;
     }
     const url = BROKERS[brokerIndex % BROKERS.length];
@@ -132,7 +133,7 @@
     showError("");
     const name = cleanName(nameInput.value);
     nameInput.value = name;
-    localStorage.setItem(NAME_KEY, name);
+    ArcadeStore.setItem(NAME_KEY, name);
 
     const nameCheck = window.ButtFilter.check(name, { max: 16 });
     if (!nameCheck.ok) {
@@ -172,9 +173,9 @@
 
   nameInput.addEventListener("change", () => {
     nameInput.value = cleanName(nameInput.value);
-    localStorage.setItem(NAME_KEY, nameInput.value);
+    ArcadeStore.setItem(NAME_KEY, nameInput.value);
   });
 
   addMessage({ system: true, text: "Welcome to the Buttcoin Arcade lobby." });
-  connect();
+  loadBroker(connect);
 })();

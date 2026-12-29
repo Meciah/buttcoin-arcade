@@ -54,7 +54,7 @@ function setControl(button, text) {
     "</span>";
 }
 for (const button of document.querySelectorAll(".toolbar button"))
-  setControl(button, button.textContent);
+  setControl(button, button.textContent.trim());
 const guide = machine.querySelector("dialog");
 const pauseControl = machine.querySelector("#pauseBtn");
 let unpause = false;
@@ -66,14 +66,15 @@ machine.querySelector("#help").onclick = () => {
   guide.showModal();
 };
 guide.onclose = () => {
-  if (unpause) pauseControl.click();
+  if (unpause && !document.hidden) pauseControl.click();
   unpause = false;
-  document.activeElement.blur();
+  if (machine.querySelector(".screen")) document.activeElement.blur();
+  else machine.querySelector("#help").focus({ preventScroll: true });
 };
 window.addEventListener(
   "keydown",
   (e) => {
-    if (guide.open) e.stopImmediatePropagation();
+    if (machine.querySelector("dialog[open]")) e.stopImmediatePropagation();
   },
   true,
 );
@@ -118,4 +119,63 @@ function fitCabinet(resize) {
   fit();
   new ResizeObserver(fit).observe(frame);
   window.addEventListener("resize", fit);
+}
+
+try {
+  const back = machine.querySelector(".toolbar a");
+  const last = JSON.parse(sessionStorage.getItem("arcade-return"));
+  if (
+    last?.path === location.pathname &&
+    ["#games", "#arcade", "#classics", "#casino"].includes(last.category)
+  ) {
+    back.hash = last.category;
+    if (last.category === "#games") {
+      back.querySelector("span").textContent = "All games";
+      back.title = "Back to all games";
+      back.setAttribute("aria-label", back.title);
+    }
+  }
+} catch {}
+
+// Pause while confirming and restore the prior state when the player cancels.
+function confirmRestart(active, reset) {
+  if (!active) return reset();
+  const dialog = document.createElement("dialog");
+  dialog.className = "restartPrompt";
+  dialog.setAttribute("aria-labelledby", "restartTitle");
+  dialog.innerHTML =
+    '<h2 id="restartTitle">Start over?</h2><p>Your current game will be lost.</p><form method="dialog"><button value="stay" autofocus>Cancel</button><button value="restart">Start over</button></form>';
+  const resume = pauseControl.textContent === "Pause";
+  if (resume) pauseControl.click();
+  machine.append(dialog);
+  dialog.onclose = () => {
+    dialog.remove();
+    if (dialog.returnValue === "restart") reset();
+    else if (
+      resume &&
+      pauseControl.textContent === "Resume" &&
+      !document.hidden
+    )
+      pauseControl.click();
+  };
+  dialog.showModal();
+}
+
+// An accessible counterpart to the canvas status, also usable by touch.
+function cabinetPrompt(label, action) {
+  let button = machine.querySelector(".cabinetPrompt");
+  if (!label) {
+    button?.remove();
+    return;
+  }
+  if (!button) {
+    button = document.createElement("button");
+    button.className = "cabinetPrompt";
+    machine.querySelector(".screen").append(button);
+  }
+  button.textContent = label;
+  button.onclick = () => {
+    button.remove();
+    action();
+  };
 }

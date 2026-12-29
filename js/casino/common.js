@@ -49,7 +49,7 @@ $("muteBtn").onclick = () => {
   muted = !muted;
   syncMute();
   try {
-    localStorage.setItem(muteKey, +muted);
+    ArcadeStore.setItem(muteKey, +muted);
   } catch {}
   sound();
 };
@@ -141,6 +141,9 @@ function updateAccount(state) {
   account = state;
   round = account.rounds[id];
   $("chips").textContent = amount(account.chips);
+  if (ArcadeStore.temporary)
+    machine.querySelector(".cash small").textContent =
+      "Temporary chips · No cash value";
   $("refill").disabled = account.chips >= 1000 || busy;
 }
 function refresh() {
@@ -178,7 +181,7 @@ async function transact(action, value, animate) {
 function bootCasino(game) {
   table = game;
   try {
-    muted = localStorage.getItem(muteKey) === "1";
+    muted = ArcadeStore.getItem(muteKey) === "1";
     syncMute();
     refresh();
   } catch (e) {

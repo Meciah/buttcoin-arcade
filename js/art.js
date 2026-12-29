@@ -6,6 +6,11 @@ bird.src = "assets/img/flappy-butt-mid.png";
 function paint(canvas) {
   const c = canvas.getContext("2d"),
     id = canvas.dataset.art;
+  // Keep the pixel geometry, but render curves and card faces crisply on phones.
+  const density = Math.min(2, Math.ceil(window.devicePixelRatio || 1));
+  canvas.width = 360 * density;
+  canvas.height = 320 * density;
+  c.scale(density, density);
   const [sky, horizon, light] = {
     blackjack: ["#092c32", "#0b765c", "#8bdfbe"],
     slots: ["#481630", "#d93c46", "#ff8360"],
@@ -40,7 +45,12 @@ function paint(canvas) {
     c.fill();
   }
   function coin(x, y, r) {
+    c.save();
+    c.shadowColor = "#13081cb0";
+    c.shadowBlur = 12 * density;
+    c.shadowOffsetY = 5 * density;
     circle(x, y + 4, r + 3, "#321432");
+    c.restore();
     circle(x, y, r + 2, "#ffeb85");
     if (logo.naturalWidth) c.drawImage(logo, x - r, y - r, r * 2, r * 2);
   }
@@ -49,6 +59,10 @@ function paint(canvas) {
   g.addColorStop(0.83, horizon);
   g.addColorStop(1, "#220f3b");
   box(0, 0, 360, 320, g);
+  const glow = c.createRadialGradient(180, 148, 25, 180, 148, 210);
+  glow.addColorStop(0, light + "43");
+  glow.addColorStop(1, "#14082033");
+  box(0, 0, 360, 320, glow);
   for (let i = 0; i < 85; i++) {
     let x = (i * 173) % 360,
       y = (i * i * 3) % 258;
@@ -337,3 +351,39 @@ function filterShelves() {
 }
 addEventListener("hashchange", filterShelves);
 filterShelves();
+
+// Save only navigation context. Every Classic still starts with a new board.
+document.querySelectorAll(".cab").forEach((link) => {
+  link.addEventListener("click", () => {
+    try {
+      sessionStorage.setItem(
+        "arcade-return",
+        JSON.stringify({
+          path: link.pathname,
+          category: location.hash || "#games",
+          y: window.scrollY,
+        }),
+      );
+    } catch {}
+  });
+});
+window.addEventListener("pageshow", () => {
+  try {
+    const last = JSON.parse(sessionStorage.getItem("arcade-return"));
+    if (!last || last.category !== (location.hash || "#games")) return;
+    const target = [...document.querySelectorAll(".cab")].find(
+      (a) => a.pathname === last.path,
+    );
+    if (!target) return;
+    sessionStorage.removeItem("arcade-return");
+    document.fonts.ready.then(() =>
+      requestAnimationFrame(() => {
+        window.scrollTo(0, last.y);
+        target.focus({ preventScroll: true });
+        const box = target.getBoundingClientRect();
+        if (box.bottom < 0 || box.top >= innerHeight)
+          target.scrollIntoView({ block: "center" });
+      }),
+    );
+  } catch {}
+});

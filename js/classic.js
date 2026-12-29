@@ -17,14 +17,14 @@ let paused = false,
   game;
 function read(k) {
   try {
-    return localStorage.getItem(k);
+    return ArcadeStore.getItem(k);
   } catch {
     return null;
   }
 }
 function save(k, v) {
   try {
-    localStorage.setItem(k, v);
+    ArcadeStore.setItem(k, v);
   } catch {}
 }
 function shuffle(items) {
@@ -152,7 +152,10 @@ function toggle() {
   }
 }
 $("again").onclick = () => (paused ? toggle() : reset());
-$("restart").onclick = reset;
+function requestReset(next = reset) {
+  confirmRestart(!finished && (started || game.hasProgress?.()), next);
+}
+$("restart").onclick = () => requestReset();
 pauseControl.onclick = toggle;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && started && !paused && !finished) toggle();
@@ -166,9 +169,15 @@ function bootClassic(cabinet) {
     const key = "buttcoin-" + machine.id + "-mode";
     const i = +read(key);
     if (setting.options[i]) setting.selectedIndex = i;
+    let current = settingIndex();
     setting.onchange = () => {
-      save(key, settingIndex());
-      reset();
+      const next = settingIndex();
+      setting.selectedIndex = current;
+      requestReset(() => {
+        setting.selectedIndex = current = next;
+        save(key, next);
+        reset();
+      });
     };
   }
   reset();
@@ -177,3 +186,59 @@ function bootClassic(cabinet) {
       if (started && !paused && !finished) clock();
     }, 250);
 }
+
+// Board renders replace buttons. Preserve keyboard focus on a logical square.
+board.addEventListener(
+  "click",
+  (event) => {
+    const button = event.target.closest("button");
+    if (!button || event.detail !== 0) return;
+    const index = [...board.querySelectorAll("button")].indexOf(button);
+    requestAnimationFrame(() => {
+      if (
+        finished ||
+        paused ||
+        button.isConnected ||
+        document.activeElement !== document.body
+      )
+        return;
+      const cells = [...board.querySelectorAll("button")];
+      const next = cells
+        .slice(index)
+        .concat(cells.slice(0, index))
+        .find((el) => !el.disabled);
+      next?.focus();
+    });
+  },
+  true,
+);
+
+// Follow visual directions, including the rotated Mahjong layout.
+board.addEventListener("keydown", (event) => {
+  const from = event.target.closest("button");
+  if (
+    !from ||
+    paused ||
+    finished ||
+    !["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"].includes(event.key)
+  )
+    return;
+  event.preventDefault();
+  const axis = ["ArrowUp", "ArrowDown"].includes(event.key) ? "y" : "x";
+  const other = axis === "x" ? "y" : "x";
+  const direction = ["ArrowLeft", "ArrowUp"].includes(event.key) ? -1 : 1;
+  const origin = from.getBoundingClientRect();
+  let target,
+    distance = Infinity;
+  for (const button of board.querySelectorAll("button:enabled")) {
+    const box = button.getBoundingClientRect();
+    const forward = direction * (box[axis] - origin[axis]);
+    if (forward < 1) continue;
+    const score = forward + Math.abs(box[other] - origin[other]) * 3;
+    if (score < distance) {
+      target = button;
+      distance = score;
+    }
+  }
+  target?.focus();
+});

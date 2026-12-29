@@ -8,7 +8,7 @@ const flag = action("⚑ Flag", () => {
   flagging = !flagging;
   draw();
 });
-const face = action("", reset);
+const face = action("", () => requestReset());
 face.setAttribute("aria-label", "New game");
 face.className = "face";
 action("−", () => scale(-5)).setAttribute("aria-label", "Zoom out");
@@ -164,4 +164,4 @@ board.oncontextmenu = (e) => {
   e.preventDefault();
   if (e.target.dataset.i != null) uncover(+e.target.dataset.i, true);
 };
-bootClassic({ reset: resetMines });
+bootClassic({ reset: resetMines,hasProgress:()=>flags>0 });

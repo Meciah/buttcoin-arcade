@@ -7,7 +7,7 @@ const source = ["rules", "wallet"]
     readFileSync(join(__dirname, "../js/casino/" + file + ".js"), "utf8"),
   )
   .join("\n");
-const localStorage = {
+const ArcadeStore = {
   getItem() {
     return JSON.stringify({
       chips: 995,
@@ -16,7 +16,7 @@ const localStorage = {
   },
 };
 const { R, W } = vm.runInNewContext(source + ";({R:CasinoRules,W:Wallet})", {
-  localStorage,
+  ArcadeStore,
 });
 const { equal, throws } = assert;
 const list = (actual, expected) =>

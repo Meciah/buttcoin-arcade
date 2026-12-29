@@ -14,27 +14,65 @@
     <meta property="og:title" content="Buttcoin Arcade" />
     <meta property="og:image" content="assets/img/logo.jpg" />
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css?v=5" />
+    <link rel="stylesheet" href="css/world.css" />
   </head>
-  <body>
-    <header>
-      <a class="brand" href="index.html"
-        ><img src="assets/img/logo-circle.png" alt="" />BUTTCOIN
-        <b>ARCADE</b></a
+  <body class="lobby">
+    <header class="mast">
+      <a class="brand" href="index.html" aria-label="Buttcoin Arcade home"
+        ><img
+          src="assets/img/logo-circle.png"
+          alt=""
+          width="40"
+          height="40"
+        /><span>Buttcoin<em>Arcade</em></span></a
       >
-      <nav>
-        <a href="leaderboard.html">Leaderboard</a><a href="chat.html">Chat</a>
+      <nav aria-label="Main">
+        <a href="index.html" aria-current="page">Games</a
+        ><a href="leaderboard.html">Leaderboard</a><a href="chat.html">Chat</a>
       </nav>
+      <a class="btn official" href="https://www.buttcoinworld.com/"
+        >Buttcoin World ↗</a
+      >
     </header>
     <main class="hall" id="games">
       <div class="marquee">
-        <h1>BUTTCOIN <b>ARCADE</b></h1>
+        <div class="poster">
+          <span>★ Free play ★</span>
+          <h1>Buttcoin <em>Arcade</em></h1>
+          <span>★ 12 games ★</span>
+        </div>
         <nav class="filters" aria-label="Game categories">
-          <a href="#games">All games</a><a href="#arcade">Arcade</a
-          ><a href="#classics">Classics</a><a href="#casino">Casino</a>
+          <a href="#games"
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+              /></svg
+            >All games</a
+          ><a href="#arcade"
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                d="M5 9h14l3 10h-4l-3-3H9l-3 3H2zM7 11v4m-2-2h4m6-1h2m0 2h2M12 9V5h4"
+              /></svg
+            >Arcade</a
+          ><a href="#classics"
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 3h16v18H4zM12 6l4 6-4 6-4-6z" /></svg
+            >Classics</a
+          ><a href="#casino"
+            ><svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 3h18v18H3zM7 7h1m8 10h1M7 17h1m8-10h1m-5 5h2" /></svg
+            >Casino</a
+          >
         </nav>
       </div>
       <section aria-label="Arcade" data-category="arcade" class="shelf">
+        <h2 class="sectionTitle">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M5 9h14l3 10h-4l-3-3H9l-3 3H2zM7 11v4m-2-2h4m6-1h2m0 2h2M12 9V5h4"
+            /></svg
+          >Arcade
+        </h2>
         <a class="cab flappy" href="flappy.html"
           ><div class="art">
             <canvas
@@ -46,7 +84,7 @@
             ><small>01</small>
           </div>
           <h2>Flappy Butt</h2>
-          <span>Dodge the rugs</span><strong>▶︎ PLAY</strong></a
+          <span>Fly through the gaps</span><strong>Play</strong></a
         ><a class="cab pinball" href="pinball.html"
           ><div class="art">
             <canvas
@@ -58,7 +96,7 @@
             ><small>02</small>
           </div>
           <h2>Butt Pinball</h2>
-          <span>Mint Rush</span><strong>▶︎ PLAY</strong></a
+          <span>Launch into Mint Rush</span><strong>Play</strong></a
         ><a class="cab breaker" href="breaker.html"
           ><div class="art">
             <canvas
@@ -70,7 +108,7 @@
             ><small>03</small>
           </div>
           <h2>Butt Breaker</h2>
-          <span>Smash the sell wall</span><strong>▶︎ PLAY</strong></a
+          <span>Break every brick</span><strong>Play</strong></a
         ><a class="cab invaders" href="invaders.html"
           ><div class="art">
             <canvas
@@ -82,10 +120,15 @@
             ><small>04</small>
           </div>
           <h2>Butt Invaders</h2>
-          <span>Defend the coin</span><strong>▶︎ PLAY</strong></a
+          <span>Defend the coin</span><strong>Play</strong></a
         >
       </section>
       <section data-category="classics" aria-label="Classics" class="shelf">
+        <h2 class="sectionTitle">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 3h16v18H4zM12 6l4 6-4 6-4-6z" /></svg
+          >Classics
+        </h2>
         <a class="cab solitaire" href="solitaire.html"
           ><div class="art">
             <canvas
@@ -97,7 +140,7 @@
             ><small>05</small>
           </div>
           <h2>Butt Solitaire</h2>
-          <span>Build the four suits</span><strong>▶︎ PLAY</strong></a
+          <span>Build the four suits</span><strong>Play</strong></a
         ><a class="cab minesweeper" href="minesweeper.html"
           ><div class="art">
             <canvas
@@ -109,7 +152,7 @@
             ><small>06</small>
           </div>
           <h2>Butt Minesweeper</h2>
-          <span>Clear the grid</span><strong>▶︎ PLAY</strong></a
+          <span>Clear the grid</span><strong>Play</strong></a
         ><a class="cab mahjong" href="mahjong.html"
           ><div class="art">
             <canvas
@@ -121,7 +164,7 @@
             ><small>07</small>
           </div>
           <h2>Butt Mahjong</h2>
-          <span>Match the tiles</span><strong>▶︎ PLAY</strong></a
+          <span>Match the tiles</span><strong>Play</strong></a
         ><a class="cab checkers" href="checkers.html"
           ><div class="art">
             <canvas
@@ -133,10 +176,15 @@
             ><small>08</small>
           </div>
           <h2>Butt Checkers</h2>
-          <span>Capture the board</span><strong>▶︎ PLAY</strong></a
+          <span>Capture the board</span><strong>Play</strong></a
         >
       </section>
       <section data-category="casino" aria-label="Casino" class="shelf">
+        <h2 class="sectionTitle">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M3 3h18v18H3zM7 7h1m8 10h1M7 17h1m8-10h1m-5 5h2" /></svg
+          >Casino
+        </h2>
         <a class="cab blackjack" href="blackjack.html"
           ><div class="art">
             <canvas
@@ -148,7 +196,7 @@
             ><small>09</small>
           </div>
           <h2>Butt Blackjack</h2>
-          <span>Beat the dealer</span><strong>▶︎ PLAY</strong></a
+          <span>Beat the dealer</span><strong>Play</strong></a
         ><a class="cab slots" href="slots.html"
           ><div class="art">
             <canvas
@@ -160,7 +208,7 @@
             ><small>10</small>
           </div>
           <h2>Butt Slots</h2>
-          <span>Spin the reels</span><strong>▶︎ PLAY</strong></a
+          <span>Spin the reels</span><strong>Play</strong></a
         ><a class="cab poker" href="poker.html"
           ><div class="art">
             <canvas
@@ -172,7 +220,7 @@
             ><small>11</small>
           </div>
           <h2>Butt Texas Hold’em</h2>
-          <span>Heads-up poker</span><strong>▶︎ PLAY</strong></a
+          <span>Play the computer</span><strong>Play</strong></a
         ><a class="cab roulette" href="roulette.html"
           ><div class="art">
             <canvas
@@ -184,7 +232,7 @@
             ><small>12</small>
           </div>
           <h2>Butt Roulette</h2>
-          <span>Single zero</span><strong>▶︎ PLAY</strong></a
+          <span>European single zero</span><strong>Play</strong></a
         >
       </section>
     </main>
@@ -203,6 +251,6 @@
         LLC.
       </p>
     </footer>
-    <script src="js/art.js?v=4"></script>
+    <script src="js/art.js?v=5"></script>
   </body>
 </html>

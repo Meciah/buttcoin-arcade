@@ -75,3 +75,11 @@ Run `node tests/casino.cjs` to check card rules, payouts, every slot combination
 The chat filter blocks racial slurs, other hate speech, and similar abuse on send and again on receive. The blocked-term list lives in `js/filter.js`.
 
 Not financial advice. Nothing here is serious. Everything here is extremely serious.
+
+## Shared interface checks
+
+The lobby and control strip use Buttcoin World's paper, red and orange palette. Anton, Archivo and IBM Plex Mono are served locally. Their licenses are in `assets/vendor`.
+
+The Arcade and Casino games can run with browser storage blocked. The shared storage helper tries persistent storage, then tab storage, then page memory. Temporary chips may disappear on navigation or reload. Classics always start fresh.
+
+For optional browser checks, serve the site on port 3000 and use a Python environment with Playwright and its browsers installed. Run `python tests/site.py chromium firefox webkit`. Set `CHROMIUM_PATH` if using a system Chromium. These tests block outside requests and exercise all twelve game pages, navigation, restart confirmation, keyboard play and temporary chips.

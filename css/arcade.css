@@ -1,3 +1,4 @@
+@import url("fonts.css");
 @font-face {
   font-family: pixel;
   src: url(../assets/vendor/press-start-2p-latin-400-normal.woff2);
@@ -23,213 +24,23 @@ a {
   color: inherit;
   text-decoration: none;
 }
-header,
-nav,
-.brand,
-.choose {
-  display: flex;
-  align-items: center;
-}
-header {
-  padding: 12px 5%;
-  justify-content: space-between;
-  background: #110c16;
-  border-bottom: 1px solid #503041;
-}
-.brand {
-  font: clamp(9px, 1.3vw, 16px) pixel;
-  gap: 10px;
-}
-.brand img {
-  width: 42px;
-}
-b,
-aside a,
-a:hover {
-  color: #ff553f;
-}
-nav {
-  gap: 24px;
-  font: 21px block;
-}
-nav a,
-aside a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-.hall {
-  width: min(1200px, 92%);
-  margin: auto;
-}
-.marquee {
-  text-align: center;
-  padding: clamp(38px, 7vh, 90px) 0 36px;
-}
 h1,
 h2 {
   margin: 0;
   text-transform: uppercase;
 }
-.marquee h1 {
-  font: clamp(17px, 5vw, 70px)/1.35 pixel;
-  text-shadow:
-    0 0.08em #b95932,
-    0 0.15em #4a1e2a;
-  letter-spacing: -0.06em;
-}
-.marquee b {
-  color: #ff503b;
-  text-shadow:
-    0 0.08em #a02230,
-    0 0.15em #50152a;
-}
-.choose {
-  justify-content: center;
-  gap: 16px;
-  color: #ffb540;
-  font: clamp(10px, 1.2vw, 14px) pixel;
-  letter-spacing: 2px;
-  margin-top: 24px;
-}
-.choose:before,
-.choose:after {
-  content: "";
-  height: 7px;
-  width: 8%;
-  border-block: 2px solid;
-}
-.shelf {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-}
-.cab {
-  --ink: #ffac38;
-  padding: 9px 9px 16px;
-  border-radius: 15px;
-  border: 2px solid color-mix(in srgb, var(--ink) 60%, #211728);
-  box-shadow:
-    0 6px #070611,
-    inset 0 0 0 4px #291e30;
-  background: linear-gradient(#332239, #191320);
-  text-align: center;
-  transition: 0.2s;
-}
-.pinball {
-  --ink: #ffd179;
-}
-.breaker {
-  --ink: #4fdfda;
-}
-.invaders {
-  --ink: #b496ff;
-}
-.cab:hover,
-.cab:focus-visible {
-  transform: translateY(-5px);
-  color: white;
-  box-shadow: 0 0 22px color-mix(in srgb, var(--ink) 30%, transparent);
-}
-.art {
-  position: relative;
-  overflow: hidden;
-  border: 3px solid #090813;
-  border-radius: 9px;
-}
-.art canvas {
-  width: 100%;
-  display: block;
-}
-small {
-  position: absolute;
-  top: 7%;
-  left: 7%;
-  background: #100d1c;
-  color: var(--ink);
-  font: 12px pixel;
-  padding: 7px;
-  border-radius: 4px;
-}
 h2 {
   font: clamp(26px, 2.7vw, 40px) block;
-  margin: 13px 0 2px;
 }
-.cab span {
-  color: #e3cccb;
-}
-strong,
 button {
-  display: grid;
-  place-items: center;
-  min-height: 46px;
-  border-radius: 6px;
-  color: #180e1a;
-  background: var(--ink, #ffb342);
-  border: none;
-  box-shadow: inset 0 -4px #0003;
-  font: 14px pixel;
   cursor: pointer;
 }
-strong {
-  margin: 18px 8px 2px;
-}
-footer {
-  text-align: center;
-  margin: 54px auto 0;
-  padding: 15px 4%;
-  border-top: 1px solid #453044;
-  color: #d9c0b9;
-  font-size: 15px;
-}
-footer nav {
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 20px;
-}
-@media (max-width: 950px) {
-  .shelf {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-  .cab span {
-    font-size: 16px;
-  }
-}
-@media (max-width: 620px) {
-  header {
-    padding: 5px 3%;
-  }
-  .brand {
-    gap: 4px;
-  }
-  .brand img {
-    width: 27px;
-  }
-  header nav {
-    font-size: 17px;
-    gap: 10px;
-  }
-  .shelf {
-    gap: 10px;
-  }
-  .cab {
-    padding: 5px 5px 10px;
-  }
-  .cab span {
-    display: none;
-  }
-  strong {
-    margin: 10px 3px 0;
-    font-size: 12px;
-  }
-  h2 {
-    font-size: 6vw;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
+    animation: none !important;
   }
 }
 body:has(.machine) {
@@ -538,27 +349,6 @@ dialog input {
 .machine:fullscreen .toolbar {
   background: #07060d;
 }
-@media (min-width: 620px) and (min-height: 541px) {
-  :is(.machine.wide, .machine:fullscreen) .toolbar {
-    position: absolute;
-    right: 8px;
-    top: 6px;
-    grid-area: auto;
-    background: transparent;
-  }
-  :is(.machine.wide, .machine:fullscreen) .toolbar :not(#full, svg, path) {
-    display: none;
-  }
-  :is(.machine.wide, .machine:fullscreen) .toolbar #full {
-    min-width: 44px;
-    padding: 0;
-    background: #140f23;
-  }
-  :is(.machine.wide, .machine:fullscreen) {
-    grid-template-rows: 0 minmax(0, 1fr);
-  }
-}
-
 /* Mint Rush cabinet */
 #pinball {
   position: relative;
@@ -567,11 +357,6 @@ dialog input {
     repeating-linear-gradient(115deg, #9cffe003 0 2px, transparent 2px 8px),
     radial-gradient(ellipse at 50% 28%, #174c46, #031a20 70%, #05151a);
 }
-#pinball .toolbar {
-  background: #061b20;
-  border-color: #997c46;
-}
-#pinball .toolbar button,
 #pinball .pad button:not([data-key="action"]) {
   background: #143436;
   border-color: #366363;
@@ -645,80 +430,180 @@ dialog input {
   pointer-events: none;
 }
 
-.filters {
-  justify-content: center;
-  margin-top: 24px;
+/* A paper control strip connects the cabinets to the arcade lobby. */
+.machine[id] .toolbar {
+  background: #f3e6cc;
+  color: #1a1a1a;
+  border: 0;
+  border-bottom: 3px solid #1a1a1a;
+  padding-block: 2px;
   gap: 6px;
 }
-.filters a {
-  border: 1px solid #544156;
-  background: #211727;
-  padding: 0 clamp(12px, 3vw, 34px);
-  border-radius: 7px;
-  color: #ecd7cc;
+.machine[id] .toolbar h1 {
+  font:
+    clamp(19px, 1.85vw, 28px)/1.08 Anton,
+    block,
+    sans-serif;
+  color: #1a1a1a;
+  letter-spacing: 0.02em;
+  text-align: center;
 }
-.filters [aria-current] {
-  background: #ffb847;
-  border-color: #ffc775;
-  color: #1a1020;
+.machine[id] .toolbar :is(a, button) {
+  border: 2px solid #1a1a1a;
+  border-radius: 5px;
+  color: #1a1a1a;
+  background: #fff5e1;
+  min-height: 44px;
+  min-width: 44px;
+  box-shadow: 1px 2px #1a1a1a;
+  font: 19px block;
+  gap: 6px;
+  flex-shrink: 0;
 }
-.shelf[hidden] {
-  display: none;
+.machine[id] .toolbar a {
+  background: #c0392b;
+  color: white;
 }
-.shelf:not([hidden]) + .shelf {
-  margin-top: 20px;
+.machine[id] .toolbar :is(a, button):is(:hover, :active, :focus-visible) {
+  color: #1a1a1a;
+  background: #f9a245;
 }
-.solitaire {
-  --ink: #67e0a9;
+.machine[id] :is(button, a, select, input):focus-visible {
+  outline: 3px solid #ffdf78;
+  outline-offset: 2px;
 }
-.minesweeper {
-  --ink: #ffa298;
+.machine[id] .toolbar :focus-visible {
+  outline: 3px solid #1456a3;
+  outline-offset: -4px;
 }
-.mahjong {
-  --ink: #88cfff;
+.machine[id] .toolbar svg {
+  width: 22px;
+  height: 22px;
 }
-.checkers {
-  --ink: #f7ca6b;
+.machine[id] dialog {
+  background: #fff2d8;
+  border: 3px solid #1a1a1a;
+  border-radius: 8px;
+  color: #1a1a1a;
+  box-shadow: 6px 6px #1a1a1a;
+  font:
+    17px/1.42 Archivo,
+    sans-serif;
+  padding: clamp(15px, 4vw, 26px);
+  max-height: 86dvh;
 }
-.minesweeper h2 {
-  font-size: clamp(21px, 2.3vw, 34px);
+.machine[id] dialog h2 {
+  font:
+    30px/1.15 Anton,
+    block;
+  color: #9f2d20;
 }
-@media (max-width: 620px) {
-  .minesweeper h2 {
-    font-size: 5vw;
+.machine[id] dialog :is(button, a) {
+  color: #1a1a1a;
+  background: #f9a245;
+  border: 2px solid #1a1a1a;
+  border-radius: 4px;
+  box-shadow: 2px 3px #1a1a1a;
+  font: 21px block;
+}
+.machine[id] dialog :is(button, a):focus-visible {
+  outline-color: #1456a3;
+}
+.machine[id] dialog button[value="restart"] {
+  background: #fff9ee;
+}
+.restartPrompt {
+  width: min(360px, 94vw);
+}
+.restartPrompt form {
+  display: flex;
+  gap: 12px;
+}
+.restartPrompt p {
+  margin-bottom: 0;
+}
+.restartPrompt form button {
+  padding: 0 8px;
+}
+.machine .cabinetPrompt,
+.machine.classic #again {
+  border: 2px solid #1a1a1a;
+  border-radius: 5px;
+  padding: 0 24px;
+  background: #f9a245;
+  color: #1a1a1a;
+  box-shadow:
+    0 3px #1a1a1a,
+    0 0 0 2px #ffe6b4;
+  font:
+    20px Anton,
+    block;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.machine .cabinetPrompt {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translateX(-50%);
+  z-index: 2;
+  white-space: nowrap;
+}
+.machine .cabinetPrompt:is(:hover, :focus-visible),
+.machine.classic #again:is(:hover, :focus-visible) {
+  color: #1a1a1a;
+  background: #ffca73;
+}
+#flappy .cabinetPrompt {
+  top: 78%;
+}
+.classic .curtain h2 {
+  font-family: Anton, block;
+  letter-spacing: 0.035em;
+}
+@media (max-width: 1000px) {
+  .machine[id] .toolbar :is(a, button) {
+    padding: 0;
   }
-  .filters {
-    font-size: 18px;
-  }
-  .shelf:not([hidden]) + .shelf {
-    margin-top: 10px;
-  }
 }
-
-.blackjack {
-  --ink: #8bdfbe;
-}
-.slots {
-  --ink: #ff8360;
-}
-.poker {
-  --ink: #91baff;
-}
-.roulette {
-  --ink: #ffc961;
-}
-.poker h2 {
-  font-size: clamp(20px, 2.2vw, 32px);
-}
-@media (max-width: 620px) {
-  .filters {
+@media (max-width: 480px) {
+  .machine[id] .toolbar {
     gap: 4px;
+    padding-inline: 4px;
   }
-  .filters a {
-    font-size: clamp(15px, 4.4vw, 19px);
-    padding: 0 2.4vw;
+  .machine[id] .toolbar h1 {
+    font-size: 16px;
   }
-  .poker h2 {
-    font-size: 4.9vw;
+}
+@media (max-width: 355px) {
+  .machine[id]:not(.casino) .toolbar h1 {
+    display: none;
+  }
+  .machine[id] .toolbar {
+    justify-content: space-between;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .machine[id]:not(.classic, .casino) .toolbar {
+    border: 0;
+    border-right: 2px solid #1a1a1a;
+    gap: 5px;
+    padding: 0;
+  }
+  .machine[id].classic .toolbar {
+    border: 0;
+  }
+  .machine[id].classic {
+    grid-template-rows: 50px minmax(0, 1fr);
+  }
+  .machine[id].casino .toolbar h1,
+  .machine[id].classic .toolbar h1 {
+    display: block;
+  }
+  .machine .screen:has(.pad) .cabinetPrompt {
+    left: calc(50% - 38px);
+  }
+  #pinball .cabinetPrompt {
+    left: 50%;
   }
 }

@@ -191,30 +191,13 @@
   }
   .classic .toolbar button,
   .classic .toolbar a {
-    min-height: 42px;
+    min-height: 44px;
   }
   .readouts {
     font-size: 17px;
     gap: 8px;
   }
 }
-.classic:is(.wide, :fullscreen) {
-  grid-template-rows: 0 minmax(0, 1fr);
-}
-.classic:is(.wide, :fullscreen) .toolbar {
-  position: absolute;
-  inset: 4px 5px auto auto;
-  grid-area: auto;
-  background: none;
-  border: 0;
-}
-.classic:is(.wide, :fullscreen) .toolbar > :not(#full) {
-  display: none;
-}
-.classic:is(.wide, :fullscreen) .rail {
-  padding-right: 48px;
-}
-
 #minesweeper {
   --felt: #4d405f;
 }
@@ -266,7 +249,7 @@
 }
 @media (max-width: 380px) {
   #minesweeper #actions button {
-    min-width: 39px;
+    min-width: 44px;
     padding: 0 5px;
   }
   #minesweeper select {

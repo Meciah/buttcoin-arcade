@@ -1600,3 +1600,37 @@ body:has(.casino) {
     padding-block: 3dvh;
   }
 }
+@media (min-width: 901px) and (max-height: 820px) {
+  .casino .lounge {
+    padding-bottom: 8px;
+    gap: 6px;
+  }
+  .casino .cash {
+    padding-top: 2px;
+  }
+  .casino #panel {
+    padding-block: 11px;
+  }
+  .casino #stage {
+    padding-block: 10px;
+  }
+  #slots {
+    --reel: min(18vw, 21dvh, 182px);
+  }
+  #slots .pay {
+    padding-block: 2px;
+  }
+  #slots .pay :is(img, svg) {
+    width: min(21%, 6.4dvh);
+  }
+  #slots .marquee {
+    padding: 14px 0;
+    font-size: min(4vw, 6dvh);
+  }
+  #roulette {
+    --cell: 44px;
+  }
+  #blackjack {
+    --cardW: min(14dvh, 122px);
+  }
+}

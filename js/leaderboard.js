@@ -31,10 +31,10 @@
   }
 
   function getId() {
-    const existing = localStorage.getItem(ID_KEY);
+    const existing = ArcadeStore.getItem(ID_KEY);
     if (existing) return existing;
     const id = `butt-${Math.random().toString(16).slice(2, 10)}`;
-    localStorage.setItem(ID_KEY, id);
+    ArcadeStore.setItem(ID_KEY, id);
     return id;
   }
 
@@ -47,12 +47,12 @@
   }
 
   function getName() {
-    return cleanName(localStorage.getItem(NAME_KEY) || "BUTTCOINER");
+    return cleanName(ArcadeStore.getItem(NAME_KEY) || "BUTTCOINER");
   }
 
   function setName(raw) {
     const name = cleanName(raw);
-    localStorage.setItem(NAME_KEY, name);
+    ArcadeStore.setItem(NAME_KEY, name);
     const best = personalBest();
     if (best) publishBest(best);
     emit();
@@ -69,7 +69,7 @@
 
   function loadLocal() {
     try {
-      const rows = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+      const rows = JSON.parse(ArcadeStore.getItem(LOCAL_KEY) || "[]");
       return Array.isArray(rows) ? rows.filter(validLocalRow) : [];
     } catch {
       return [];
@@ -86,14 +86,14 @@
     rows.push({ name: getName(), score, at: Date.now() });
     rows.sort((a, b) => b.score - a.score || a.at - b.at);
     const next = rows.slice(0, LOCAL_LIMIT);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(next));
-    localStorage.setItem(BEST_KEY, String(Math.max(score, Number(localStorage.getItem(BEST_KEY) || 0), next[0]?.score || 0)));
+    ArcadeStore.setItem(LOCAL_KEY, JSON.stringify(next));
+    ArcadeStore.setItem(BEST_KEY, String(Math.max(score, Number(ArcadeStore.getItem(BEST_KEY) || 0), next[0]?.score || 0)));
     return next;
   }
 
   function personalBest() {
     const local = loadLocal()[0]?.score || 0;
-    const stored = Number(localStorage.getItem(BEST_KEY) || 0);
+    const stored = Number(ArcadeStore.getItem(BEST_KEY) || 0);
     const mine = community.get(getId())?.score || 0;
     return Math.max(local, stored, mine);
   }
@@ -136,12 +136,12 @@
   }
 
   function cacheCommunity() {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(rankedCommunity()));
+    ArcadeStore.setItem(CACHE_KEY, JSON.stringify(rankedCommunity()));
   }
 
   function loadCache() {
     try {
-      const rows = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+      const rows = JSON.parse(ArcadeStore.getItem(CACHE_KEY) || "[]");
       if (!Array.isArray(rows)) return;
       rows.forEach((row) => mergeEntry(normalizeEntry(row)));
     } catch {
@@ -324,7 +324,7 @@
   loadCache();
   bindNameInputs();
   renderAll();
-  if (document.querySelector("[data-board], [data-board-live], #game")) connect();
+  loadBroker(connect);
 
   window.ButtBoard = {
     getId,

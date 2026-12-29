@@ -46,7 +46,7 @@ const Wallet = (() => {
     state.rounds[id] = { ...next, version: version + 1 };
   }
   function read() {
-    const value = localStorage.getItem(key);
+    const value = ArcadeStore.getItem(key);
     const state = value ? JSON.parse(value) : fresh();
     // Remove the retired draw game, returning only unresolved stakes.
     const old = state.rounds.poker;
@@ -60,7 +60,7 @@ const Wallet = (() => {
     function write() {
       const state = read();
       commit(state, ...args);
-      localStorage.setItem(key, JSON.stringify(state));
+      ArcadeStore.setItem(key, JSON.stringify(state));
       return state;
     }
     return navigator.locks ? navigator.locks.request(key, write) : write();
