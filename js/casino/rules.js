@@ -313,8 +313,8 @@ const CasinoRules = (() => {
   const triples = [6, 10, 20, 40, 80, 500];
   function slotPay([a, b, c]) {
     if (a === b && b === c) return triples[a];
-    const pair = a === b || a === c ? a : b === c ? b : null;
-    return pair === null ? 0 : pair === 0 ? 3 : 2;
+    if ([a, b, c].filter((symbol) => symbol === 0).length === 2) return 3;
+    return a === b || b === c ? 2 : 0;
   }
   function slots(bet) {
     const stops = Array.from({ length: 3 }, () => random(strip.length));

@@ -53,7 +53,7 @@ function render() {
           (i === -1
             ? symbol(0).repeat(2) + "<span>Pair</span>"
             : i === -2
-              ? "<span class=otherPair>Other pair</span>"
+              ? "<span class=otherPair>Side by side</span>"
               : symbol(i).repeat(3)) +
           "<em>×" +
           (R.triples[i] || (i === -1 ? 3 : 2)) +
@@ -79,8 +79,8 @@ function render() {
       ? "Three " + name
       : "Pair of " + name;
     message(label + " · " + resultText(round), true);
-  } else if (round) message("No match · Spin again to play.");
-  else message("Any pair on the middle row wins.");
+  } else if (round) message("No win · Only cherries can skip a reel.");
+  else message("Match side by side · Cherries anywhere");
 }
 async function spin(next) {
   if (reduced.matches) return;
