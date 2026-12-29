@@ -1,6 +1,6 @@
 # Buttcoin Arcade
 
-Community arcade for [$BUTTCOIN](https://www.buttcoinworld.com/). The first cabinet is **Flappy Butt**: the peach Buttcoin logo with wings, flying past rugs, bear traps, red candles, and anonymous devs. The other cabinets are **Butt Pinball**, **Butt Breaker** and **Butt Invaders**. They keep personal bests on this device. All four games share a sound setting.
+Community arcade for [$BUTTCOIN](https://www.buttcoinworld.com/). The first cabinet is **Flappy Butt**: the peach Buttcoin logo with wings, flying past rugs, bear traps, red candles, and anonymous devs. The other cabinets are **Butt Ball**, **Butt Breaker** and **Butt Invaders**. They keep personal bests on this device. All four games share a sound setting.
 
 This is a fan / community site. Official home: [buttcoinworld.com](https://www.buttcoinworld.com/).
 
@@ -46,10 +46,10 @@ The game toolbar includes pause, restart, sound, fullscreen and instructions. Wi
 
 Use the All games, Arcade, Classics and Casino filters on the homepage. Classics share the game toolbar, sound preference and local timers. Personal best times are separate for each game mode. No server, sign-in or wallet is required.
 
-- Solitaire supports draw one and draw three, tap or drag, undo and automatic completion once the tableau is fully visible and the draw and waste piles are empty.
-- Minesweeper has three board sizes. Flag with a right-click, F on a focused square or the Flag button on touchscreens. Use the zoom controls and scroll on large boards.
-- Mahjong deals 144 tiles in a turtle layout. In portrait mode the layout turns so free ends face up and down. A shuffle may rearrange the surviving tiles if their current positions cannot be paired.
-- Checkers follows American movement and capture rules. Choose Easy, Medium, Hard or Two players on the same device.
+- Lone Peach (Solitaire) supports draw one and draw three, tap or drag, undo and automatic completion once the tableau is fully visible and the draw and waste piles are empty.
+- Rug Sweeper (Minesweeper) has three board sizes. Flag with a right-click, F on a focused square or the Flag button on touchscreens. Use the zoom controls and scroll on large boards.
+- Matching Cheeks (Mahjong) deals 144 tiles in a turtle layout. In portrait mode the layout turns so free ends face up and down. A shuffle may rearrange the surviving tiles if their current positions cannot be paired.
+- Cheekers (Checkers) follows American movement and capture rules. Choose Easy, Medium, Hard or Two players on the same device.
 
 Run `node tests/classics.cjs` for game rules, including 100 solvable Mahjong deals. Run `node tests/arcade.cjs` for the original cabinets.
 
@@ -59,10 +59,10 @@ The Butt Bank starts with 1,000 free chips, shared across all four games in this
 
 Choose 1, 5, 10, 25 or 100 chips. Blackjack adds chips to the wager, Roulette adds the selected amount to each spot, Slots uses it per spin and Hold’em uses it for the small blind. The shared meter tracks the highest stack after a win. The first target is 2,000 and each milestone doubles. Open Biggest stacks from the meter or the Casino tab on the leaderboard. Only a new best above 1,000 qualifies. The local history lists the ten latest records and the table where each was reached.
 
-- Butt Blackjack uses six decks. The dealer stands on soft 17. Natural blackjack pays 3 to 2. Split equal ranks once or double a two-card hand.
-- Butt Slots has three reels with 20 equally likely stops each. Two cherries anywhere on the center line pay 3×. Adjacent sevens pay 2×. Other pairs pay 2× on the first two reels only. Three matches pay the listed triple prize instead. 2,800 of the 8,000 outcomes pay (35%).
-- Butt Texas Hold’em is heads-up against the computer with alternating blinds. The big blind is twice the chosen small blind. Fixed bets are two small blinds pre-flop and on the flop, then four on the turn and river. Each round allows one raise. The best five of seven cards wins, with ties splitting the pot.
-- Butt Roulette has 37 pockets and a single zero. Select a bet type to see the exact groups of numbers. Undo, Clear and Repeat work before a spin.
+- Crackjack uses six decks. The dealer stands on soft 17. Natural blackjack pays 3 to 2. Split equal ranks once or double a two-card hand.
+- Lucky Cheeks has three reels with 20 equally likely stops each. Two cherries anywhere on the center line pay 3×. Adjacent sevens pay 2×. Other pairs pay 2× on the first two reels only. Three matches pay the listed triple prize instead. 2,800 of the 8,000 outcomes pay (35%).
+- Texas HODL’em is heads-up against the computer with alternating blinds. The big blind is twice the chosen small blind. Fixed bets are two small blinds pre-flop and on the flop, then four on the turn and river. Each round allows one raise. The best five of seven cards wins, with ties splitting the pot.
+- Ruglette has 37 pockets and a single zero. Select a bet type to see the exact groups of numbers. Undo, Clear and Repeat work before a spin.
 
 Blackjack and Poker hands resume after reload. Slots and Roulette save the result and balance together before animation. Pending bets that have not been dealt or spun are never deducted. Web Locks serialize updates between tabs where available. Use one tab at a time on browsers without Web Locks.
 

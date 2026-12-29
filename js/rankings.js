@@ -2,13 +2,13 @@
 const Rankings = (() => {
   const games = [
     ["flappy", "Flappy Butt", "points"],
-    ["pinball", "Butt Pinball", "points"],
+    ["pinball", "Butt Ball", "points"],
     ["breaker", "Butt Breaker", "points"],
     ["invaders", "Butt Invaders", "points"],
-    ["solitaire", "Butt Solitaire", "time", 2],
-    ["minesweeper", "Butt Minesweeper", "time", 3],
-    ["mahjong", "Butt Mahjong", "time"],
-    ["checkers", "Butt Checkers", "turns", 3],
+    ["solitaire", "Lone Peach", "time", 2],
+    ["minesweeper", "Rug Sweeper", "time", 3],
+    ["mahjong", "Matching Cheeks", "time"],
+    ["checkers", "Cheekers", "turns", 3],
   ];
   const boards = games.map(([slug, title, type, oldModes = 0]) => ({
     slug,
@@ -18,10 +18,10 @@ const Rankings = (() => {
     url: slug + ".html" + (slug === "checkers" ? "?ranked" : ""),
   }));
   const tables = [
-    ["blackjack", "Butt Blackjack"],
-    ["slots", "Butt Slots"],
-    ["poker", "Butt Texas Hold’em"],
-    ["roulette", "Butt Roulette"],
+    ["blackjack", "Crackjack"],
+    ["slots", "Lucky Cheeks"],
+    ["poker", "Texas HODL’em"],
+    ["roulette", "Ruglette"],
   ].map(([slug, title]) => ({
     slug,
     title,
