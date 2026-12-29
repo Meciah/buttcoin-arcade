@@ -201,19 +201,28 @@ function paint(canvas) {
   if (id === "mahjong") {
     for (let i of [-1, 1]) {
       c.save();
-      c.translate(180 + i * 67, 166);
-      c.rotate(i * 0.18);
-      ivory(-65, -99, 130, 188);
-      box(-54, -86, 108, 161, "#f3d69b");
-      for (let y of [-50, 0, 50])
-        for (let x of [-28, 28]) {
-          if (i < 0) coin(x, y, 19);
-          else {
-            circle(x, y, 19, "#116756");
-            circle(x, y, 12, "#faf4d9");
-            circle(x, y, 6, "#de482e");
-          }
-        }
+      c.translate(180 + i * 71, 151);
+      c.rotate(i * 0.13);
+      // A matching pair of sevens from the game's Coins suit.
+      for (const [y, color] of [[-78, "#101e38"], [-83, "#177069"], [-91, "#d5ad6a"]]) {
+        c.beginPath();
+        c.roundRect(-64, y, 128, 182, 13);
+        c.fillStyle = color;
+        c.fill();
+      }
+      ivory(-64, -96, 128, 182);
+      const face = c.createLinearGradient(-60, -92, 60, 82);
+      face.addColorStop(0, "#fffefa");
+      face.addColorStop(1, "#f2e3bc");
+      c.beginPath();
+      c.roundRect(-59, -91, 118, 172, 8);
+      c.fillStyle = face;
+      c.fill();
+      c.lineWidth = 2;
+      c.strokeStyle = "#dbbd81";
+      c.stroke();
+      glyph("7", 0, -15, 85, "#be3036");
+      coin(0, 32, 36);
       c.restore();
     }
   }

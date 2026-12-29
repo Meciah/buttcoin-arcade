@@ -48,7 +48,7 @@ Use the All games, Arcade, Classics and Casino filters on the homepage. Classics
 
 - Lone Peach (Solitaire) supports draw one and draw three, tap or drag, undo and automatic completion once the tableau is fully visible and the draw and waste piles are empty.
 - Rug Sweeper (Minesweeper) has three board sizes. Flag with a right-click, F on a focused square or the Flag button on touchscreens. Use the zoom controls and scroll on large boards.
-- Matching Cheeks (Mahjong) deals 144 tiles in a turtle layout. In portrait mode the layout turns so free ends face up and down. A shuffle may rearrange the surviving tiles if their current positions cannot be paired.
+- Buttjang (Mahjong) deals 144 tiles in a turtle layout. In portrait mode the layout turns so free ends face up and down. A shuffle may rearrange the surviving tiles if their current positions cannot be paired.
 - Cheekers (Checkers) follows American movement and capture rules. Choose Easy, Medium, Hard or Two players on the same device.
 
 Run `node tests/classics.cjs` for game rules, including 100 solvable Mahjong deals. Run `node tests/arcade.cjs` for the arcade games.

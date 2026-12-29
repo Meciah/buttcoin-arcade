@@ -7,7 +7,7 @@ const Rankings = (() => {
     ["invaders", "Butt Invaders", "points"],
     ["solitaire", "Lone Peach", "time", 2],
     ["minesweeper", "Rug Sweeper", "time", 3],
-    ["mahjong", "Matching Cheeks", "time"],
+    ["mahjong", "Buttjang", "time"],
     ["checkers", "Cheekers", "turns", 3],
   ];
   const boards = games.map(([slug, title, type, oldModes = 0]) => ({
