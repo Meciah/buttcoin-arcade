@@ -14,15 +14,25 @@ python3 -m http.server 3000
 
 Then visit `http://localhost:3000`.
 
-## Host on GitHub Pages
+## Publish to both repositories
 
-1. Create a GitHub repo and push this folder.
-2. In the repo: **Settings → Pages**.
-3. Source: **Deploy from a branch**.
-4. Branch: `main` (or `master`), folder: `/ (root)`.
-5. Save. The site will be at `https://<user>.github.io/<repo>/`.
+Every release goes to both GitHub repositories. GitHub Pages serves [the live arcade](https://buttcoiners.github.io/) from the root of `main` in [buttcoiners/buttcoiners.github.io](https://github.com/buttcoiners/buttcoiners.github.io). Pushing only to [Meciah/buttcoin-arcade](https://github.com/Meciah/buttcoin-arcade) leaves the public site unchanged.
 
-All links are relative, so the arcade works from a project Pages URL.
+When cloning from Meciah/buttcoin-arcade, add the production remote once with `git remote add live https://github.com/buttcoiners/buttcoiners.github.io.git`. Check both URLs with `git remote -v`.
+
+Fetch both branches and integrate any independent changes before testing. Push the same tested commit from local `main` to both repositories.
+
+```bash
+git fetch origin main
+git fetch live main
+# Reconcile any changes and run the tests before pushing.
+git push origin main
+git push live main
+git ls-remote origin refs/heads/main
+git ls-remote live refs/heads/main
+```
+
+Confirm both hashes match `git rev-parse main`. Wait for GitHub Pages to deploy that commit and verify the homepage and changed games on the public site.
 
 ## Arcade development
 
