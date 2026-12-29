@@ -314,7 +314,8 @@ const CasinoRules = (() => {
   function slotPay([a, b, c]) {
     if (a === b && b === c) return triples[a];
     if ([a, b, c].filter((symbol) => symbol === 0).length === 2) return 3;
-    return a === b || b === c ? 2 : 0;
+    // Sevens also pay on the right. Other non-cherry pairs start on the left.
+    return a === b || (b === 4 && c === 4) ? 2 : 0;
   }
   function slots(bet) {
     const stops = Array.from({ length: 3 }, () => random(strip.length));

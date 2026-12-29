@@ -122,15 +122,15 @@ for (const a of R.strip)
           ? [6, 10, 20, 40, 80, 500][a]
           : [a, b, c].filter((x) => x === 0).length === 2
             ? 3
-            : b === a || b === c
+            : b === a || (R.symbols[b] === "Seven" && b === c)
               ? 2
               : 0,
       );
       freq[mult] = (freq[mult] || 0) + 1;
     }
 assert.deepEqual(freq, {
-  0: 4478,
-  2: 1588,
+  0: 5200,
+  2: 866,
   3: 1512,
   6: 216,
   10: 125,

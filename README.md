@@ -48,7 +48,7 @@ Run `node tests/classics.cjs` for game rules, including 100 solvable Mahjong dea
 The four games share 1,000 free chips in local browser storage. Use Refill whenever the balance is below 1,000. Chips have no cash value. There are no deposits, purchases, withdrawals or network requests for play. Clearing site data resets everything.
 
 - Butt Blackjack uses six decks. The dealer stands on soft 17. Natural blackjack pays 3 to 2. Split equal ranks once or double a two-card hand.
-- Butt Slots has three reels with 20 equally likely stops each. Two cherries anywhere on the center line pay 3×. Other pairs pay 2× when side by side. Three matches pay the listed triple prize instead. 3,522 of the 8,000 outcomes pay.
+- Butt Slots has three reels with 20 equally likely stops each. Two cherries anywhere on the center line pay 3×. Adjacent sevens pay 2×. Other pairs pay 2× on the first two reels only. Three matches pay the listed triple prize instead. 2,800 of the 8,000 outcomes pay (35%).
 - Butt Texas Hold’em is heads-up against the computer with alternating 1/2 blinds. Fixed bets are 2 chips pre-flop and on the flop, then 4 on the turn and river. Each round allows one raise. The best five of seven cards wins, with ties splitting the pot.
 - Butt Roulette has 37 pockets and a single zero. Select a bet type to see the exact groups of numbers. Undo, Clear and Repeat work before a spin.
 
