@@ -291,7 +291,7 @@ window.addEventListener("keydown", (e) => {
     if (!e.repeat) togglePause();
     return;
   }
-  if (!keys[e.code] || (e.target.matches("button") && e.code === "Space"))
+  if (!keys[e.code] || (e.target.matches("button,a") && e.code === "Space"))
     return;
   e.preventDefault();
   if (!e.repeat) press(e.code, keys[e.code]);

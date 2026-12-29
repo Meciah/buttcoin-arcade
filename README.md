@@ -70,7 +70,11 @@ Pick a public nickname in the lobby before playing, on the leaderboard or in a r
 
 `leaderboard.html` lists eight boards. Flappy Butt, Pinball, Breaker and Invaders rank completed runs by points. Solitaire, Minesweeper and Mahjong rank wins by time. Checkers ranks wins against the computer by human turns, counting a multi-jump once. Each game combines all ranked modes on a single board. Casino balances can be refilled and local Checkers has two human players, so neither is ranked.
 
-Each board shows the top 20 personal bests and the best 10 results from this browser. The current board's personal best syncs on connection, improvement or rename via public retained MQTT messages. Offline results sync when that game or board next connects. Scores are unofficial, unverified and subject to broker retention. Use a nickname you are comfortable sharing publicly.
+On each game over screen, choose Leaderboard beside Play again. The game automatically sends eligible bests. Use Post my best in How to play to resend a saved result. Local two-player Checkers stays unranked.
+
+Each ranked board shows the top 20 personal bests and the best 10 results from this browser. The current board's personal best syncs on connection, improvement or rename via public retained MQTT messages. Offline results sync when that game or board next connects. Scores are unofficial, unverified and subject to broker retention. Use a nickname you are comfortable sharing publicly.
+
+Casino wins are separate from rankings. The trophy on each table opens Recent wins. The Casino wins tab on the leaderboard shows the latest net win per player for each game, newest first, plus the last ten wins stored on this browser. Only completed rounds returning more than the total stake count. Refills, losses and pushes never count. Public messages include the nickname, player ID, game, net free chips and time, with no balance or hand details.
 
 Run `python tests/boards.py chromium firefox webkit` with the same setup as the shared interface checks. A mock broker keeps test traffic local.
 

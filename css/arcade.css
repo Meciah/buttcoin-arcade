@@ -541,7 +541,7 @@ dialog input {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.machine .cabinetPrompt {
+.machine .screen > :is(.cabinetPrompt, .resultActions) {
   position: absolute;
   left: 50%;
   top: 58%;
@@ -554,7 +554,7 @@ dialog input {
   color: #1a1a1a;
   background: #ffca73;
 }
-#flappy .cabinetPrompt {
+#flappy .screen > :is(.cabinetPrompt, .resultActions) {
   top: 78%;
 }
 .classic .curtain h2 {
@@ -600,10 +600,122 @@ dialog input {
   .machine[id].classic .toolbar h1 {
     display: block;
   }
-  .machine .screen:has(.pad) .cabinetPrompt {
+  .machine .screen:has(.pad) > :is(.cabinetPrompt, .resultActions) {
     left: calc(50% - 38px);
   }
-  #pinball .cabinetPrompt {
+  #pinball .screen > :is(.cabinetPrompt, .resultActions) {
     left: 50%;
   }
+}
+
+.resultActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.machine .resultActions :is(.cabinetPrompt, #again, .resultBoard) {
+  padding-inline: 14px;
+  font:
+    18px Anton,
+    block;
+  min-height: 46px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.machine .resultBoard {
+  display: inline-flex;
+  align-items: center;
+  color: #1a1a1a;
+  background: #fff2d8;
+  border: 2px solid #1a1a1a;
+  box-shadow:
+    0 3px #1a1a1a,
+    0 0 0 2px #ffe6b4;
+  border-radius: 5px;
+  text-decoration: none;
+}
+.machine .resultBoard:hover {
+  background: #ffcb85;
+}
+.machine[id] dialog .postBest {
+  background: #fff9ee;
+  margin: 0 0 10px;
+}
+.machine[id] dialog .postBest:disabled,
+.machine[id] dialog .postBest[hidden] {
+  display: none;
+}
+.machine[id] #winsBtn {
+  background: #ffb658;
+}
+#wins ol {
+  padding: 0;
+  margin: 8px 0 16px;
+  list-style: none;
+}
+#wins h3 {
+  font:
+    22px Anton,
+    block;
+  margin: 8px 0;
+  text-transform: uppercase;
+}
+#wins p {
+  margin: 6px 0;
+}
+#wins li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  padding: 7px 0;
+  border-top: 1px solid #27180840;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#wins .score-pts {
+  color: #972c20;
+}
+#wins .score-date {
+  grid-column: 1/-1;
+  font-size: 14px;
+  font-weight: 400;
+}
+#wins .mine {
+  background: #ffb65840;
+}
+@media (max-width: 380px), (max-height: 400px) {
+  .machine .resultActions :is(.cabinetPrompt, #again, .resultBoard) {
+    font-size: 16px;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 355px) {
+  .machine[id].casino .toolbar h1 {
+    display: none;
+  }
+}
+.machine[id] #wins {
+  padding-top: 0;
+}
+.winsHeader {
+  position: sticky;
+  top: 0;
+  background: #fff2d8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  gap: 8px;
+  border-bottom: 2px solid #1a1a1a;
+}
+.machine[id] #wins .winsHeader button {
+  margin: 0;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font:
+    700 26px Archivo,
+    sans-serif;
 }

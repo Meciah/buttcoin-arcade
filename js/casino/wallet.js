@@ -42,6 +42,13 @@ const Wallet = (() => {
     const balance = state.chips - cost + (next.active ? 0 : next.paid);
     if (!Number.isSafeInteger(balance * 2) || balance < 0)
       throw Error("Invalid balance.");
+    // History is committed with the round, even if the animation is interrupted.
+    if (!next.active && next.paid > next.bet) {
+      state.wins ??= {};
+      const history = (state.wins[id] ??= []);
+      history.unshift({ score: next.paid - next.bet, at: Date.now() });
+      history.length = Math.min(10, history.length);
+    }
     state.chips = balance;
     state.rounds[id] = { ...next, version: version + 1 };
   }

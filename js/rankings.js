@@ -17,6 +17,18 @@ const Rankings = (() => {
     legacy: Array.from({ length: oldModes }, (_, i) => slug + "-" + i),
     url: slug + ".html" + (slug === "checkers" ? "?ranked" : ""),
   }));
+  const tables = [
+    ["blackjack", "Butt Blackjack"],
+    ["slots", "Butt Slots"],
+    ["poker", "Butt Texas Hold’em"],
+    ["roulette", "Butt Roulette"],
+  ].map(([slug, title]) => ({
+    slug,
+    title,
+    type: "wins",
+    legacy: [],
+    url: slug + ".html",
+  }));
   function read(key) {
     try {
       const rows = JSON.parse(ArcadeStore.getItem(key));
@@ -30,28 +42,43 @@ const Rankings = (() => {
     const localKey = "buttcoin-arcade-" + slug,
       cacheKey = "buttcoin-arcade-board-" + slug,
       bestKey = "buttcoin-arcade-best";
+    const wins = type === "wins";
     const valid = (n) =>
-      Number.isSafeInteger(n) &&
+      Number.isSafeInteger(wins ? n * 2 : n) &&
       n > 0 &&
       n <= (slug === "flappy" ? 9999 : 999999999);
     const compare = (a, b) =>
-      (type === "points" ? b.score - a.score : a.score - b.score) ||
+      (wins
+        ? b.at - a.at
+        : type === "points"
+          ? b.score - a.score
+          : a.score - b.score) ||
       a.at - b.at ||
       a.id.localeCompare(b.id);
     const format = (n) =>
-      type === "time"
-        ? Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0")
-        : n.toLocaleString("en-US") +
-          (type === "turns" ? (n === 1 ? " turn" : " turns") : "");
+      wins
+        ? "+" + n.toLocaleString("en-US") + (n === 1 ? " chip" : " chips")
+        : type === "time"
+          ? Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0")
+          : n.toLocaleString("en-US") +
+            (type === "turns" ? (n === 1 ? " turn" : " turns") : "");
     const community = new Map();
+    function history() {
+      if (!wins) return read(localKey);
+      try {
+        const results = Wallet.read().wins?.[slug];
+        if (Array.isArray(results)) return results;
+      } catch {}
+      return [];
+    }
     const local = () =>
-      read(localKey)
+      history()
         .filter((r) => valid(r?.score) && Number.isSafeInteger(r.at))
         .map((r) => ({
           id: player.id,
           score: r.score,
           at: r.at,
-          name: player.display(r.name, player.id),
+          name: wins ? player.name() : player.display(r.name, player.id),
         }))
         .sort(compare)
         .slice(0, 10);
@@ -62,7 +89,7 @@ const Rankings = (() => {
       return valid(legacy) ? Math.max(legacy, top) : top;
     }
     function record(score) {
-      if (!valid(score)) return false;
+      if (wins || !valid(score)) return false;
       const before = personalBest();
       const rows = local();
       rows.push({ name: player.name(), id: player.id, score, at: Date.now() });
@@ -82,6 +109,7 @@ const Rankings = (() => {
         row.game !== slug ||
         !valid(row.score) ||
         !Number.isSafeInteger(row.at) ||
+        (wins && row.at > Date.now() + 300000) ||
         row.at <= 0
       )
         return false;
@@ -162,5 +190,5 @@ const Rankings = (() => {
       cache,
     };
   }
-  return { boards, open };
+  return { boards, tables, open };
 })();

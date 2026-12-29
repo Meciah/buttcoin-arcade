@@ -231,3 +231,24 @@ equal(state.chips, 1500);
 console.log(
   "Shared balance, reload, refill and duplicate hand protection passed",
 );
+
+equal(state.wins.blackjack[0].score, 10);
+equal(state.wins.blackjack.length, 1);
+const beforeRefill = JSON.stringify(state.wins);
+play("slots", 0, "refill");
+equal(JSON.stringify(state.wins), beforeRefill);
+state = W.fresh();
+for (const table of ["slots", "roulette", "blackjack", "poker"]) {
+  const original = R[table];
+  for (let i = 0; i < 14; i++) {
+    R[table] = () => ({ active: false, bet: 5, paid: i + 4 });
+    play(table, i, "deal", 5);
+    equal(state.wins?.[table]?.length || 0, Math.min(10, Math.max(0, i - 1)));
+  }
+  list(
+    state.wins[table].map((w) => w.score),
+    [12, 11, 10, 9, 8, 7, 6, 5, 4, 3],
+  );
+  R[table] = original;
+}
+console.log("Net wins, ties, losses, history limits and refills passed");

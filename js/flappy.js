@@ -613,7 +613,13 @@
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
   window.addEventListener("keydown", (e) => {
     const tag = (e.target && e.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON") return;
+    if (
+      tag === "INPUT" ||
+      tag === "TEXTAREA" ||
+      tag === "BUTTON" ||
+      tag === "A"
+    )
+      return;
     if ([" ", "ArrowUp", "w", "W"].includes(e.key)) {
       e.preventDefault();
       flap();

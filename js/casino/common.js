@@ -155,18 +155,22 @@ async function transact(action, value, animate) {
   busy = true;
   machine.classList.add("busy");
   $("refill").disabled = true;
+  $("winsBtn").disabled = true;
   let error;
   try {
     const state = await Wallet.update(id, round?.version || 0, action, value);
     const next = state.rounds[id];
     if (animate) await animate(next);
     updateAccount(state);
-    if (next && !next.active && next.paid > next.bet && action !== "refill")
+    if (next && !next.active && next.paid > next.bet && action !== "refill") {
       sound(940, 0.22);
+      window.ButtBoard?.shareWin();
+    }
   } catch (e) {
     error = e.message;
   } finally {
     busy = false;
+    $("winsBtn").disabled = false;
     machine.classList.remove("busy");
     try {
       refresh();

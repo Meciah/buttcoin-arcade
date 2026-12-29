@@ -848,3 +848,40 @@ input {
     font-size: 11px;
   }
 }
+
+.board-tabs {
+  display: flex;
+  margin: 12px 0;
+  border: var(--edge);
+  background: #fff5e0;
+}
+.board-tabs a {
+  flex: 1;
+  text-align: center;
+  font: 20px/44px var(--title);
+  text-transform: uppercase;
+}
+.board-tabs a + a {
+  border-left: var(--edge);
+}
+.board-tabs a:hover {
+  background: #ffce88;
+}
+.board-tabs [aria-current] {
+  background: var(--gold);
+}
+.show-wins .board-stats {
+  display: none;
+}
+.show-wins .score-list li {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.show-wins .score-date {
+  flex-basis: 100%;
+  font-size: 15px;
+}
+.show-wins .score-name {
+  min-width: 0;
+  flex: 1;
+}

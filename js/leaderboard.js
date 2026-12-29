@@ -1,6 +1,15 @@
 (() => {
   const player = ArcadePlayer,
-    { boards } = Rankings;
+    { boards, tables } = Rankings;
+  const winsDialog = document.querySelector("#wins");
+  const wins = () => current?.board.type === "wins";
+  const status = document.querySelector("[data-board-status]");
+  const date = new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
   const picker = document.querySelector("#ranking");
   const link = document.querySelector("[data-board-link]");
   let current,
@@ -9,8 +18,7 @@
     frame;
   const topic = () => "buttcoin-arcade/v1/board/" + current.board.slug + "/";
   const setStatus = (text) => {
-    if (picker)
-      document.querySelector("[data-board-status]").textContent = text;
+    if (status) status.textContent = text;
   };
   function medal(score) {
     if (score >= 100) return "PEACH";
@@ -24,8 +32,11 @@
     el.replaceChildren();
     if (!rows.length) {
       const empty = document.createElement("li");
-      empty.textContent =
-        which === "community"
+      empty.textContent = wins()
+        ? which === "community"
+          ? "No wins to show yet."
+          : "No wins saved on this device yet."
+        : which === "community"
           ? "No scores here yet. Take the first spot!"
           : "No results on this device yet.";
       el.append(empty);
@@ -47,10 +58,11 @@
         (duplicate ? " · " + r.id.slice(-6) : "") +
         (mine ? " (you)" : "");
       for (const [cls, value] of [
-        ["rank", "#" + rank],
+        ...(wins() ? [] : [["rank", "#" + rank]]),
         ["name", name],
         ...(current.board.slug === "flappy" ? [["medal", medal(r.score)]] : []),
         ["pts", current.format(r.score)],
+        ...(wins() ? [["date", date.format(r.at)]] : []),
       ]) {
         const span = document.createElement("span");
         span.className = "score-" + cls;
@@ -63,6 +75,16 @@
   function render() {
     if (!current) return;
     current.cache();
+    if (postButton) {
+      const best = current.personalBest();
+      postButton.disabled = !best;
+      if (best)
+        postButton.textContent = "Post my best · " + current.format(best);
+    }
+    if (winsDialog) {
+      list("community", current.ranked().slice(0, 5));
+      list("local", current.local().slice(0, 3));
+    }
     if (!picker) return;
     const best = current.personalBest(),
       rank = current.rankFor(player.id);
@@ -75,13 +97,18 @@
     list("community", current.ranked());
     list("local", current.local());
   }
-  function publish() {
+  function publish(ack) {
     const mine = current?.sync();
     if (!live || !mine) return false;
-    client.publish(topic() + player.id, JSON.stringify(mine), {
-      qos: 1,
-      retain: true,
-    });
+    client.publish(
+      topic() + player.id,
+      JSON.stringify(mine),
+      {
+        qos: 1,
+        retain: true,
+      },
+      ack,
+    );
     return true;
   }
   function subscribe() {
@@ -95,19 +122,58 @@
     current = board ? Rankings.open(board) : null;
     if (link) {
       link.href = board ? "leaderboard.html#" + board.slug : "leaderboard.html";
-      link.textContent = board
-        ? "Leaderboard ↗"
-        : "Two players unranked · Scores ↗";
+      link.textContent = wins()
+        ? "All recent wins ↗"
+        : board
+          ? "Leaderboard ↗"
+          : "Two players unranked · Scores ↗";
+    }
+    if (postButton) {
+      postButton.hidden = !board;
+      postNote.textContent = !board
+        ? ""
+        : board.type === "points"
+          ? "Finish with points to post your best automatically."
+          : board.type === "turns"
+            ? "Beat the computer to post your fewest turns automatically."
+            : "Win to post your fastest time automatically.";
     }
     if (!current) return;
     if (picker) {
+      const casino = wins();
+      picker.replaceChildren();
+      for (const b of casino ? tables : boards)
+        picker.add(new Option(b.title, b.slug));
+      document
+        .querySelector(".board-shell")
+        .classList.toggle("show-wins", casino);
+      document.querySelector(".board-intro .pixel").textContent = casino
+        ? "★ FREE CHIPS ★"
+        : "★ HIGH SCORES ★";
+      document.querySelector(".board-intro h1").innerHTML = casino
+        ? 'Recent <span class="red">wins</span>'
+        : 'Leader<span class="red">board</span>';
+      document.querySelector("#community-heading").textContent = casino
+        ? "Community wins"
+        : "Community top 20";
+      document.querySelector("#local-heading").textContent = casino
+        ? "Your last 10 wins"
+        : "Your best 10";
+      document.querySelector("#board-rule").textContent = casino
+        ? "Latest win per player, newest first."
+        : "One best per player across all modes. Ties share a rank.";
+      document.querySelectorAll(".board-tabs a").forEach((a, i) => {
+        if (Boolean(i) === casino) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
       picker.value = board.slug;
       const play = document.querySelector("#play-ranked");
       play.href = board.url;
       play.textContent = "Play " + board.title;
       document.querySelector("#criterion").textContent = {
-        points: "Highest score · Finish a game to rank.",
-        time: "Fastest win · Times in minutes and seconds.",
+        wins: "Free chips gained after subtracting the bet. No cash value.",
+        points: "Finish with points. Your best posts automatically.",
+        time: "Your fastest win posts automatically (minutes and seconds).",
         turns:
           "Fewest turns to beat the computer. A multi-jump counts as one turn.",
       }[board.type];
@@ -116,7 +182,7 @@
     subscribe();
   }
   function recordRun(score) {
-    if (!current || !score) return;
+    if (!current || !score || wins()) return;
     const improved = current.record(score);
     const posted = improved && publish();
     render();
@@ -128,7 +194,47 @@
       posted,
     };
   }
+  const postButton =
+    link && !winsDialog ? document.createElement("button") : null;
+  const postNote = document.createElement("p");
+  if (postButton) {
+    postNote.setAttribute("role", "status");
+    postButton.textContent = "Post my best";
+    postButton.className = "postBest";
+    link.before(postNote, postButton);
+    postButton.onclick = () => {
+      const best = current?.personalBest();
+      if (!best || !current) return;
+      const board = current;
+      const summary = player.name() + " · " + current.format(best);
+      postNote.textContent = "Sending " + summary + "…";
+      if (
+        !publish((error) => {
+          if (current === board)
+            postNote.textContent = error
+              ? "Saved on this device. Try again later."
+              : "Posted " + summary + ".";
+        })
+      )
+        postNote.textContent =
+          "Saved on this device. Your best will post when this board reconnects.";
+    };
+  }
   window.ButtBoard = {
+    shareWin() {
+      if (wins()) {
+        publish();
+        render();
+      }
+    },
+    addLink(container) {
+      if (!current || container.querySelector(".resultBoard")) return;
+      const a = document.createElement("a");
+      a.className = "resultBoard";
+      a.href = "leaderboard.html#" + current.board.slug;
+      a.textContent = "Leaderboard";
+      container.append(a);
+    },
     getId: () => player.id,
     personalBest: () => current?.personalBest() || 0,
     rankFor: (id) => current?.rankFor(id) || 0,
@@ -141,10 +247,9 @@
       ),
   };
   if (picker) {
-    for (const b of boards) picker.add(new Option(b.title, b.slug));
     const fromHash = () =>
       select(
-        boards.find(
+        [...boards, ...tables].find(
           (b) =>
             b.slug === location.hash.slice(1) ||
             b.legacy.includes(location.hash.slice(1)),
@@ -157,7 +262,22 @@
     fromHash();
   } else {
     const cabinet = document.querySelector(".machine");
-    if (!cabinet.classList.contains("classic"))
+    if (winsDialog) {
+      select(tables.find((b) => b.slug === cabinet.id));
+      winsDialog.querySelector(".winsHeader button").onclick = () =>
+        winsDialog.close();
+      document.querySelector("#winsBtn").onclick = () => {
+        render();
+        winsDialog.showModal();
+        winsDialog.scrollTop = 0;
+      };
+      window.addEventListener("storage", (e) => {
+        if (e.key === Wallet.key) {
+          current.sync();
+          render();
+        }
+      });
+    } else if (!cabinet.classList.contains("classic"))
       ButtBoard.selectMode(cabinet.id, 0);
   }
   window.addEventListener("playerchange", () => {
@@ -173,7 +293,7 @@
   });
   loadBroker(() => {
     if (!window.mqtt) {
-      setStatus("Offline · Showing saved scores");
+      setStatus("Offline · Showing saved results");
       return;
     }
     client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", {
@@ -185,7 +305,7 @@
     client.on("connect", () => {
       live = true;
       subscribe();
-      setStatus("Live community scores");
+      setStatus("Live community results");
     });
     client.on("message", (path, bytes) => {
       if (!current || !path.startsWith(topic()) || bytes.length > 1024) return;
@@ -204,7 +324,7 @@
     });
     function offline() {
       live = false;
-      setStatus("Offline · Showing saved scores");
+      setStatus("Offline · Showing saved results");
     }
     client.on("error", offline);
     client.on("close", offline);

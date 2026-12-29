@@ -8,7 +8,7 @@
     />
     <title>Butt Blackjack | Buttcoin Arcade</title>
     <link rel="icon" href="assets/img/favicon.png" />
-    <link rel="stylesheet" href="css/arcade.css?v=20" />
+    <link rel="stylesheet" href="css/arcade.css?v=21" />
     <link rel="stylesheet" href="css/casino.css?v=20" />
   </head>
   <body>
@@ -19,7 +19,8 @@
           ><span>Casino</span></a
         >
         <h1>Butt Blackjack</h1>
-        <button id="muteBtn">Sound on</button
+        <button id="winsBtn">Recent wins</button
+        ><button id="muteBtn">Sound on</button
         ><button id="full">Full screen</button><button id="help">Rules</button>
       </div>
       <div class="lounge">
@@ -29,7 +30,7 @@
             ><strong id="chips">1,000</strong
             ><button id="refill">Refill</button>
           </div>
-          <small>Free play · No cash value</small>
+          <small>Public wins · No cash value</small>
         </div>
         <section class="surface" aria-label="Six-deck blackjack">
           <div id="stage"></div>
@@ -60,12 +61,30 @@
         </p>
         <form method="dialog"><button>Back to game</button></form>
       </dialog>
+      <dialog id="wins" aria-labelledby="wins-title">
+        <div class="winsHeader">
+          <h2 id="wins-title">Recent wins</h2>
+          <button type="button" aria-label="Close recent wins">×</button>
+        </div>
+        <p>Latest win per player after subtracting the bet.</p>
+        <small data-board-status role="status">Connecting…</small>
+        <ol data-board="community"></ol>
+        <h3>Your last 3 wins</h3>
+        <ol data-board="local"></ol>
+        <a data-board-link href="leaderboard.html">All recent wins ↗</a>
+        <form method="dialog"><button>Back to game</button></form>
+      </dialog>
     </main>
     <script src="js/storage.js"></script>
-    <script src="js/controls.js?v=20"></script>
+    <script src="js/controls.js?v=21"></script>
     <script src="js/casino/rules.js?v=2"></script>
-    <script src="js/casino/wallet.js?v=20"></script>
-    <script src="js/casino/common.js?v=20"></script>
+    <script src="js/casino/wallet.js?v=21"></script>
+    <script src="js/filter.js"></script>
+    <script src="js/player.js?v=2"></script>
+    <script src="js/broker.js"></script>
+    <script src="js/rankings.js?v=3"></script>
+    <script src="js/leaderboard.js?v=23"></script>
+    <script src="js/casino/common.js?v=21"></script>
     <script src="js/casino/blackjack.js"></script>
   </body>
 </html>

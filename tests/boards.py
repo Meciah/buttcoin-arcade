@@ -14,7 +14,7 @@ window.mqtt = {connect:()=>({
  },
  subscribe(path){window.subscription=path},
  unsubscribe(){window.subscription=null},
- publish(path,data,opts){sent.push({path,row:JSON.parse(data),opts})}
+ publish(path,data,opts,ack){sent.push({path,row:JSON.parse(data),opts});ack?.()}
 })}
 """
 
@@ -110,6 +110,60 @@ def check(engine):
         assert js("subscription") == "buttcoin-arcade/v1/board/"+board["slug"]+"/+"
         assert js("document.querySelector('[data-board-link]').hash") == "#"+board["slug"]
         assert js("ArcadePlayer.name()") == "Gold"
+        slug = board["slug"]
+        if slug=="flappy":
+            page.click("canvas")
+            page.wait_for_selector(".resultBoard")
+            js("ButtBoard.recordRun(8)")
+        elif board["type"]=="points":
+            js("score=25000;lives=1;lose();wakeFrame()")
+        elif slug=="checkers":
+            js(jump)
+        else:
+            js("elapsed=41000;finish('Won',true)")
+        page.wait_for_selector(".resultBoard")
+        assert js("document.querySelector('.resultBoard').hash") == "#" + slug
+        assert js("sent.at(-1).row.game") == slug
+        page.click("#help")
+        page.click(".postBest")
+        assert "Posted Gold" in page.inner_text("dialog[open]")
+        page.click("dialog[open] form button")
+    for game in ["slots","blackjack","roulette","poker"]:
+        page.goto(ROOT+game+".html")
+        page.wait_for_function("window.subscription")
+        assert js("subscription.endsWith('/'+machine.id+'/+')")
+        if game=="slots":
+            js("""() => {
+              R.slots = bet => ({bet,paid:bet*6,line:[0,0,0],stops:[0,0,0]});
+              return transact("deal",5);
+            }""")
+            assert js("sent.length===1 && sent[0].row.score===25")
+            js("transact('deal',1)")
+            assert js("sent.at(-1).row.score===5")
+            js("""() => {
+              const send=(id,score,at)=>handlers.message(subscription.slice(0,-1)+id,
+                JSON.stringify({id,game:'slots',name:'Guest',score,at}));
+              send('butt-old',500,1000);
+              send('butt-new',1,2000);
+              send('butt-new',5,1000);
+            }""")
+        page.click("#winsBtn")
+        assert page.is_visible("#wins[open]")
+        assert js("document.querySelector('[data-board-link]').hash")== "#"+game
+        if game=="slots":
+            page.wait_for_selector('#wins [data-board=community] li:nth-child(3)')
+            assert page.locator("#wins [data-board=community] .score-pts").all_text_contents()==["+5 chips","+1 chip","+500 chips"]
+            page.click("[data-board-link]")
+            page.wait_for_selector(".show-wins")
+            assert page.locator("#ranking option").count()==4
+            assert page.locator("[data-board=local] .score-pts").all_text_contents()==["+5 chips","+25 chips"]
+            assert not page.is_visible(".board-stats")
+            page.click(".board-tabs a:first-child")
+            page.wait_for_function("subscription.endsWith('flappy/+')")
+            assert page.locator("#ranking option").count()==8
+        else:
+            page.click('[aria-label="Close recent wins"]')
+            assert not page.is_visible("#wins")
     page.goto(ROOT+"chat.html")
     assert page.input_value("#chatName") == "Gold"
     assert not errors, errors

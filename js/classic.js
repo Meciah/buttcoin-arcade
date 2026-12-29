@@ -103,6 +103,7 @@ function reset() {
   elapsed = 0;
   setControl(pauseControl, "Pause");
   overlay.classList.remove("end");
+  overlay.querySelector(".resultBoard")?.remove();
   overlay.hidden = true;
   document.querySelectorAll(".celebration").forEach((el) => el.remove());
   $("best").textContent = game.untimed
@@ -141,6 +142,7 @@ function finish(title, win, detail = "") {
   }
   if (!game.untimed) $("time").textContent = format(seconds);
   overlay.classList.add("end");
+  window.ButtBoard?.addLink($("again").parentElement);
   finished = true;
   sound(win ? 880 : 130);
   show(

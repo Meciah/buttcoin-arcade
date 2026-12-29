@@ -35,6 +35,9 @@ const icons = {
     "M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6",
     "M9 3v6H3M15 3v6h6M15 21v-6h6M9 21v-6H3",
   ],
+  winsBtn: [
+    "M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 15v5M7 21h10",
+  ],
   help: [
     "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3l-1 2M12 17v.2",
   ],
@@ -163,6 +166,7 @@ function confirmRestart(active, reset) {
 
 // An accessible counterpart to the canvas status, also usable by touch.
 function cabinetPrompt(label, action) {
+  machine.querySelector(".resultActions")?.remove();
   let button = machine.querySelector(".cabinetPrompt");
   if (!label) {
     button?.remove();
@@ -173,9 +177,16 @@ function cabinetPrompt(label, action) {
     button.className = "cabinetPrompt";
     machine.querySelector(".screen").append(button);
   }
+  if (label === "Play again") {
+    const actions = document.createElement("div");
+    actions.className = "resultActions";
+    button.replaceWith(actions);
+    actions.append(button);
+    window.ButtBoard?.addLink(actions);
+  }
   button.textContent = label;
   button.onclick = () => {
-    button.remove();
+    cabinetPrompt();
     action();
   };
 }
