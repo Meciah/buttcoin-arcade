@@ -181,10 +181,13 @@ const CasinoRules = (() => {
 
   // Heads-up fixed limit. The button posts the small blind and acts first
   // before the flop. One raise per street keeps the controls predictable.
+  function limit(r) {
+    return (r.unit ?? 1) * (r.board.length < 4 ? 2 : 4);
+  }
   function moves(r, credit) {
     if (!r.active) return {};
     const due = Math.max(0, r.cpuBet - r.bet);
-    const step = r.board.length < 4 ? 2 : 4;
+    const step = limit(r);
     const options = due
       ? { fold: 0, call: Math.min(due, Math.floor(credit)) }
       : { check: 0 };
@@ -231,7 +234,7 @@ const CasinoRules = (() => {
           ? 1
           : 0;
     const roll = random();
-    const step = r.board.length < 4 ? 2 : 4;
+    const step = limit(r);
     if (
       due &&
       r.acted &&
@@ -264,13 +267,16 @@ const CasinoRules = (() => {
     credit = 1000,
     shoe = deck(),
     random = Math.random,
+    unit = 1,
   ) {
-    if (credit < 2) throw Error("Refill to play the next hand.");
+    if (!denominations.includes(unit) || credit < 2 * unit)
+      throw Error("Choose smaller blinds or refill your chips.");
     const r = {
       active: true,
       button,
-      bet: button ? 1 : 2,
-      cpuBet: button ? 2 : 1,
+      unit,
+      bet: button ? unit : 2 * unit,
+      cpuBet: button ? 2 * unit : unit,
       shoe,
       cards: shoe.splice(-2),
       cpu: shoe.splice(-2),

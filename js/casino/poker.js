@@ -1,3 +1,4 @@
+let unit;
 const streets = { 0: "Pre-flop", 3: "Flop", 4: "Turn", 5: "River" };
 function cards(codes, winning = []) {
   return (
@@ -19,6 +20,8 @@ function render() {
   const r = round,
     board = r?.board || [],
     active = r?.active;
+  unit ??= r?.unit ?? 1;
+  const blinds = unit + " / " + 2 * unit;
   const player = r?.cards || [null, null],
     opponent = r?.show ? r.cpu : [null, null];
   const hand = board.length ? R.best([...player, ...board]) : null;
@@ -58,7 +61,7 @@ function render() {
       "You",
       player,
       r?.button,
-      hand?.name || (r ? "In pot · " + amount(r.bet) : "Blinds 1 / 2"),
+      hand?.name || (r ? "In pot · " + amount(r.bet) : "Blinds " + blinds),
     ) +
     "</div>";
   if (active) {
@@ -86,15 +89,21 @@ function render() {
           : " · Your turn"),
     );
   } else {
-    panel.innerHTML = button(
-      "deal",
-      r ? "Next hand" : "Deal",
-      account.chips < 2,
-      "primary",
-    );
-    if (account.chips < 2) message("Refill your chips to deal again.");
-    else if (!r)
-      message("Play heads-up against the computer. You post 1 chip.");
+    panel.innerHTML =
+      chips(unit) +
+      '<div class="actions"><div class="wager"><span>Blinds</span>' +
+      blinds +
+      "</div>" +
+      button(
+        "deal",
+        r ? "Next hand" : "Deal",
+        account.chips < 2 * unit,
+        "primary",
+      ) +
+      "</div>";
+    if (account.chips < 2 * unit)
+      message("Choose smaller blinds or refill your chips.");
+    else if (!r) message("Choose the small blind. The big blind is double.");
     else
       message(
         r.result +
@@ -110,9 +119,16 @@ function render() {
 }
 bootCasino({
   render,
-  async click(action) {
+  async click(action, value) {
+    if (action === "chip") {
+      if (!round?.active) {
+        unit = Number(value);
+        render();
+      }
+      return;
+    }
     const before = round?.board.length || 0;
-    await transact(action);
+    await transact(action, unit);
     const targets =
       action === "deal"
         ? ".pokerSeat .playing"

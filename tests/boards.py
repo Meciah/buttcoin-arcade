@@ -132,12 +132,22 @@ def check(engine):
         page.goto(ROOT+game+".html")
         page.wait_for_function("window.subscription")
         assert js("subscription.endsWith('/'+machine.id+'/+')")
+        assert page.locator("#panel [data-action=chip]").count()==5
+        if game=="poker":
+            page.click('[data-action=chip][data-value="25"]')
+            assert "25 / 50" in page.inner_text("#panel")
+            page.click('[data-action=deal]')
+            page.wait_for_function("round?.active && round.bet===25 && round.cpuBet===50")
+            page.reload()
+            assert js("round.unit===25 && account.chips===1005")
+            assert page.is_disabled("#refill")
+            assert page.locator("[data-action=chip]").count()==0
         if game=="slots":
             js("""() => {
               R.slots = bet => ({bet,paid:bet*6,line:[0,0,0],stops:[0,0,0]});
               return transact("deal",5);
             }""")
-            assert js("sent.length===1 && sent[0].row.score===25")
+            assert js("sent.length===2 && sent[0].row.game==='stack' && sent[0].row.score===1025 && sent[1].row.score===25")
             js("transact('deal',1)")
             assert js("sent.at(-1).row.score===5")
             js("""() => {
@@ -155,9 +165,14 @@ def check(engine):
             assert page.locator("#wins [data-board=community] .score-pts").all_text_contents()==["+5 chips","+1 chip","+500 chips"]
             page.click("[data-board-link]")
             page.wait_for_selector(".show-wins")
-            assert page.locator("#ranking option").count()==4
+            assert page.locator("#ranking option").count()==5
             assert page.locator("[data-board=local] .score-pts").all_text_contents()==["+5 chips","+25 chips"]
             assert not page.is_visible(".board-stats")
+            page.select_option("#ranking","stack")
+            page.wait_for_selector(".show-stacks")
+            assert page.inner_text("[data-board-best]")=="1,030"
+            assert page.locator("[data-board=local] .score-pts").all_text_contents()==["1,030","1,025"]
+            assert page.locator(".mine .score-name").inner_text()=="Gold (you)"
             page.click(".board-tabs a:first-child")
             page.wait_for_function("subscription.endsWith('flappy/+')")
             assert page.locator("#ranking option").count()==8

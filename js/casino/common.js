@@ -144,7 +144,48 @@ function updateAccount(state) {
   if (ArcadeStore.temporary)
     machine.querySelector(".cash small").textContent =
       "Temporary chips · No cash value";
-  $("refill").disabled = account.chips >= 1000 || busy;
+  const total = Wallet.stack(account);
+  const peak = account.peaks?.[0]?.score ?? Wallet.start;
+  let goal = 2 * Wallet.start;
+  while (goal <= peak && Number.isFinite(goal)) goal *= 2;
+  $("peak").textContent = amount(peak);
+  $("stackGoal").textContent = amount(goal);
+  $("stackMeter").max = goal;
+  $("stackMeter").value = peak;
+  $("stackLink").title =
+    "Biggest stack leaderboard · " +
+    amount(peak) +
+    " best · " +
+    amount(goal) +
+    " next";
+  const held = total - account.chips;
+  $("chips").title =
+    amount(account.chips) + " available · " + amount(held) + " in play";
+  $("refill").disabled = total >= Wallet.start || busy;
+  $("refill").title = "Top up to 1,000 including chips in play";
+  const other = ["poker", "blackjack"].find(
+    (game) => game !== id && account.rounds[game]?.active,
+  );
+  const resume = $("resumeHand");
+  resume.hidden = !other;
+  if (other) {
+    resume.href = other + ".html";
+    resume.textContent =
+      "Resume " +
+      (other === "poker" ? "poker" : "blackjack") +
+      " · " +
+      amount(account.rounds[other].bet);
+  }
+}
+let recordTimer;
+function celebratePeak() {
+  clearTimeout(recordTimer);
+  $("peakLabel").textContent = "New best!";
+  $("stackLink").classList.add("newPeak");
+  recordTimer = setTimeout(() => {
+    $("peakLabel").textContent = "Best stack";
+    $("stackLink").classList.remove("newPeak");
+  }, 3500);
 }
 function refresh() {
   updateAccount(Wallet.read());
@@ -161,10 +202,13 @@ async function transact(action, value, animate) {
     const state = await Wallet.update(id, round?.version || 0, action, value);
     const next = state.rounds[id];
     if (animate) await animate(next);
+    const newPeak =
+      state.peaks?.[0]?.score > (account.peaks?.[0]?.score ?? Wallet.start);
     updateAccount(state);
     if (next && !next.active && next.paid > next.bet && action !== "refill") {
+      if (newPeak) celebratePeak();
       sound(940, 0.22);
-      window.ButtBoard?.shareWin();
+      window.ButtBoard?.shareWin(newPeak);
     }
   } catch (e) {
     error = e.message;
@@ -179,7 +223,8 @@ async function transact(action, value, animate) {
       return;
     }
     if (error) message(error);
-    else if (action === "refill") message("Refilled to 1,000 free chips.");
+    else if (action === "refill")
+      message("Stack refilled to 1,000 including chips in play.");
   }
 }
 function bootCasino(game) {

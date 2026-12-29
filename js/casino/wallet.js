@@ -2,12 +2,20 @@
 // are saved between decisions. A stale tab cannot settle a hand twice.
 const Wallet = (() => {
   const key = "buttcoin-casino-v1";
+  const start = 1000;
+  // Stakes in open hands belong to the stack until those hands settle.
+  function stack(state) {
+    return Object.values(state.rounds).reduce(
+      (sum, r) => sum + (r.active ? r.bet : 0),
+      state.chips,
+    );
+  }
   function fresh() {
-    return { chips: 1000, rounds: {} };
+    return { chips: start, rounds: {} };
   }
   function commit(state, id, version, action, value) {
     if (action === "refill") {
-      state.chips = Math.max(1000, state.chips);
+      state.chips += Math.max(0, start - stack(state));
       return;
     }
     const prev = state.rounds[id];
@@ -19,7 +27,7 @@ const Wallet = (() => {
     if (action === "deal") {
       if (prev?.active) throw Error("Finish the current hand first.");
       if (id === "poker") {
-        next = R.poker(!prev?.button, state.chips);
+        next = R.poker(!prev?.button, state.chips, undefined, undefined, value);
         cost = next.bet;
       } else if (id === "roulette") {
         next = R.roulette(value, prev?.history);
@@ -42,15 +50,22 @@ const Wallet = (() => {
     const balance = state.chips - cost + (next.active ? 0 : next.paid);
     if (!Number.isSafeInteger(balance * 2) || balance < 0)
       throw Error("Invalid balance.");
+    state.chips = balance;
+    state.rounds[id] = { ...next, version: version + 1 };
     // History is committed with the round, even if the animation is interrupted.
     if (!next.active && next.paid > next.bet) {
       state.wins ??= {};
       const history = (state.wins[id] ??= []);
-      history.unshift({ score: next.paid - next.bet, at: Date.now() });
+      const at = Date.now();
+      history.unshift({ score: next.paid - next.bet, at });
       history.length = Math.min(10, history.length);
+      const score = stack(state);
+      if (score > (state.peaks?.[0]?.score ?? start)) {
+        const peaks = (state.peaks ??= []);
+        peaks.unshift({ score, at, table: id });
+        peaks.length = Math.min(10, peaks.length);
+      }
     }
-    state.chips = balance;
-    state.rounds[id] = { ...next, version: version + 1 };
   }
   function read() {
     const value = ArcadeStore.getItem(key);
@@ -72,5 +87,5 @@ const Wallet = (() => {
     }
     return navigator.locks ? navigator.locks.request(key, write) : write();
   }
-  return { key, fresh, read, commit, update };
+  return { key, start, stack, fresh, read, commit, update };
 })();

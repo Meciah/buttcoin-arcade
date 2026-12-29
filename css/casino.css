@@ -1642,3 +1642,113 @@ body:has(.casino) {
     min-height: var(--cell);
   }
 }
+
+/* One stack follows the player between all four tables. */
+#stackLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font: 19px block;
+  color: #fff6da;
+  white-space: nowrap;
+}
+#stackLink b {
+  color: #ffd477;
+  font-weight: 400;
+}
+#stackLink:hover #peakLabel {
+  text-decoration: underline;
+}
+#stackLink svg {
+  vertical-align: middle;
+}
+#stackLink.newPeak {
+  color: #92ffcb;
+  text-shadow: 0 0 10px #3ca766;
+}
+#stackLink.newPeak b {
+  color: inherit;
+}
+#stackMeter {
+  width: clamp(90px, 13vw, 195px);
+  height: 12px;
+  border: 1px solid #eac77c96;
+  border-radius: 6px;
+  background: #070615;
+  overflow: hidden;
+  appearance: none;
+}
+#stackMeter::-webkit-progress-bar {
+  background: #070615;
+}
+#stackMeter::-webkit-progress-value {
+  background: linear-gradient(#ffef95, #ee9425);
+}
+#stackMeter::-moz-progress-bar {
+  background: linear-gradient(#ffef95, #ee9425);
+}
+#resumeHand {
+  font: 18px block;
+  color: #ffd477;
+  text-decoration: underline;
+  padding: 6px;
+}
+#wins a + a {
+  margin-top: 10px;
+}
+#poker .wager {
+  font-size: 23px;
+}
+@media (max-width: 900px) {
+  #stackLink {
+    gap: 6px;
+    font-size: 17px;
+  }
+  #stackMeter {
+    width: 72px;
+  }
+  .casino .cash small {
+    font-size: 14px;
+    max-width: 96px;
+  }
+}
+@media (max-width: 700px) {
+  .casino .cash {
+    flex-wrap: wrap;
+  }
+  #stackLink {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  #stackLink .nextGoal {
+    display: none;
+  }
+  #stackMeter {
+    width: 100%;
+    height: 6px;
+  }
+}
+@media (max-width: 520px) {
+  .casino .cash small {
+    display: none;
+  }
+  .casino .cash > div {
+    gap: 5px;
+  }
+  .casino #refill {
+    padding-inline: 7px;
+  }
+  .casino .cash strong {
+    font-size: 21px;
+  }
+}
+@media (max-width: 360px) {
+  .casino .cash img {
+    width: 20px;
+  }
+  #stackLink {
+    font-size: 16px;
+  }
+}

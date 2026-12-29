@@ -885,3 +885,15 @@ input {
   min-width: 0;
   flex: 1;
 }
+.show-stacks [data-board="local"] li {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.show-stacks .score-date {
+  flex-basis: 100%;
+  font-size: 15px;
+}
+.show-stacks .score-name {
+  min-width: 0;
+  flex: 1;
+}

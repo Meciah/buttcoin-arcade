@@ -221,9 +221,10 @@ play("blackjack", 1, "double");
 equal(state.chips, 25);
 throws(() => play("blackjack", 1, "double"));
 play("slots", 0, "refill");
-equal(state.chips, 1000);
+equal(W.stack(state), 1000);
+equal(state.chips, 998); // Two chips are committed to the open poker hand.
 play("slots", 0, "deal", 100);
-equal(state.chips, 900 + state.rounds.slots.paid);
+equal(state.chips, 898 + state.rounds.slots.paid);
 throws(() => play("slots", 0, "deal", 100));
 state.chips = 1500;
 play("roulette", 0, "refill");
@@ -252,3 +253,47 @@ for (const table of ["slots", "roulette", "blackjack", "poker"]) {
   R[table] = original;
 }
 console.log("Net wins, ties, losses, history limits and refills passed");
+
+for (const unit of R.denominations) {
+  const hand = R.poker(true, 10000, R.deck(), passive, unit);
+  equal(hand.bet, unit);
+  equal(hand.cpuBet, 2 * unit);
+  equal(R.moves(hand, 10000).raise, 3 * unit);
+  equal(R.playPoker(hand, "call", 10000, passive), unit);
+  equal(R.playPoker(hand, "bet", 10000, passive), 2 * unit);
+  equal(R.playPoker(hand, "bet", 10000, passive), 4 * unit);
+  const cpu = R.poker(false, 10000, R.deck(), () => 0.99, unit);
+  equal(cpu.bet, 2 * unit);
+  equal(cpu.cpuBet, 4 * unit);
+  throws(() => R.poker(true, unit, R.deck(), passive, unit));
+}
+state = W.fresh();
+throws(() => play("poker", 0, "deal", 3));
+play("poker", 0, "deal", 100);
+equal(state.chips, 900);
+play("slots", 0, "refill");
+equal(state.chips, 900);
+equal(state.peaks, undefined);
+const originalSlots = R.slots;
+R.slots = (bet) => ({ bet, paid: bet * 3 });
+play("slots", 0, "deal", 25);
+equal(state.peaks[0].score, 1050);
+equal(state.peaks[0].table, "slots");
+play("poker", 1, "fold");
+equal(state.chips, 950);
+play("roulette", 0, "refill");
+equal(state.chips, 1000);
+equal(state.peaks.length, 1);
+play("slots", 1, "deal", 25);
+equal(state.peaks.length, 1);
+state = JSON.parse(JSON.stringify(state));
+state.rounds.blackjack = { ...deal(5, 6, 6, 10, 10, 9), version: 1 };
+state.chips -= 5;
+play("blackjack", 1, "double");
+equal(state.peaks[0].score, 1060);
+equal(state.peaks[0].table, "blackjack");
+equal(state.peaks[1].score, 1050);
+R.slots = originalSlots;
+console.log(
+  "All Hold’em stakes, shared peaks, reload and open-hand refill accounting passed",
+);

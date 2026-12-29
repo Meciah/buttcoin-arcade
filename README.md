@@ -45,11 +45,13 @@ Run `node tests/classics.cjs` for game rules, including 100 solvable Mahjong dea
 
 ## Casino
 
-The four games share 1,000 free chips in local browser storage. Use Refill whenever the balance is below 1,000. Chips have no cash value. There are no deposits, purchases, withdrawals or network requests for play. Clearing site data resets everything.
+The Butt Bank starts with 1,000 free chips, shared across all four games in this browser. The available balance excludes open bets. Refill tops the stack up to 1,000 counting those bets, so switching games mid-hand cannot create extra chips. Chips have no cash value. Games play offline. Clearing site data resets the local bank.
+
+Choose 1, 5, 10, 25 or 100 chips. Blackjack adds chips to the wager, Roulette adds the selected amount to each spot, Slots uses it per spin and Hold’em uses it for the small blind. The shared meter tracks the highest stack after a win. The first target is 2,000 and each milestone doubles. Open Biggest stacks from the meter or the Casino tab on the leaderboard. Only a new best above 1,000 qualifies. The local history lists the ten latest records and the table where each was reached.
 
 - Butt Blackjack uses six decks. The dealer stands on soft 17. Natural blackjack pays 3 to 2. Split equal ranks once or double a two-card hand.
 - Butt Slots has three reels with 20 equally likely stops each. Two cherries anywhere on the center line pay 3×. Adjacent sevens pay 2×. Other pairs pay 2× on the first two reels only. Three matches pay the listed triple prize instead. 2,800 of the 8,000 outcomes pay (35%).
-- Butt Texas Hold’em is heads-up against the computer with alternating 1/2 blinds. Fixed bets are 2 chips pre-flop and on the flop, then 4 on the turn and river. Each round allows one raise. The best five of seven cards wins, with ties splitting the pot.
+- Butt Texas Hold’em is heads-up against the computer with alternating blinds. The big blind is twice the chosen small blind. Fixed bets are two small blinds pre-flop and on the flop, then four on the turn and river. Each round allows one raise. The best five of seven cards wins, with ties splitting the pot.
 - Butt Roulette has 37 pockets and a single zero. Select a bet type to see the exact groups of numbers. Undo, Clear and Repeat work before a spin.
 
 Blackjack and Poker hands resume after reload. Slots and Roulette save the result and balance together before animation. Pending bets that have not been dealt or spun are never deducted. Web Locks serialize updates between tabs where available. Use one tab at a time on browsers without Web Locks.
@@ -68,13 +70,13 @@ Run `node tests/casino.cjs` to check card rules, payouts, every slot combination
 
 Pick a public nickname in the lobby before playing, on the leaderboard or in a ranked game's help dialog. Names also appear in chat. Each browser gets a random player ID and a default nickname like `buttcoiner-3a921`. Renaming keeps the ID and best scores. Duplicate names show a short ID suffix on the board.
 
-`leaderboard.html` lists eight boards. Flappy Butt, Pinball, Breaker and Invaders rank completed runs by points. Solitaire, Minesweeper and Mahjong rank wins by time. Checkers ranks wins against the computer by human turns, counting a multi-jump once. Each game combines all ranked modes on a single board. Casino balances can be refilled and local Checkers has two human players, so neither is ranked.
+`leaderboard.html` lists eight boards. Flappy Butt, Pinball, Breaker and Invaders rank completed runs by points. Solitaire, Minesweeper and Mahjong rank wins by time. Checkers ranks wins against the computer by human turns, counting a multi-jump once. Each game combines all ranked modes on a single board. Local Checkers has two human players and is unranked. Casino records appear in the Casino tab.
 
 On each game over screen, choose Leaderboard beside Play again. The game automatically sends eligible bests. Use Post my best in How to play to resend a saved result. Local two-player Checkers stays unranked.
 
 Each ranked board shows the top 20 personal bests and the best 10 results from this browser. The current board's personal best syncs on connection, improvement or rename via public retained MQTT messages. Offline results sync when that game or board next connects. Scores are unofficial, unverified and subject to broker retention. Use a nickname you are comfortable sharing publicly.
 
-Casino wins are separate from rankings. The trophy on each table opens Recent wins. The Casino wins tab on the leaderboard shows the latest net win per player for each game, newest first, plus the last ten wins stored on this browser. Only completed rounds returning more than the total stake count. Refills, losses and pushes never count. Public messages include the nickname, player ID, game, net free chips and time, with no balance or hand details.
+Casino wins are separate from rankings. The trophy on each table opens Recent wins. Choosing a table under Casino on the leaderboard shows the latest net win per player for each game, newest first, plus the last ten wins stored on this browser. Only completed rounds returning more than the total stake count. Refills, losses and pushes never count. The public feed includes nickname, player ID, game, net win and time. The separate stack board shares each player’s peak chip count and time. Neither feed sends cards or pending bets.
 
 Run `python tests/boards.py chromium firefox webkit` with the same setup as the shared interface checks. A mock broker keeps test traffic local.
 

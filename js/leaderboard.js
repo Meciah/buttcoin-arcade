@@ -1,6 +1,7 @@
 (() => {
   const player = ArcadePlayer,
-    { boards, tables } = Rankings;
+    { boards, tables, stack } = Rankings;
+  const casinoBoards = [stack, ...tables];
   const winsDialog = document.querySelector("#wins");
   const wins = () => current?.board.type === "wins";
   const status = document.querySelector("[data-board-status]");
@@ -58,11 +59,15 @@
         (duplicate ? " · " + r.id.slice(-6) : "") +
         (mine ? " (you)" : "");
       for (const [cls, value] of [
-        ...(wins() ? [] : [["rank", "#" + rank]]),
+        ...(wins() || (current.board === stack && which === "local")
+          ? []
+          : [["rank", "#" + rank]]),
         ["name", name],
         ...(current.board.slug === "flappy" ? [["medal", medal(r.score)]] : []),
         ["pts", current.format(r.score)],
-        ...(wins() ? [["date", date.format(r.at)]] : []),
+        ...(wins() || (current.board === stack && which === "local")
+          ? [["date", date.format(r.at)]]
+          : []),
       ]) {
         const span = document.createElement("span");
         span.className = "score-" + cls;
@@ -97,11 +102,10 @@
     list("community", current.ranked());
     list("local", current.local());
   }
-  function publish(ack) {
-    const mine = current?.sync();
+  function send(mine, ack) {
     if (!live || !mine) return false;
     client.publish(
-      topic() + player.id,
+      "buttcoin-arcade/v1/board/" + mine.game + "/" + player.id,
       JSON.stringify(mine),
       {
         qos: 1,
@@ -111,9 +115,16 @@
     );
     return true;
   }
+  function publish(ack) {
+    return send(current?.sync(), ack);
+  }
+  function publishPeak() {
+    if (wins() && live) send(Rankings.open(stack).sync());
+  }
   function subscribe() {
     if (!live || !current) return;
     client.subscribe(topic() + "+");
+    publishPeak();
     publish();
   }
   function select(board) {
@@ -140,28 +151,40 @@
     }
     if (!current) return;
     if (picker) {
-      const casino = wins();
+      const peak = board === stack;
+      const casino = peak || wins();
       picker.replaceChildren();
-      for (const b of casino ? tables : boards)
+      for (const b of casino ? casinoBoards : boards)
         picker.add(new Option(b.title, b.slug));
       document
         .querySelector(".board-shell")
-        .classList.toggle("show-wins", casino);
+        .classList.toggle("show-wins", wins());
+      document
+        .querySelector(".board-shell")
+        .classList.toggle("show-stacks", peak);
       document.querySelector(".board-intro .pixel").textContent = casino
         ? "★ FREE CHIPS ★"
         : "★ HIGH SCORES ★";
-      document.querySelector(".board-intro h1").innerHTML = casino
-        ? 'Recent <span class="red">wins</span>'
-        : 'Leader<span class="red">board</span>';
-      document.querySelector("#community-heading").textContent = casino
-        ? "Community wins"
-        : "Community top 20";
-      document.querySelector("#local-heading").textContent = casino
-        ? "Your last 10 wins"
-        : "Your best 10";
-      document.querySelector("#board-rule").textContent = casino
-        ? "Latest win per player, newest first."
-        : "One best per player across all modes. Ties share a rank.";
+      document.querySelector(".board-intro h1").innerHTML = peak
+        ? 'Biggest <span class="red">stacks</span>'
+        : casino
+          ? 'Recent <span class="red">wins</span>'
+          : 'Leader<span class="red">board</span>';
+      document.querySelector("#community-heading").textContent = peak
+        ? "Casino top 20"
+        : casino
+          ? "Community wins"
+          : "Community top 20";
+      document.querySelector("#local-heading").textContent = peak
+        ? "Your stack records"
+        : casino
+          ? "Your last 10 wins"
+          : "Your best 10";
+      document.querySelector("#board-rule").textContent = peak
+        ? "Highest stack per player across all four tables. Refills never set records."
+        : casino
+          ? "Latest win per player, newest first."
+          : "One best per player across all modes. Ties share a rank.";
       document.querySelectorAll(".board-tabs a").forEach((a, i) => {
         if (Boolean(i) === casino) a.setAttribute("aria-current", "page");
         else a.removeAttribute("aria-current");
@@ -169,8 +192,10 @@
       picker.value = board.slug;
       const play = document.querySelector("#play-ranked");
       play.href = board.url;
-      play.textContent = "Play " + board.title;
+      play.textContent = peak ? "Choose a casino game" : "Play " + board.title;
       document.querySelector("#criterion").textContent = {
+        stack:
+          "Start with 1,000 free chips. Win at any table to set a record above 1,000.",
         wins: "Free chips gained after subtracting the bet. No cash value.",
         points: "Finish with points. Your best posts automatically.",
         time: "Your fastest win posts automatically (minutes and seconds).",
@@ -221,8 +246,9 @@
     };
   }
   window.ButtBoard = {
-    shareWin() {
+    shareWin(newPeak) {
       if (wins()) {
+        if (newPeak) publishPeak();
         publish();
         render();
       }
@@ -249,7 +275,7 @@
   if (picker) {
     const fromHash = () =>
       select(
-        [...boards, ...tables].find(
+        [...boards, ...casinoBoards].find(
           (b) =>
             b.slug === location.hash.slice(1) ||
             b.legacy.includes(location.hash.slice(1)),
@@ -271,16 +297,19 @@
         winsDialog.showModal();
         winsDialog.scrollTop = 0;
       };
-      window.addEventListener("storage", (e) => {
-        if (e.key === Wallet.key) {
-          current.sync();
-          render();
-        }
-      });
     } else if (!cabinet.classList.contains("classic"))
       ButtBoard.selectMode(cabinet.id, 0);
   }
+  if (picker || winsDialog) {
+    window.addEventListener("storage", (event) => {
+      if (event.key === Wallet.key && (wins() || current?.board === stack)) {
+        current.sync();
+        render();
+      }
+    });
+  }
   window.addEventListener("playerchange", () => {
+    publishPeak();
     publish();
     render();
   });
