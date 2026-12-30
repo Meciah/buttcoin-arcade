@@ -123,13 +123,27 @@ footer a:hover {
   isolation: isolate;
   justify-content: center;
   gap: 3vw;
-  border-bottom: var(--edge);
-  padding: clamp(18px, 3vh, 36px) 0;
+  padding: clamp(18px, 3vh, 36px) 0 12px;
   background: repeating-conic-gradient(
     from 0deg at 50% 95%,
     #c0392b1c 0deg 7.5deg,
     transparent 7.5deg 15deg
   );
+}
+.fan-credit {
+  margin: 0;
+  padding: 7px 12px;
+  border-bottom: var(--edge);
+  background: var(--paper);
+  font-size: clamp(14px, 1.2vw, 17px);
+  text-align: center;
+  text-wrap: balance;
+}
+.fan-credit strong {
+  color: #972c20;
+}
+.fan-credit span {
+  white-space: nowrap;
 }
 .poster h1 {
   font-size: clamp(36px, 6.3vw, 90px);
