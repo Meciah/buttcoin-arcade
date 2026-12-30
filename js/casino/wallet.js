@@ -70,6 +70,8 @@ const Wallet = (() => {
   function read() {
     const value = ArcadeStore.getItem(key);
     const state = value ? JSON.parse(value) : fresh();
+    // A pre-reset peak must not block a new qualifying stack.
+    if (state.peaks) state.peaks = state.peaks.filter(Rankings.eligible);
     // Remove the retired draw game, returning only unresolved stakes.
     const old = state.rounds.poker;
     if (old?.held) {

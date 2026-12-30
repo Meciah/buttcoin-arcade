@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = "http://127.0.0.1:3000/"
 MOCK = """
+window.cutoff = Date.parse("2026-12-29T14:00:00Z");
 window.sent = [];
 window.handlers = {};
 window.mqtt = {connect:()=>({
@@ -40,8 +41,16 @@ def check(engine):
     page.reload()
     assert page.input_value("#player")==alias
     assert js("document.querySelector('.ticker-track').style.animationPlayState==='paused'")
-    js("""localStorage.setItem('buttcoin-arcade-solitaire-0',JSON.stringify([{name:"Gold",score:61,at:10}]));
-        localStorage.setItem('buttcoin-arcade-solitaire-1',JSON.stringify([{name:"Gold",score:59,at:20}]))""")
+    js("""localStorage.setItem('buttcoin-arcade-solitaire-0',JSON.stringify([{name:"Gold",score:1,at:cutoff-1},{name:"Gold",score:61,at:cutoff}]));
+        localStorage.setItem('buttcoin-arcade-solitaire-1',JSON.stringify([{name:"Gold",score:59,at:cutoff+1}]))""")
+    js("""() => {
+      localStorage.setItem("buttcoin-arcade-best", "999");
+      localStorage.setItem("buttcoin-arcade-flappy", JSON.stringify([{score:999,at:cutoff-1}]));
+      localStorage.setItem("buttcoin-arcade-board-pinball", JSON.stringify([
+        {id:"butt-expired",game:"pinball",score:99999,at:cutoff-1,name:"Expired"}]));
+      localStorage.setItem("buttcoin-casino-v1", JSON.stringify({
+        chips:1000, rounds:{}, peaks:[{score:9000,at:cutoff-1,table:"slots"}]}));
+    }""")
     page.fill("#player", "Buttcoiner")
     page.click(".player-strip button")
     assert js("ArcadePlayer.name()") == alias
@@ -61,7 +70,7 @@ def check(engine):
     assert page.inner_text("[data-board-best]") == "21,000"
     js("""() => {
       const send=(id,name,score,game='pinball')=>handlers.message(subscription.slice(0,-1)+id,
-        JSON.stringify({id,game,name,score,at:1000}));
+        JSON.stringify({id,game,name,score,at:cutoff}));
       send('butt-123456','BUTTCOINER',22000);
       send('butt-234567','Red Peach',21000);
       send('butt-234567','Red Peach',1);
@@ -112,6 +121,7 @@ def check(engine):
         assert js("ArcadePlayer.name()") == "Gold"
         slug = board["slug"]
         if slug=="flappy":
+            assert js("!sent.length && !ButtBoard.personalBest()")
             page.click("canvas")
             page.wait_for_selector(".resultBoard")
             js("ButtBoard.recordRun(8)")
@@ -153,9 +163,10 @@ def check(engine):
             js("""() => {
               const send=(id,score,at)=>handlers.message(subscription.slice(0,-1)+id,
                 JSON.stringify({id,game:'slots',name:'Guest',score,at}));
-              send('butt-old',500,1000);
-              send('butt-new',1,2000);
-              send('butt-new',5,1000);
+              send('butt-expired',1000,cutoff-1);
+              send('butt-old',500,cutoff);
+              send('butt-new',1,cutoff+1);
+              send('butt-new',5,cutoff);
             }""")
         page.click("#winsBtn")
         assert page.is_visible("#wins[open]")

@@ -122,8 +122,10 @@ footer a:hover {
   position: relative;
   isolation: isolate;
   justify-content: center;
-  gap: 3vw;
-  padding: clamp(18px, 3vh, 36px) 0 12px;
+  flex-wrap: wrap;
+  gap: 14px 3vw;
+  border-bottom: var(--edge);
+  padding: clamp(18px, 3vh, 36px) 0 14px;
   background: repeating-conic-gradient(
     from 0deg at 50% 95%,
     #c0392b1c 0deg 7.5deg,
@@ -131,18 +133,28 @@ footer a:hover {
   );
 }
 .fan-credit {
+  flex: 0 0 100%;
   margin: 0;
-  padding: 7px 12px;
-  border-bottom: var(--edge);
-  background: var(--paper);
+  padding-inline: 12px;
   font-size: clamp(14px, 1.2vw, 17px);
   text-align: center;
   text-wrap: balance;
+  text-shadow: 0 1px var(--paper);
 }
 .fan-credit strong {
-  color: #972c20;
+  display: inline-block;
+  padding: 2px 9px;
+  background: #982f23;
+  color: #fff6db;
+  font: 700 0.86em/1.5 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-shadow: none;
+  transform: rotate(-1deg);
 }
 .fan-credit span {
+  color: #842519;
+  font-weight: 700;
   white-space: nowrap;
 }
 .poster h1 {
@@ -152,14 +164,14 @@ footer a:hover {
     4px 4px #19181735;
   letter-spacing: -0.01em;
 }
-.poster span,
+.poster > span,
 .mono,
 .art small {
   font: 500 14px/1.35 var(--mono);
   letter-spacing: 0.045em;
   text-transform: uppercase;
 }
-.poster span {
+.poster > span {
   border-block: 2px solid;
   padding: 6px;
   color: #972c20;
@@ -345,7 +357,7 @@ footer p {
   .shelf {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .poster span {
+  .poster > span {
     display: none;
   }
   .cab h2 {
@@ -379,6 +391,14 @@ footer p {
   .mast nav a {
     min-width: 44px;
     justify-content: center;
+  }
+  .fan-credit strong {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 5px;
+  }
+  .fan-credit [aria-hidden] {
+    display: none;
   }
   .poster h1 {
     font-size: 11.2vw;
@@ -445,7 +465,11 @@ footer p {
   }
 }
 @media (orientation: landscape) and (max-height: 540px) {
-  .poster,
+  .poster {
+    padding: 6px 0;
+  }
+  .poster h1,
+  .poster > span,
   .sectionTitle,
   .cab span {
     display: none;

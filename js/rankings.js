@@ -1,5 +1,8 @@
 // The slug is shared by links, local history and the retained MQTT topic.
 const Rankings = (() => {
+  // Fixed reset, not a rolling window. Include scores at exactly 9 AM EST.
+  const cutoff = Date.parse("2026-12-29T09:00:00-05:00");
+  const eligible = (row) => Number.isSafeInteger(row?.at) && row.at >= cutoff;
   const games = [
     ["flappy", "Flappy Butt", "points"],
     ["pinball", "Butt Ball", "points"],
@@ -47,8 +50,7 @@ const Rankings = (() => {
     const { slug, type } = board,
       player = ArcadePlayer;
     const localKey = "buttcoin-arcade-" + slug,
-      cacheKey = "buttcoin-arcade-board-" + slug,
-      bestKey = "buttcoin-arcade-best";
+      cacheKey = "buttcoin-arcade-board-" + slug;
     const wins = type === "wins";
     const peak = type === "stack";
     const valid = (n) =>
@@ -84,7 +86,7 @@ const Rankings = (() => {
     }
     const local = () =>
       history()
-        .filter((r) => valid(r?.score) && Number.isSafeInteger(r.at))
+        .filter((r) => valid(r?.score) && eligible(r))
         .map((r) => ({
           id: player.id,
           score: r.score,
@@ -98,10 +100,7 @@ const Rankings = (() => {
         .sort(compare)
         .slice(0, 10);
     function personalBest() {
-      const legacy =
-        slug === "flappy" ? Number(ArcadeStore.getItem(bestKey)) : 0;
-      const top = local()[0]?.score || 0;
-      return valid(legacy) ? Math.max(legacy, top) : top;
+      return local()[0]?.score || 0;
     }
     function record(score) {
       if (wins || peak || !valid(score)) return false;
@@ -112,8 +111,6 @@ const Rankings = (() => {
         localKey,
         JSON.stringify(rows.sort(compare).slice(0, 10)),
       );
-      if (slug === "flappy")
-        ArcadeStore.setItem(bestKey, Math.max(score, before));
       return before !== personalBest();
     }
     function receive(row, id) {
@@ -123,9 +120,8 @@ const Rankings = (() => {
         row?.id !== id ||
         row.game !== slug ||
         !valid(row.score) ||
-        !Number.isSafeInteger(row.at) ||
-        (wins && row.at > Date.now() + 300000) ||
-        row.at <= 0
+        !eligible(row) ||
+        (wins && row.at > Date.now() + 300000)
       )
         return false;
       const name = player.display(row.name, id);
@@ -142,7 +138,7 @@ const Rankings = (() => {
       const rows = local();
       for (const old of board.legacy) {
         for (const row of read("buttcoin-arcade-" + old)) {
-          if (valid(row?.score) && Number.isSafeInteger(row.at))
+          if (valid(row?.score) && eligible(row))
             rows.push({
               id: player.id,
               name: player.display(row.name, player.id),
@@ -165,12 +161,10 @@ const Rankings = (() => {
       ArcadeStore.setItem(migrated, "1");
     }
     function sync() {
-      const score = personalBest();
-      if (!score) return;
-      const at =
-        local()[0]?.score === score
-          ? local()[0].at
-          : community.get(player.id)?.at || Date.now();
+      // Never give an undated legacy high score a new timestamp on reconnect.
+      const best = local()[0];
+      if (!best) return;
+      const { score, at } = best;
       const mine = {
         v: 1,
         id: player.id,
@@ -205,5 +199,5 @@ const Rankings = (() => {
       cache,
     };
   }
-  return { boards, tables, stack, open };
+  return { boards, tables, stack, open, eligible };
 })();
