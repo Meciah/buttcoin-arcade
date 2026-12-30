@@ -84,6 +84,12 @@ action("Shuffle", () => {
 const sizeButton = action("Zoom", () => {
   const zoom = board.classList.toggle("zoom");
   sizeButton.textContent = zoom ? "Fit" : "Zoom";
+  sizeButton.setAttribute("aria-pressed", String(zoom));
+  if (zoom) {
+    // Keep the selected tile in view, or center the enlarged board.
+    const target = board.querySelector(".selected, .hint") || board;
+    target.scrollIntoView({ block: "center", inline: "center" });
+  }
 });
 function active() {
   return all.filter((i) => faces[i] != null);
@@ -167,7 +173,7 @@ function draw() {
   metric(live.size + " tiles");
   statusLine(
     findPairs().length
-      ? "Match two bright tiles with the same number and symbol."
+      ? "Match bright tiles by number and symbol."
       : "No pairs left. Try Undo or Shuffle.",
   );
 }

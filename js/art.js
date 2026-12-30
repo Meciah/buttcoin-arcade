@@ -399,6 +399,14 @@ window.addEventListener("pageshow", () => {
 
 // Duplicate the ribbon for a seamless loop, without repeating it to screen readers.
 const ribbon = document.querySelector(".ticker-track");
+const sayings = ribbon.firstElementChild.textContent.split("◆")
+  .map((s) => s.trim()).filter(Boolean);
+const previous = Number(ArcadeStore.getItem("arcade-lore") ?? -1);
+const first = previous < 0 ? 0 :
+  (previous + 1 + Math.floor(Math.random() * (sayings.length - 1))) % sayings.length;
+ArcadeStore.setItem("arcade-lore", first);
+ribbon.firstElementChild.textContent =
+  [...sayings.slice(first), ...sayings.slice(0, first)].join(" ◆ ") + " ◆ ";
 const repeat = ribbon.firstElementChild.cloneNode(true);
 repeat.setAttribute("aria-hidden", "true");
 ribbon.append(repeat);

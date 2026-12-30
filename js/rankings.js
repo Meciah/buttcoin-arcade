@@ -2,7 +2,8 @@
 const Rankings = (() => {
   // Fixed reset, not a rolling window. Include scores at exactly 9 AM EST.
   const cutoff = Date.parse("2026-12-29T09:00:00-05:00");
-  const eligible = (row) => Number.isSafeInteger(row?.at) && row.at >= cutoff;
+  const eligible = (row) =>
+    Number.isSafeInteger(row?.at) && row.at >= cutoff && row.at <= Date.now() + 300000;
   const games = [
     ["flappy", "Flappy Butt", "points"],
     ["pinball", "Butt Ball", "points"],
@@ -121,13 +122,16 @@ const Rankings = (() => {
         row.game !== slug ||
         !valid(row.score) ||
         !eligible(row) ||
-        (wins && row.at > Date.now() + 300000)
+        (row.v !== undefined && row.v !== 1) ||
+        typeof row.name !== "string" || row.name.length > 64
       )
         return false;
       const name = player.display(row.name, id);
       const next = { game: slug, id, name, score: row.score, at: row.at };
       const old = community.get(id);
-      if (old && compare(next, old) > 0) return false;
+      if (old && (compare(next, old) > 0 ||
+          (old.score === next.score && old.at === next.at && old.name === name)))
+        return false;
       community.set(id, next);
       return true;
     }
@@ -163,7 +167,10 @@ const Rankings = (() => {
     function sync() {
       // Never give an undated legacy high score a new timestamp on reconnect.
       const best = local()[0];
-      if (!best) return;
+      if (!best) {
+        community.delete(player.id);
+        return;
+      }
       const { score, at } = best;
       const mine = {
         v: 1,

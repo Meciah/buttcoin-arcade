@@ -44,7 +44,7 @@ The game toolbar includes pause, restart, sound, fullscreen and instructions. Wi
 
 ## Classics
 
-Use the All games, Arcade, Classics and Casino filters on the homepage. Classics share the game toolbar, sound preference and local timers. Personal best times are separate for each game mode. No server, sign-in or wallet is required.
+Use the All games, Arcade, Classics and Casino filters on the homepage. Classics share the game toolbar, sound preference and local timers. The game and leaderboard show the same personal best across ranked modes. No server, sign-in or wallet is required.
 
 - Lone Peach (Solitaire) supports draw one and draw three, tap or drag, undo and automatic completion once the tableau is fully visible and the draw and waste piles are empty.
 - Rug Sweeper (Minesweeper) has three board sizes. Flag with a right-click, F on a focused square or the Flag button on touchscreens. Use the zoom controls and scroll on large boards.
@@ -82,9 +82,9 @@ Pick a public nickname on the homepage before playing, on the leaderboard or in 
 
 `leaderboard.html` lists eight boards. Flappy Butt, Pinball, Breaker and Invaders rank completed runs by points. Solitaire, Minesweeper and Mahjong rank wins by time. Checkers ranks wins against the computer by human turns, counting a multi-jump once. Each game combines all ranked modes on a single board. Local Checkers has two human players and is unranked. Casino records appear in the Casino tab.
 
-On each game over screen, choose Leaderboard beside Play again. The game automatically sends eligible bests. Use Post my best in How to play to resend a saved result. Local two-player Checkers stays unranked.
+Choose Leaderboard beside Play again. Copy puts the completed result and play link on the clipboard. The leaderboard can also copy a personal best or latest casino win. The game automatically sends eligible bests. Use Post my best in How to play to resend a saved result. Local two-player Checkers stays unranked.
 
-Each ranked board shows the top 20 personal bests and the best 10 results from this browser. The current board's personal best syncs on connection, improvement or rename via public retained MQTT messages. Offline results sync when that game or board next connects. Scores are unofficial, unverified and subject to broker retention. Use a nickname you are comfortable sharing publicly.
+Each ranked board shows the top 20 personal bests and the best 10 results from this browser. The current board's personal best syncs on connection, improvement or rename via public retained MQTT messages. Results save locally before upload. Each board keeps its latest pending result until the broker acknowledges it. Reopening any game or leaderboard retries pending results, using the current nickname. The December 29, 2026, 9 a.m. EST cutoff applies to all boards. Scores are unofficial, unverified and subject to broker retention. Use a nickname you are comfortable sharing publicly.
 
 Casino wins are separate from rankings. The trophy on each table opens Recent wins. Choosing a table under Casino on the leaderboard shows the latest net win per player for each game, newest first, plus the last ten wins stored on this browser. Only completed rounds returning more than the total stake count. Refills, losses and pushes never count. The public feed includes nickname, player ID, game, net win and time. The separate stack board shares each player’s peak chip count and time. Neither feed sends cards or pending bets.
 

@@ -61,6 +61,11 @@
     return img;
   }
 
+  window.addEventListener("bestchange", () => {
+    state.best = window.ButtBoard.personalBest();
+    draw();
+  });
+
   function bestScore() {
     try {
       const rows = JSON.parse(ArcadeStore.getItem(SCORE_KEY) || "[]");
@@ -172,7 +177,9 @@
     if (state.mode !== "play") return;
     state.mode = "dead";
     beep(140, 0.22, "sawtooth", 0.045);
+    const improved = state.score > state.best;
     saveScore(state.score);
+    state.quip = window.ButtBoard?.quip(improved, state.score > 0);
   }
 
   function medal(score) {
@@ -558,9 +565,7 @@
         "Score " + state.score,
         "Best " + state.best,
         rank ? "Rank #" + rank : medal(state.score),
-        touchControls.matches
-          ? "Tap to retry"
-          : "Click or press Space to retry",
+        state.quip || "Try again",
       ]);
     } else if (state.paused) {
       panel("PAUSED", ["Choose Resume or press P", "to get back in the air"]);
@@ -590,7 +595,7 @@
       state.paused ||
       (state.mode === "dead" && state.birdY >= H - FLOOR - 20)
     ) {
-      if (state.mode === "dead") cabinetPrompt("Play again", flap);
+      if (state.mode === "dead") cabinetPrompt("Play again", flap, state.score);
       sleeping = true;
       return;
     }

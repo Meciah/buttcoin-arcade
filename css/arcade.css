@@ -829,3 +829,32 @@ dialog input {
     display: none;
   }
 }
+
+/* Record accents stay clear of controls and never intercept input. */
+.recordCoin {
+  position: fixed;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 60;
+}
+.machine .resultActions .copyScore {
+  min-width: 62px;
+  padding: 0 7px;
+  min-height: 46px;
+  font: 17px Anton, block;
+  text-transform: uppercase;
+  border: 2px solid #ffe6b4;
+  border-radius: 5px;
+  background: #241d32;
+}
+@media (max-width: 460px), (max-height: 480px) {
+  .machine .resultActions {
+    gap: 7px;
+  }
+  .machine .resultActions :is(.cabinetPrompt, #again, .resultBoard, .copyScore) {
+    font-size: 15px;
+    padding-inline: 6px;
+  }
+}

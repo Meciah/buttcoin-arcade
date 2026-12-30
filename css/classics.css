@@ -293,7 +293,7 @@
   line-height: 0.95;
 }
 #mahjong #board img {
-  width: 52%;
+  width: min(52%, calc(var(--th) * 0.42));
   pointer-events: none;
 }
 #mahjong #board b {
@@ -507,19 +507,32 @@
     0 0.21em #1a675a,
     0 0.26em 0.1em #051921;
 }
-@container (aspect-ratio < 4/5) {
+@container (aspect-ratio < 1/1) {
   #mahjong #board {
-    --tile: min(11.6cqw, 5.64cqh);
-    --th: calc(var(--tile) * 1.1);
+    /* Keep the faces upright and reserve room for the raised edges. */
+    --tile: min(11.6cqw, 9cqh);
+    --th: min(calc(var(--tile) * 1.16), 6.25cqh);
     width: calc(8.6 * var(--tile));
     height: calc(15.9 * var(--th));
   }
   #mahjong #board button {
+    font-size: calc(var(--th) * 0.45);
     left: calc((var(--y) * 0.5 - var(--z) * 0.08 + 0.26) * var(--tile));
     top: calc((var(--x) * 0.5 - var(--z) * 0.08 - 0.2) * var(--th));
   }
   #mahjong #board.zoom {
     --tile: max(56px, min(14cqw, 7cqh));
+    --th: calc(var(--tile) * 1.1);
+  }
+}
+/* A wider, shorter tile fits the number and symbol side by side. */
+@container (7/10 < aspect-ratio < 1/1) {
+  #mahjong #board:not(.zoom) button {
+    flex-direction: row;
+    font-size: calc(var(--th) * 0.64);
+  }
+  #mahjong #board:not(.zoom) img {
+    width: 46%;
   }
 }
 #minesweeper .curtain.end:not([hidden]) {

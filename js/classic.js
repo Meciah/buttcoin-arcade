@@ -61,9 +61,6 @@ syncMute();
 function settingIndex() {
   return setting?.selectedIndex || 0;
 }
-function recordKey() {
-  return "buttcoin-arcade-" + machine.id + "-" + settingIndex() + "-seconds";
-}
 function format(seconds) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
@@ -103,17 +100,20 @@ function reset() {
   elapsed = 0;
   setControl(pauseControl, "Pause");
   overlay.classList.remove("end");
-  overlay.querySelector(".resultBoard")?.remove();
+  overlay.querySelectorAll(".resultBoard, .copyScore").forEach((el) => el.remove());
   overlay.hidden = true;
   document.querySelectorAll(".celebration").forEach((el) => el.remove());
-  $("best").textContent = game.untimed
-    ? ""
-    : "Best " + (read(recordKey()) ? format(+read(recordKey())) : "—");
   window.ButtBoard?.selectMode(machine.id, settingIndex());
+  const best = window.ButtBoard?.personalBest();
+  $("best").textContent = game.untimed ? "" : "Best " + (best ? format(best) : "—");
   game.reset();
   clock();
   view.scrollTo(0, 0);
 }
+window.addEventListener("bestchange", () => {
+  const best = window.ButtBoard.personalBest();
+  if (!game.untimed) $("best").textContent = "Best " + (best ? format(best) : "—");
+});
 function show(title, detail, button) {
   $("result").textContent = title;
   $("detail").textContent = detail;
@@ -124,25 +124,21 @@ function show(title, detail, button) {
 function finish(title, win, detail = "") {
   if (finished) return;
   const seconds = Math.max(1, duration());
+  const value = win ? (game.untimed ? game.rankValue() : seconds) : 0;
+  const result = value && window.ButtBoard?.recordRun(value);
   if (win) {
-    const value = game.untimed ? game.rankValue() : seconds;
-    const result = value && window.ButtBoard?.recordRun(value);
     if (game.untimed && value)
       detail += " " + value + (value === 1 ? " turn." : " turns.");
     if (result?.rank)
       detail += (result.live ? " Best rank #" : " Saved rank #") + result.rank;
   }
-  if (!game.untimed && win) {
-    const old = +read(recordKey());
-    if (!old || seconds < old) {
-      save(recordKey(), seconds);
-      $("best").textContent = "Best " + format(seconds);
-      detail += " Personal best!";
-    }
-  }
+  if (result?.improved && !game.untimed)
+    $("best").textContent = "Best " + format(result.best);
+  if (window.ButtBoard && (!game.untimed || value))
+    detail += " " + window.ButtBoard.quip(result?.improved, win);
   if (!game.untimed) $("time").textContent = format(seconds);
   overlay.classList.add("end");
-  window.ButtBoard?.addLink($("again").parentElement);
+  window.ButtBoard?.addLink($("again").parentElement, value);
   finished = true;
   sound(win ? 880 : 130);
   show(

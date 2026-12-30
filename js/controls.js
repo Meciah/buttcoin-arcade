@@ -167,7 +167,7 @@ function confirmRestart(active, reset) {
 }
 
 // An accessible counterpart to the canvas status, also usable by touch.
-function cabinetPrompt(label, action) {
+function cabinetPrompt(label, action, score) {
   machine.querySelector(".resultActions")?.remove();
   let button = machine.querySelector(".cabinetPrompt");
   if (!label) {
@@ -184,7 +184,7 @@ function cabinetPrompt(label, action) {
     actions.className = "resultActions";
     button.replaceWith(actions);
     actions.append(button);
-    window.ButtBoard?.addLink(actions);
+    window.ButtBoard?.addLink(actions, score);
   }
   button.textContent = label;
   button.onclick = () => {

@@ -180,11 +180,14 @@ function sky() {
 }
 const mute = document.querySelector("#muteBtn"),
   pause = document.querySelector("#pauseBtn");
-const bestKey = "buttcoin-arcade-best-" + machine.id,
-  muteKey = "buttcoin-arcade-mute";
+const muteKey = "buttcoin-arcade-mute";
 let muted = ArcadeStore.getItem(muteKey) === "1",
   audio,
-  best = Number(ArcadeStore.getItem(bestKey)) || 0;
+  best = window.ButtBoard?.personalBest() || 0;
+window.addEventListener("bestchange", () => {
+  best = window.ButtBoard.personalBest();
+  wakeFrame();
+});
 function unlock() {
   if (!muted && window.AudioContext) {
     audio ??= new AudioContext();
@@ -214,7 +217,7 @@ mute.onclick = () => {
   unlock();
   tone(440);
 };
-let boardResult,
+let resultLine, boardResult,
   score,
   lives,
   level,
@@ -225,22 +228,21 @@ let wakeFrame = () => {};
 
 function award(n) {
   score += n;
-  if (score > best) {
-    best = score;
-    ArcadeStore.setItem(bestKey, best);
-  }
 }
 function lose() {
   tone(90, 0.4);
   if (--lives === 0) {
     mode = "over";
     boardResult = window.ButtBoard?.recordRun(score);
+    best = boardResult?.best ?? best;
+    resultLine = window.ButtBoard?.quip(boardResult?.improved, score > 0) || "Game over";
   }
 }
 const held = new Map(),
   down = (k) => [...held.values()].includes(k);
 function restartGame() {
   inProgress = false;
+  best = window.ButtBoard?.personalBest() || 0;
   cabinetPrompt();
   wakeFrame();
 
@@ -402,7 +404,7 @@ function boot(cabinet) {
     if (mode !== "play") {
       rect(0, 40, field, 600, "#0a061b88");
       banner(
-        mode === "over" ? "GAME OVER" : "PAUSED",
+        mode === "over" ? resultLine : "PAUSED",
         mode === "over"
           ? boardResult?.rank
             ? (boardResult.live ? "Best rank #" : "Saved rank #") +
@@ -415,7 +417,7 @@ function boot(cabinet) {
         270,
         gold,
       );
-      if (mode === "over") cabinetPrompt("Play again", restartGame);
+      if (mode === "over") cabinetPrompt("Play again", restartGame, score);
       sleeping = true;
       return;
     }

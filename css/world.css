@@ -935,3 +935,19 @@ input {
   min-width: 0;
   flex: 1;
 }
+
+#copy-best {
+  float: right;
+  margin: 0 0 6px 8px;
+  padding: 0 12px;
+  min-height: 44px;
+  border: var(--edge);
+  font: 17px var(--title);
+  text-transform: uppercase;
+  background: var(--gold);
+  color: var(--dark);
+  cursor: pointer;
+}
+#copy-best:hover {
+  background: #ffca80;
+}

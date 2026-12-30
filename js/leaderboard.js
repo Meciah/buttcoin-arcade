@@ -77,6 +77,61 @@
       el.append(li);
     });
   }
+  function celebrate() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        !Element.prototype.animate || document.hidden) return;
+    const host = document.fullscreenElement || document.body;
+    for (let i = 0; i < 7; i++) {
+      const coin = document.createElement("img");
+      coin.src = "assets/img/logo-circle.png";
+      coin.alt = "";
+      coin.className = "recordCoin";
+      coin.style.left = (12 + i * 12) + "%";
+      host.append(coin);
+      const fall = coin.animate([
+        { transform: "translateY(-30px) rotate(0deg)", opacity: 0 },
+        { opacity: 0.9, offset: 0.25 },
+        { transform: "translateY(26vh) rotate(220deg)", opacity: 0 },
+      ], { duration: 880, delay: (i * 79) % 260, fill: "both" });
+      fall.onfinish = fall.oncancel = () => coin.remove();
+    }
+  }
+  function setupCopy(button, entry, score) {
+    const { board } = entry;
+    const value = entry.format(score);
+    const summary = {
+      points: value + " points", time: value, turns: value,
+      wins: value + " (play chips)", stack: value + " play chips",
+    }[board.type];
+    const text = board.title + " · " + summary +
+      " 🍑 Can you beat me? https://buttcoiners.github.io/" + board.url;
+    const label = button.id ? (board.type === "wins" ? "Copy latest win" : "Copy best") : "Copy";
+    button.textContent = label;
+    button.title = "Copy result to share";
+    button.setAttribute("aria-label", "Copy " + board.title + " result to share");
+    button.setAttribute("aria-live", "polite");
+    button.onclick = async function copy() {
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.style.cssText = "position:fixed;left:-9999px;top:0";
+        button.parentElement.append(field);
+        field.select();
+        try { ok = document.execCommand("copy"); } catch {}
+        field.remove();
+        button.focus({ preventScroll: true });
+      }
+      if (button.onclick !== copy) return;
+      button.textContent = ok ? "Copied!" : "Retry";
+      setTimeout(() => {
+        if (button.onclick === copy) button.textContent = label;
+      }, 1600);
+    };
+  }
   function render() {
     if (!current) return;
     current.cache();
@@ -93,6 +148,12 @@
     if (!picker) return;
     const best = current.personalBest(),
       rank = current.rankFor(player.id);
+    const copy = document.querySelector("#copy-best");
+    copy.hidden = !best;
+    if (best && copy.dataset.result !== current.board.slug + ":" + best) {
+      copy.dataset.result = current.board.slug + ":" + best;
+      setupCopy(copy, current, best);
+    }
     document.querySelector("[data-board-best]").textContent = best
       ? current.format(best)
       : "—";
@@ -102,24 +163,63 @@
     list("community", current.ranked());
     list("local", current.local());
   }
+  // Keep one pending revision per game. Reload the actual best from history
+  // on retry, so older submissions cannot overwrite a newer result or name.
+  const allBoards = [...boards, ...casinoBoards];
+  const pendingKey = (slug) => "buttcoin-pending-" + slug;
+  let retryTimer, delay = 5000;
+  function scheduleRetry() {
+    if (retryTimer || !live) return;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      retryPending();
+    }, delay);
+    delay = Math.min(60000, delay * 2);
+  }
+  function retryPending(skipCurrent = false) {
+    if (!live) return;
+    for (const board of allBoards) {
+      if (skipCurrent && (board === current?.board || (wins() && board === stack)))
+        continue;
+      const key = pendingKey(board.slug);
+      if (!ArcadeStore.getItem(key)) continue;
+      const mine = Rankings.open(board).sync();
+      if (mine) send(mine);
+      else ArcadeStore.setItem(key, "");
+    }
+  }
   function send(mine, ack) {
-    if (!live || !mine) return false;
-    client.publish(
-      "buttcoin-arcade/v1/board/" + mine.game + "/" + player.id,
-      JSON.stringify(mine),
-      {
-        qos: 1,
-        retain: true,
-      },
-      ack,
-    );
-    return true;
+    if (!mine) return false;
+    const key = pendingKey(mine.game);
+    const payload = JSON.stringify(mine);
+    ArcadeStore.setItem(key, payload);
+    if (!live) return false;
+    function complete(error) {
+      if (ArcadeStore.getItem(key) !== payload) return;
+      if (error) scheduleRetry();
+      else {
+        ArcadeStore.setItem(key, "");
+        delay = 5000;
+      }
+      ack?.(error);
+    }
+    try {
+      client.publish(
+        "buttcoin-arcade/v1/board/" + mine.game + "/" + player.id,
+        payload, { qos: 1, retain: true }, complete,
+      );
+      if (ArcadeStore.getItem(key)) scheduleRetry();
+      return true;
+    } catch (error) {
+      complete(error);
+      return false;
+    }
   }
   function publish(ack) {
     return send(current?.sync(), ack);
   }
   function publishPeak() {
-    if (wins() && live) send(Rankings.open(stack).sync());
+    if (wins()) send(Rankings.open(stack).sync());
   }
   function subscribe() {
     if (!live || !current) return;
@@ -210,8 +310,10 @@
     if (!current || !score || wins()) return;
     const improved = current.record(score);
     const posted = improved && publish();
+    if (improved) celebrate();
     render();
     return {
+      improved,
       best: current.personalBest(),
       rank: current.rankFor(player.id),
       local: current.local(),
@@ -248,18 +350,36 @@
   window.ButtBoard = {
     shareWin(newPeak) {
       if (wins()) {
-        if (newPeak) publishPeak();
+        if (newPeak) {
+          celebrate();
+          publishPeak();
+        }
         publish();
         render();
       }
     },
-    addLink(container) {
+    quip(improved, success) {
+      const lines = improved
+        ? ["New best! HODL tight.", "New best! To the moon!", "New best! In Butt We Trust."]
+        : success
+          ? ["Proof of peach.", "Diamond cheeks!", "In Butt We Trust."]
+          : ["Rugged again!", "Buttcoin fixes this.", "Buy the dip. Try again."];
+      return lines[Math.floor(Math.random() * lines.length)];
+    },
+    addLink(container, score) {
       if (!current || container.querySelector(".resultBoard")) return;
       const a = document.createElement("a");
       a.className = "resultBoard";
       a.href = "leaderboard.html#" + current.board.slug;
       a.textContent = "Leaderboard";
       container.append(a);
+      if (score > 0) {
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "copyScore";
+        setupCopy(copy, current, score);
+        container.append(copy);
+      }
     },
     getId: () => player.id,
     personalBest: () => current?.personalBest() || 0,
@@ -300,14 +420,15 @@
     } else if (!cabinet.classList.contains("classic"))
       ButtBoard.selectMode(cabinet.id, 0);
   }
-  if (picker || winsDialog) {
-    window.addEventListener("storage", (event) => {
-      if (event.key === Wallet.key && (wins() || current?.board === stack)) {
-        current.sync();
-        render();
-      }
-    });
-  }
+  window.addEventListener("storage", (event) => {
+    if (!current) return;
+    const key = wins() || current.board === stack
+      ? Wallet.key : "buttcoin-arcade-" + current.board.slug;
+    if (event.key !== key) return;
+    current.sync();
+    render();
+    window.dispatchEvent(new Event("bestchange"));
+  });
   window.addEventListener("playerchange", () => {
     publishPeak();
     publish();
@@ -320,7 +441,16 @@
       render();
     }
   });
-  loadBroker(() => {
+  let loading = false;
+  function connect() {
+    if (client || loading) return;
+    loading = true;
+    loadBroker(startBroker);
+  }
+  window.addEventListener("online", connect);
+  connect();
+  function startBroker() {
+    loading = false;
     if (!window.mqtt) {
       setStatus("Offline · Showing saved results");
       return;
@@ -334,6 +464,7 @@
     client.on("connect", () => {
       live = true;
       subscribe();
+      retryPending(true);
       setStatus("Live community results");
     });
     client.on("message", (path, bytes) => {
@@ -357,5 +488,5 @@
     }
     client.on("error", offline);
     client.on("close", offline);
-  });
+  }
 })();
