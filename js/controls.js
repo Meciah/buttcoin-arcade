@@ -60,6 +60,10 @@ function setControl(button, text) {
 for (const button of document.querySelectorAll(".toolbar button"))
   setControl(button, button.textContent.trim());
 const guide = machine.querySelector("dialog");
+// Start with the instructions instead of jumping to the name field or close button.
+const heading = guide.querySelector("h2");
+heading.tabIndex = -1;
+heading.autofocus = true;
 const pauseControl = machine.querySelector("#pauseBtn");
 let unpause = false;
 machine.querySelector("#help").onclick = () => {
@@ -68,6 +72,7 @@ machine.querySelector("#help").onclick = () => {
     unpause = pauseControl.textContent === "Resume";
   }
   guide.showModal();
+  guide.scrollTop = 0;
 };
 guide.onclose = () => {
   if (unpause && !document.hidden) pauseControl.click();
@@ -149,7 +154,7 @@ function confirmRestart(active, reset) {
   dialog.className = "restartPrompt";
   dialog.setAttribute("aria-labelledby", "restartTitle");
   dialog.innerHTML =
-    '<h2 id="restartTitle">Start over?</h2><p>Your current game will be lost.</p><form method="dialog"><button value="stay" autofocus>Cancel</button><button value="restart">Start over</button></form>';
+    '<h2 id="restartTitle">Start fresh?</h2><p>This ends your current game. Your saved best stays put.</p><form method="dialog"><button value="stay" autofocus>Keep playing</button><button value="restart">Start over</button></form>';
   const resume = pauseControl.textContent === "Pause";
   if (resume) pauseControl.click();
   machine.append(dialog);
@@ -164,6 +169,31 @@ function confirmRestart(active, reset) {
       pauseControl.click();
   };
   dialog.showModal();
+}
+
+// A small painted sign shared by the arcade start, pause and replay screens.
+function drawArcadeSign(ctx, mid, top, title, lines, accent = "#ffcb65") {
+  const height = 55 + lines.length * 26;
+  function box(x, y, w, h, color, radius) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fill();
+  }
+  ctx.save();
+  box(mid - 160, top - 2, 320, height + 7, "#211512", 10);
+  box(mid - 158, top, 316, height, "#fff0d3", 9);
+  box(mid - 153, top + 5, 306, 41, "#ae3023", 5);
+  for (const x of [mid - 140, mid + 140])
+    box(x - 3, top + 22, 6, 6, accent, 3);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#fff4db";
+  ctx.font = "26px block, sans-serif";
+  ctx.fillText(title, mid, top + 34, 258);
+  ctx.fillStyle = "#241814";
+  ctx.font = "20px block, sans-serif";
+  lines.forEach((line, i) => ctx.fillText(line, mid, top + 70 + i * 26, 298));
+  ctx.restore();
 }
 
 // An accessible counterpart to the canvas status, also usable by touch.
@@ -186,7 +216,13 @@ function cabinetPrompt(label, action, score) {
     actions.append(button);
     window.ButtBoard?.addLink(actions, score);
   }
-  button.textContent = label;
+  const replay = {
+    flappy: "Flap again",
+    breaker: "Serve again",
+    pinball: "Relaunch",
+    invaders: "Fight again",
+  };
+  button.textContent = label === "Play again" ? replay[machine.id] : label;
   button.onclick = () => {
     cabinetPrompt();
     action();

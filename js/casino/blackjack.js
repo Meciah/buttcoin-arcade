@@ -42,7 +42,7 @@ function render() {
   if (playing) {
     message(
       (hands.length > 1 ? "Hand " + (r.turn + 1) : "Your turn") +
-        " · Choose your move",
+        " · Aim for 21",
     );
     panel.innerHTML =
       wager(r.bet) +
@@ -59,7 +59,7 @@ function render() {
         .join("") +
       "</div>";
   } else {
-    if (stake) message("Add chips or deal your hand.");
+    if (stake) message("Bet set. Add chips or deal.");
     else if (r)
       message(
         (hands.length === 1 ? hands[0].result : "Split hands") +
@@ -69,7 +69,7 @@ function render() {
           resultText(r),
         r.paid > r.bet,
       );
-    else message("Select chips to place your bet.");
+    else message("Pick your chips. Beat the house at 21.");
     panel.innerHTML =
       chips(null, true) +
       '<div class="actions">' +

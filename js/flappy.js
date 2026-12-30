@@ -529,22 +529,7 @@
       ctx.fillStyle = "#10091f88";
       ctx.fillRect(0, 0, W, H);
     }
-    const y = ready ? 360 : 320;
-    ctx.fillStyle = "#160d23f2";
-    ctx.strokeStyle = "#ffc45c";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - 162, y, 324, 58 + lines.length * 26, 14);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#ffbd57";
-    ctx.textAlign = "center";
-    ctx.font = "19px pixel";
-    ctx.fillText(title, W / 2, y + 37);
-    ctx.fillStyle = "#fff4dc";
-    ctx.font = "22px block";
-    lines.forEach((line, i) => ctx.fillText(line, W / 2, y + 67 + i * 26));
-    ctx.textAlign = "left";
+    drawArcadeSign(ctx, W / 2, ready ? 360 : 320, title, lines);
   }
   function draw() {
     drawBackdrop();
@@ -555,7 +540,7 @@
 
     if (state.mode === "ready") {
       panel("FLAPPY BUTT", [
-        touchControls.matches ? "Tap to flap" : "Click or press Space to flap",
+        touchControls.matches ? "Tap to flap your peach" : "Flap your peach · Click or Space",
       ]);
     } else if (state.mode === "dead") {
       const rank = window.ButtBoard
@@ -568,7 +553,7 @@
         state.quip || "Try again",
       ]);
     } else if (state.paused) {
-      panel("PAUSED", ["Choose Resume or press P", "to get back in the air"]);
+      panel("PAUSED", ["Peach on pause.", "Resume or press P to fly"]);
     }
   }
 

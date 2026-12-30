@@ -89,6 +89,17 @@ function metric(text) {
 function action(text, fn) {
   const btn = document.createElement("button");
   btn.textContent = text;
+  const paths = {
+    Undo: "M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2",
+    Hint: "M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4",
+    Shuffle: "M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3l3-3M15 7l3-1h3m-3-3 3 3-3 3",
+    Finish: "M3 12l6 6L21 5",
+  };
+  if (paths[text]) {
+    btn.className = text.toLowerCase() + "Key";
+    btn.insertAdjacentHTML("afterbegin",
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + paths[text] + '"/></svg>');
+  }
   btn.onclick = () => {
     if (!finished && !paused) fn();
   };
@@ -144,7 +155,12 @@ function finish(title, win, detail = "") {
   show(
     title,
     (game.untimed ? "" : format(seconds) + " ") + detail,
-    "Play again",
+    {
+      solitaire: "Deal again",
+      checkers: "Rematch",
+      mahjong: "New tiles",
+      minesweeper: "Sweep again",
+    }[machine.id],
   );
 }
 function toggle() {
@@ -153,7 +169,7 @@ function toggle() {
   paused = !paused;
   since = performance.now();
   setControl(pauseControl, paused ? "Resume" : "Pause");
-  if (paused) show("Paused", "Your board is waiting.", "Resume");
+  if (paused) show("Paused", "Your spot is safe, Buttcoiner.", "Resume");
   else {
     overlay.hidden = true;
     game.resume?.();

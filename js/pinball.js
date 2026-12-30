@@ -402,7 +402,7 @@ function tick(dt) {
     if (saveTime > 0) {
       saveTime = 0;
       ball(97, 90, 40, 190);
-      flash("BALL SAVED");
+      flash("BALL SAVED · HODL!");
       tone(650, 0.14);
     } else {
       lose();

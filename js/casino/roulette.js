@@ -144,10 +144,10 @@ function render() {
         resultText(round),
       !!round.paid,
     );
-  else message("Choose a chip, then place your bet.");
+  else message("Pick a chip, then a spot on the felt.");
 }
 async function spin(next) {
-  message("No more bets…");
+  message("Ruglette rolling · Bets closed");
   if (!reduced.matches) {
     const rotate = (selector, start, end) =>
       stage

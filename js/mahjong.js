@@ -79,7 +79,7 @@ action("Shuffle", () => {
     .sort((a, b) => a - b)
     .filter((_, i) => i % 2 === 0);
   deal(active(), values);
-  statusLine("Remaining tiles shuffled into a solvable layout.");
+  statusLine("Fresh shuffle. Every tile has a match.");
 });
 const sizeButton = action("Zoom", () => {
   const zoom = board.classList.toggle("zoom");
@@ -138,7 +138,7 @@ function pick(i) {
   }
   start();
   draw();
-  if (!active().length) finish("Turtle cleared", true);
+  if (!active().length) finish("All 72 pairs matched!", true);
 }
 function draw() {
   const live = new Set(active());
@@ -173,7 +173,7 @@ function draw() {
   metric(live.size + " tiles");
   statusLine(
     findPairs().length
-      ? "Match bright tiles by number and symbol."
+      ? "Pair bright tiles by number and symbol."
       : "No pairs left. Try Undo or Shuffle.",
   );
 }

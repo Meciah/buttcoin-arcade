@@ -266,7 +266,7 @@ function draw() {
   label(
     twin > 0
       ? "TWIN LASERS   " + Math.ceil(twin) + "s"
-      : "Hit the saucer for twin lasers",
+      : "Guard the coin • Saucer = twin lasers",
     mid,
     623,
     20,

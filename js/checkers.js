@@ -159,7 +159,7 @@ function play(m) {
     const key = turn + "|" + position.join();
     seen.set(key, (seen.get(key) || 0) + 1);
     if (seen.get(key) >= 3 || quiet >= 80) {
-      finish("Draw", false, "Start a new match to play again.");
+      finish("Draw", false, "Even stacks. Fancy a rematch?");
       return;
     }
   }
@@ -218,13 +218,13 @@ function draw() {
   );
   statusLine(
     cpu()
-      ? "Silver is thinking…"
+      ? "Silver is counting coins…"
       : sideName(turn) +
           (forced !== null
             ? " • Continue jumping with this piece."
             : options[0]?.take != null
               ? " • Capture required."
-              : " to move • Choose a highlighted piece."),
+              : " to move • Pick a glowing coin."),
   );
 }
 bootClassic({

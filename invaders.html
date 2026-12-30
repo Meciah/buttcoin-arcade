@@ -9,6 +9,7 @@
     <title>Butt Invaders | Buttcoin Arcade</title>
     <link rel="icon" href="assets/img/favicon.png" />
     <link rel="stylesheet" href="css/arcade.css?v=23" />
+    <link rel="stylesheet" href="css/game-theme.css?v=1" />
   </head>
   <body>
     <main class="machine" id="invaders">
@@ -42,31 +43,33 @@
       <dialog>
         <h2>Butt Invaders</h2>
         <p>
-          Drag to fly and shoot, or use the arrows and hold Space. Shoot the
-          saucer for twin lasers. Armored enemies need two hits. Defend your
+          Defend the last Buttcoin.
+          <span class="touchOnly">Drag to fly and fire.</span>
+          <span class="desktopOnly">Steer with the arrow keys and hold Space to fire.</span>
+          Hit the saucer for twin lasers. Armored enemies need two hits. Defend your
           shields from both sides.
         </p>
         <p>Press P to pause or resume.</p>
         <label
-          >Public player name<input
+          >Your Buttcoiner name (public)<input
             data-board-name
             maxlength="16"
             autocomplete="nickname"
         /></label>
         <small data-name-note role="status"></small>
         <a data-board-link href="leaderboard.html">Leaderboard ↗</a>
-        <form method="dialog"><button>Back to game</button></form>
+        <form method="dialog"><button>Back to orbit</button></form>
       </dialog>
     </main>
     <script src="js/storage.js"></script>
-    <script src="js/controls.js?v=23"></script>
+    <script src="js/controls.js?v=24"></script>
     <script src="js/filter.js"></script>
     <script src="js/player.js?v=2"></script>
     <script src="js/broker.js"></script>
     <script src="js/casino/wallet.js?v=23"></script>
     <script src="js/rankings.js?v=8"></script>
     <script src="js/leaderboard.js?v=25"></script>
-    <script src="js/engine.js?v=24"></script>
-    <script src="js/invaders.js?v=2"></script>
+    <script src="js/engine.js?v=25"></script>
+    <script src="js/invaders.js?v=3"></script>
   </body>
 </html>

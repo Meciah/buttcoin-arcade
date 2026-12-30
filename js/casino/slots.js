@@ -79,12 +79,12 @@ function render() {
       ? "Three " + name
       : "Pair of " + name;
     message(label + " · " + resultText(round), true);
-  } else if (round) message("No win · Match the first two reels.");
-  else message("Cherries anywhere · 77 on either side");
+  } else if (round) message("No match. The cheeks got away.");
+  else message("Three Buttcoins pay 500× on the middle row");
 }
 async function spin(next) {
   if (reduced.matches) return;
-  message("Spinning…");
+  message("Cheeks in motion…");
   stage.classList.add("spinning");
   sound(142, 0.22, "sawtooth");
   const tick = setInterval(() => sound(510, 0.04, "square"), 95);

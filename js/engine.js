@@ -90,10 +90,7 @@ function plate(x, y, w, h, r, fill, stroke) {
   }
 }
 function banner(title, hint, y, color) {
-  const mid = field / 2;
-  plate(mid - 158, y - 34, 316, 81, 13, "#0c0b20ed", color);
-  label(title, mid, y, 28, color);
-  label(hint, mid, y + 29, 20, white);
+  drawArcadeSign(c, field / 2, y - 38, title, [hint], color);
 }
 function sky() {
   const space = machine.id === "invaders",
@@ -413,7 +410,7 @@ function boot(cabinet) {
             : touchControls.matches
               ? "Tap to play again"
               : "Click or press Space to replay"
-          : "Your game is paused",
+          : "Holding your spot, Buttcoiner",
         270,
         gold,
       );

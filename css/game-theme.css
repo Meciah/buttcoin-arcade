@@ -1,0 +1,236 @@
+/* Paper, ink and raised keys shared by the twelve games. Keep the playfields
+   and betting layouts independent of the controls around them. */
+.machine {
+  --ink: #241814;
+  --paper-key: #fff4dc;
+  --peach-key: #ffb358;
+  --cherry-key: #b83223;
+  --press: inset 0 2px #fff6, inset 0 -4px #4616002b, 0 2px var(--ink);
+}
+.machine[id] .toolbar {
+  background:
+    radial-gradient(#9d3e1c12 0.8px, transparent 1px) 0 0/5px 5px,
+    repeating-conic-gradient(from 0deg at 24% 140%, #be341517 0 8deg, transparent 8deg 16deg),
+    #f5e8cc;
+  box-shadow: 0 2px 0 #0003;
+}
+.machine[id] .toolbar h1 {
+  padding-block: 4px;
+  text-shadow: 1px 1px #fff7e4, 2px 2px #b7482733;
+}
+@media (min-width: 760px) and (min-height: 541px) {
+  .machine[id] .toolbar h1::before {
+    content: "";
+    display: inline-block;
+    vertical-align: -0.18em;
+    width: 1.18em;
+    height: 1.18em;
+    margin-inline-end: 0.32em;
+    background: url(../assets/img/logo-circle.png) center/cover;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--ink), 1px 2px var(--ink);
+  }
+}
+.machine[id] .toolbar :is(a, button, #winsBtn),
+.machine[id] .pad button[data-key],
+.machine.classic[id] :is(#actions button, select),
+.machine.casino[id] :is(.actions button, #refill),
+.machine[id] .resultActions :is(button, a),
+.machine[id] dialog :is(button, a) {
+  background: var(--face, var(--paper-key));
+  color: var(--text, var(--ink));
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: var(--press);
+  font-family: block, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .025em;
+  line-height: 1.05;
+  transition: transform 90ms, box-shadow 90ms, filter 90ms;
+}
+.machine[id] .toolbar :is(a, button, #winsBtn) {
+  font-size: 18px;
+  font-weight: 400;
+  min-height: 44px;
+}
+.machine[id] .toolbar a,
+.machine[id] .resultActions .copyScore {
+  --face: var(--cherry-key);
+  --text: white;
+}
+.machine[id] .toolbar :is(#help, #winsBtn),
+.machine[id] .pad button[data-key="action"],
+.machine.classic[id] #actions :is(.hintKey, .finishKey),
+.machine.casino[id] .actions button.primary,
+.machine[id] .resultActions :is(#again, .cabinetPrompt),
+.machine[id] dialog form button:not([value="restart"]) {
+  --face: var(--peach-key);
+}
+.machine[id] .toolbar button svg {
+  color: #922715;
+  stroke-width: 2.25;
+}
+.machine[id] .toolbar #muteBtn[aria-label="Sound off"] svg {
+  color: #655752;
+}
+.machine[id] :is(.pad, .actions, #actions, .resultActions) button:disabled,
+.machine.casino[id] #refill:disabled {
+  --face: #514842;
+  --text: #ded3c3;
+  opacity: 1;
+  box-shadow: inset 0 2px #0004;
+  cursor: default;
+}
+.machine[id] :is(.pad, #actions) button[aria-pressed="true"],
+.machine[id] .toolbar #pauseBtn[aria-label="Resume"] {
+  --face: var(--peach-key);
+  box-shadow: inset 0 3px #74221142, 0 0 0 2px var(--paper-key);
+}
+.machine[id] .resultActions :is(button, a) {
+  font-family: Anton, block;
+  box-shadow: var(--press), 0 0 0 1px #fff0ce;
+}
+.machine[id] .pad button[data-key] {
+  font: 21px Anton, block;
+}
+.machine[id] .pad button[data-key]:not([data-key="action"]) {
+  --face: var(--cherry-key);
+  --text: white;
+}
+.machine[id] .pad button[data-key].held {
+  color: var(--ink);
+  background: #ffe29b;
+}
+.machine.classic[id] select {
+  color-scheme: light;
+  padding-inline: 10px 4px;
+  cursor: pointer;
+}
+.machine.classic[id] #actions button {
+  gap: 5px;
+}
+.machine.classic[id] #actions button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.machine[id] .readouts {
+  text-shadow: 0 2px #0008;
+}
+.machine[id] .readouts #best {
+  color: #ffce81;
+}
+.machine.casino[id] .actions button.primary {
+  font-family: Anton, block;
+  font-weight: 400;
+  font-size: clamp(17px, 2vw, 21px);
+}
+.machine.casino[id] #refill:enabled {
+  --face: var(--peach-key);
+}
+.machine.casino[id] #panel {
+  background: radial-gradient(#fff1 0.65px, transparent 1px) 0 0/6px 6px, #18141c;
+}
+.machine.casino[id] .layout button[data-action="mode"] {
+  border: 1px solid #e1c08c;
+  background: #2a1e20;
+  color: #fff0d3;
+}
+.machine.casino[id] .layout button[data-action="mode"].selected {
+  background: var(--peach-key);
+  color: var(--ink);
+  box-shadow: inset 0 -3px #893b1640;
+}
+.machine[id] dialog:not(#wins) {
+  background:
+    repeating-conic-gradient(from 0deg at 50% 100%, #bf412014 0 8deg, transparent 8deg 16deg) top / 100% 76px no-repeat,
+    #fff2d8;
+}
+.machine[id] dialog:not(#wins) h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #ac3626;
+  font-size: clamp(23px, 5vw, 30px);
+}
+.machine[id] dialog:not(#wins) h2::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: url(../assets/img/logo-circle.png) center/cover;
+}
+.machine[id] dialog :is(a[data-board-link],button.postBest) {
+  font-size: 18px;
+  padding: 8px;
+}
+.machine[id] dialog a[data-board-link] {
+  --face: var(--cherry-key);
+  --text: white;
+}
+.machine.classic[id] .curtain {
+  text-align: center;
+  padding-inline: 10px;
+  overflow-y: auto;
+  justify-content: safe center;
+}
+.machine.classic[id] .curtain h2 {
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.machine.classic[id] .curtain p {
+  max-width: 38ch;
+  text-wrap: balance;
+}
+.machine.casino[id] .cash {
+  flex-shrink: 0;
+}
+@media (max-height: 460px) {
+  .machine.classic[id] .curtain > img {
+    display: none;
+  }
+  .machine.classic[id] .curtain p {
+    margin-block: 5px 10px;
+  }
+}
+/* Use the same pressed state for a mouse, a finger or a held flipper. */
+@media (hover: hover) {
+  .machine[id] :is(.toolbar, .pad, #actions, .actions, .resultActions, dialog)
+    :is(a, button:enabled):hover,
+  .machine.casino[id] #refill:enabled:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+}
+.machine[id] :is(.toolbar, .pad, #actions, .actions, .resultActions, dialog)
+  :is(a:active, button:enabled:active, button.held),
+.machine.casino[id] #refill:enabled:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 3px #32120940;
+}
+@media (max-width: 1099px) {
+  .machine[id] .toolbar :is(a, button, #winsBtn) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 680px), (max-height: 540px) {
+  .machine.classic[id] #actions button svg {
+    display: none;
+  }
+  .machine[id] .pad button[data-key] {
+    padding-inline: 3px;
+    font-size: 18px;
+  }
+}
+@media (max-width: 380px) {
+  .machine.classic[id] #actions button {
+    padding-inline: 5px;
+  }
+}

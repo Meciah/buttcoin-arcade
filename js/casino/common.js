@@ -172,7 +172,7 @@ function updateAccount(state) {
     resume.href = other + ".html";
     resume.textContent =
       "Resume " +
-      (other === "poker" ? "poker" : "blackjack") +
+      (other === "poker" ? "Texas HODL’em" : "Crackjack") +
       " · " +
       amount(account.rounds[other].bet);
   }
@@ -224,7 +224,7 @@ async function transact(action, value, animate) {
     }
     if (error) message(error);
     else if (action === "refill")
-      message("Stack refilled to 1,000 including chips in play.");
+      message("Butt Bank refilled to 1,000 including chips in play.");
   }
 }
 function bootCasino(game) {

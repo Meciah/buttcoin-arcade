@@ -10,6 +10,7 @@
     <link rel="icon" href="assets/img/favicon.png" />
     <link rel="stylesheet" href="css/arcade.css?v=23" />
     <link rel="stylesheet" href="css/casino.css?v=22" />
+    <link rel="stylesheet" href="css/game-theme.css?v=1" />
   </head>
   <body>
     <main id="blackjack" class="machine casino">
@@ -64,9 +65,9 @@
         </section>
       </div>
       <dialog>
-        <h2>Six-deck blackjack</h2>
+        <h2>Crackjack</h2>
         <p>
-          Add chips to your bet and deal. Try to get closer to 21 than the
+          Pick your stake from the Butt Bank, then deal. Try to get closer to 21 than the
           dealer without going over. Hit draws a card. Stand ends your hand.
           Aces count as 1 or 11.
         </p>
@@ -86,25 +87,25 @@
           Refill tops up to 1,000 including chips in open hands. Free chips have
           no cash value.
         </p>
-        <form method="dialog"><button>Back to game</button></form>
+        <form method="dialog"><button>Back to the table</button></form>
       </dialog>
       <dialog id="wins" aria-labelledby="wins-title">
         <div class="winsHeader">
-          <h2 id="wins-title">Recent wins</h2>
+          <h2 id="wins-title">Butt Bank wins</h2>
           <button type="button" aria-label="Close recent wins">×</button>
         </div>
-        <p>Latest win per player after subtracting the bet.</p>
+        <p>Each Buttcoiner’s latest win, minus their bet.</p>
         <small data-board-status role="status">Connecting…</small>
         <ol data-board="community"></ol>
         <h3>Your last 3 wins</h3>
         <ol data-board="local"></ol>
         <a href="leaderboard.html#stack">Biggest stacks ↗</a>
         <a data-board-link href="leaderboard.html">All recent wins ↗</a>
-        <form method="dialog"><button>Back to game</button></form>
+        <form method="dialog"><button>Back to the table</button></form>
       </dialog>
     </main>
     <script src="js/storage.js"></script>
-    <script src="js/controls.js?v=23"></script>
+    <script src="js/controls.js?v=24"></script>
     <script src="js/casino/rules.js?v=22"></script>
     <script src="js/casino/wallet.js?v=23"></script>
     <script src="js/filter.js"></script>
@@ -112,7 +113,7 @@
     <script src="js/broker.js"></script>
     <script src="js/rankings.js?v=8"></script>
     <script src="js/leaderboard.js?v=25"></script>
-    <script src="js/casino/common.js?v=22"></script>
-    <script src="js/casino/blackjack.js?v=2"></script>
+    <script src="js/casino/common.js?v=23"></script>
+    <script src="js/casino/blackjack.js?v=3"></script>
   </body>
 </html>

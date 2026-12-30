@@ -105,7 +105,7 @@ function canFinish() {
 }
 function checkWin() {
   if (piles.slice(8).some((p) => p.length < 13)) return;
-  finish("All suits complete", true, steps + " moves.");
+  finish("Peach perfect!", true, "Four suits in " + steps + " moves.");
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (let i = 0; i < 36; i++) {
     const el = document.createElement("span");
@@ -211,7 +211,7 @@ function draw() {
   statusLine(
     selected
       ? "Choose a highlighted destination. Select the card again to send it home."
-      : "Select or drag cards. Build down in alternating colors.",
+      : "Stack red on black or black on red. Aces go up top.",
   );
 }
 function cancelDrag() {

@@ -114,8 +114,8 @@ function draw() {
       : started
         ? "Select a number to clear its neighbors when the flags match."
         : touchControls.matches
-          ? "Pick any square to start. Your first move is safe."
-          : "First move is safe. Right-click or press F to flag a square.",
+          ? "Dodge the rugs. Your first square is safe."
+          : "Dodge the rugs. First move is safe. Right-click or press F to flag.",
   );
 }
 function uncover(i, mark) {
@@ -148,7 +148,7 @@ function uncover(i, mark) {
         if (!c.bomb && c.flag) c.wrong = true;
       });
       draw();
-      finish("Mine hit", false, opened + " safe squares cleared.");
+      finish("Rug pulled!", false, opened + " safe squares cleared.");
       return;
     }
     next.open = true;
@@ -160,7 +160,7 @@ function uncover(i, mark) {
     field.forEach((c) => (c.flag = c.bomb));
     flags = count;
     draw();
-    finish("Field cleared", true);
+    finish("Rug pull dodged!", true);
     return;
   }
   draw();

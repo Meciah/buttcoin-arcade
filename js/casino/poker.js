@@ -43,13 +43,13 @@ function render() {
   stage.innerHTML =
     '<div class="pokerFelt">' +
     seat(
-      "Computer",
+      "Butt Bot",
       opponent,
       r && !r.button,
       other?.name || (r?.active ? r.last : "Heads-up"),
     ) +
     '<div class="board"><div class="pot"><span>' +
-    (r?.show ? "Showdown" : r ? streets[board.length] : "Texas Hold’em") +
+    (r?.show ? "Showdown" : r ? streets[board.length] : "Texas HODL’em") +
     '</span><img alt="" src="' +
     coinImage +
     '"> Pot ' +
@@ -82,7 +82,7 @@ function render() {
     message(
       "You put in " +
         amount(r.bet) +
-        " · Computer " +
+        " · Butt Bot " +
         amount(r.cpuBet) +
         (options.call != null
           ? " · " + options.call + " to call"
@@ -103,10 +103,10 @@ function render() {
       "</div>";
     if (account.chips < 2 * unit)
       message("Choose smaller blinds or refill your chips.");
-    else if (!r) message("Choose the small blind. The big blind is double.");
+    else if (!r) message("Face the Butt Bot. Pick your small blind.");
     else
       message(
-        r.result +
+        r.result.replace("Computer", "Butt Bot") +
           " · " +
           (r.paid === r.bet
             ? "Bet returned"

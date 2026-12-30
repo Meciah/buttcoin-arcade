@@ -346,10 +346,10 @@ function drawMint(fraction) {
   label(
     !balls.length
       ? charging
-        ? "RELEASE TO LAUNCH"
+        ? "RELEASE FOR MINT RUSH"
         : touchControls.matches
-          ? "Hold the table and release to launch"
-          : "Hold Space and release to launch"
+          ? "Hold, then release for Mint Rush"
+          : "Mint Rush · Hold Space, then release"
       : completed === 1
         ? "Shoot VAULT for 1,500"
         : completed === 2
